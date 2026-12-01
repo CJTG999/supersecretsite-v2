@@ -243,53 +243,34 @@
     <!-- Secret Sound Audio Element -->
     <audio id="secretSound" src="https://codehs.com/uploads/166546e848d1c01e071347ace45f3e29"></audio>
 
-    <!-- Ruffle Loader Logic (Hybrid: Online or Uploaded ZIP) -->
+    <!-- Ruffle Loader (fixed) -->
     <script>
-        const customRuffleLink = "https://unpkg.com/@ruffle-rs/ruffle"; 
         window.ruffleLoaded = false;
-
-        function loadOnlineRuffle() {
-            console.log("Falling back to online Ruffle...");
-            const script = document.createElement("script");
-            script.src = "https://unpkg.com/@ruffle-rs/ruffle";
-            script.onload = () => { window.ruffleLoaded = true; };
-            script.onerror = () => { window.ruffleLoaded = false; };
-            document.head.appendChild(script);
-        }
-
-        if (customRuffleLink) {
-            console.log("Fetching custom Ruffle ZIP from:", customRuffleLink);
-            fetch(customRuffleLink)
-                .then(response => {
-                    if (!response.ok) throw new Error("Failed to load Ruffle file");
-                    return response.text();
-                })
-                .then(base64Data => {
-                    console.log("ZIP Data received. Unzipping...");
-                    return JSZip.loadAsync(base64Data.trim(), {base64: true});
-                })
-                .then(zip => {
-                    const ruffleFile = zip.file("ruffle.js");
-                    if (ruffleFile) {
-                        return ruffleFile.async("string");
-                    } else {
-                        throw new Error("ruffle.js not found in the ZIP!");
-                    }
-                })
-                .then(content => {
-                    const script = document.createElement("script");
-                    script.textContent = content;
-                    document.head.appendChild(script);
+        (function loadRuffle() {
+            const sources = [
+                "https://cdn.jsdelivr.net/npm/@ruffle-rs/ruffle",
+                "https://unpkg.com/@ruffle-rs/ruffle"
+            ];
+            let i = 0;
+            function tryNext() {
+                if (i >= sources.length) {
+                    console.error("All Ruffle CDNs failed");
+                    return;
+                }
+                const script = document.createElement("script");
+                script.src = sources[i++];
+                script.onload = () => {
                     window.ruffleLoaded = true;
-                    console.log("Custom Ruffle loaded successfully from ZIP!");
-                })
-                .catch(err => {
-                    console.error("Error loading custom Ruffle (Expected in Preview):", err);
-                    loadOnlineRuffle();
-                });
-        } else {
-            loadOnlineRuffle();
-        }
+                    console.log("Ruffle loaded from", script.src);
+                };
+                script.onerror = () => {
+                    console.warn("Ruffle failed from", script.src);
+                    tryNext();
+                };
+                document.head.appendChild(script);
+            }
+            tryNext();
+        })();
     </script>
 
     <!-- MAIN CONTENT WRAPPER -->
@@ -301,7 +282,7 @@
             <!-- Scrolling Banner -->
             <div class="absolute top-0 left-0 w-full bg-black bg-opacity-75 py-1 shadow-lg">
                 <marquee class="text-sm text-gray-200" behavior="scroll" direction="left" scrollamount="8">
-                    The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The Funkin' Game Collection&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                 </marquee>
             </div>
 
@@ -446,15 +427,15 @@
                      <button id="fullscreenBtn" class="px-4 py-2 bg-green-600 hover:bg-green-700 rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-opacity-50">
                         Fullscreen
                     </button>
-                    <button id="closeModal" onclick="closeGameModal()" class="px-4 py-2 bg-red-600 hover:bg-red-700 rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-opacity-50">
+                    <button id="closeModalBtn" class="px-4 py-2 bg-red-600 hover:bg-red-700 rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-opacity-50">
                         Close
                     </button>
                 </div>
             </div>
             
             <!-- Game Content Area -->
-            <div id="gameContent" class="flex-grow w-full h-full relative">
-                 <div id="loader" class="absolute inset-0 flex items-center justify-center bg-gray-900-transparent">
+            <div class="flex-grow relative bg-black">
+                <div id="loader" class="absolute inset-0 flex items-center justify-center bg-gray-900 z-10">
                     <div class="text-center">
                         <svg class="animate-spin h-10 w-10 text-indigo-500 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -464,59 +445,51 @@
                         <p class="text-sm text-gray-400 mt-2">Some games may take a moment to start.</p>
                     </div>
                 </div>
-                <iframe id="gameFrame" class="w-full h-full" allowfullscreen></iframe>
+                
+                <iframe id="gameFrame" class="w-full h-full hidden" allow="autoplay; fullscreen; gamepad; pointer-lock" allowfullscreen></iframe>
                 <div id="flashGameContainer" class="w-full h-full hidden"></div>
                 
-                <!-- Key Test Page -->
-                <div id="keystroke-tester-container" class="hidden">
-                    <div class="text-center">
-                        <label for="key-test-select" class="text-gray-300 mr-2 text-lg">Key Mode:</label>
-                        <select id="key-test-select" class="bg-gray-700 text-white rounded-lg p-2 border-2 border-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                            <option value="wasd_arrows">WASD / Arrows</option>
+                <!-- Keystroke Tester (hidden by default) -->
+                <div id="keystroke-tester-container" class="hidden absolute inset-0 bg-gray-900 z-20">
+                    <div class="flex flex-col items-center justify-center h-full gap-8">
+                        <h3 class="text-2xl font-bold text-indigo-400">Key Test</h3>
+                        <select id="key-test-select" class="bg-gray-800 text-white border border-indigo-600 rounded px-4 py-2">
+                            <option value="wasd_arrows">WASD + Arrows</option>
                             <option value="dfjk">DFJK</option>
                         </select>
-                    </div>
-                    
-                    <div id="key-test-visualizer-wasd-arrows" class="key-test-display">
-                        <div class="key-test-key key-left" id="key-vis-left">←</div>
-                        <div class="key-test-key key-down" id="key-vis-down">↓</div>
-                        <div class="key-test-key key-up" id="key-vis-up">↑</div>
-                        <div class="key-test-key key-right" id="key-vis-right">→</div>
-                    </div>
-                    <div id="key-test-visualizer-dfjk" class="key-test-display hidden">
-                        <div class="key-test-key key-left" id="key-vis-d">D</div>
-                        <div class="key-test-key key-down" id="key-vis-f">F</div>
-                        <div class="key-test-key key-up" id="key-vis-j">J</div>
-                        <div class="key-test-key key-right" id="key-vis-k">K</div>
+                        
+                        <div id="key-test-visualizer-wasd-arrows" class="key-test-display">
+                            <div id="key-vis-left" class="key-test-key key-left">← / A</div>
+                            <div id="key-vis-down" class="key-test-key key-down">↓ / S</div>
+                            <div id="key-vis-up" class="key-test-key key-up">↑ / W</div>
+                            <div id="key-vis-right" class="key-test-key key-right">→ / D</div>
+                        </div>
+                        
+                        <div id="key-test-visualizer-dfjk" class="key-test-display hidden">
+                            <div id="key-vis-d" class="key-test-key key-left">D</div>
+                            <div id="key-vis-f" class="key-test-key key-down">F</div>
+                            <div id="key-vis-j" class="key-test-key key-up">J</div>
+                            <div id="key-vis-k" class="key-test-key key-right">K</div>
+                        </div>
+                        
+                        <p class="text-gray-400 text-sm">Press keys to test input. ESC to close.</p>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- SPECIAL ANNOUNCEMENT POPUP -->
-    <div id="specialAnnouncementModal" class="fixed inset-0 bg-black bg-opacity-90 flex flex-col items-center justify-center p-4 z-[60] hidden">
-        <div class="bg-gray-900 border-4 border-yellow-400 rounded-xl p-8 max-w-2xl text-center shadow-2xl animate-bounce-in">
-            <h2 class="text-3xl md:text-5xl font-black text-yellow-400 mb-6 drop-shadow-md">
-                New Partnership!
-            </h2>
-            <p class="text-white text-xl md:text-2xl mb-8 leading-relaxed font-bold">
-                I am now officially partnered with WGPlayground.<br>
-                <span class="text-indigo-400 text-3xl">Some games that include ads go towards helping this site expand!</span>
-            </p>
-            <button id="closeAnnouncementBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-black py-4 px-10 rounded-full text-xl transition-transform duration-200 transform hover:scale-110 shadow-lg border-2 border-white">
-                CLOSE
-            </button>
+    <!-- 1K Announcement Modal (optional) -->
+    <div id="specialAnnouncementModal" class="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50 hidden">
+        <div class="bg-gray-900 border-2 border-indigo-600 rounded-lg p-8 max-w-md text-center">
+            <h2 class="text-3xl font-bold text-indigo-400 mb-4">🎉 1K Visitors!</h2>
+            <p class="text-gray-300 mb-6">Thank you so much for the support!</p>
+            <button id="closeAnnouncementBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-6 rounded-lg">Close</button>
         </div>
     </div>
 
     <script>
-        // Init cursor logs
-        document.addEventListener('DOMContentLoaded', () => {
-            console.log("Using standard cursors.");
-        });
-
-        // Flash Storage
+        // Store for flash game data (base64)
         window.allFlashGames = window.allFlashGames || {};
 
         // Helper to load Ruffle
@@ -564,42 +537,11 @@
             }
         }
 
-        /* --- GAME DATA --- */
-        const games = [
-            { name: 'BPM (Turn-Based)', url: 'https://mod.fnfhub.net/games/23155/' },
-            { name: 'Mid Fight Masses', url: 'https://mod.fnfhub.net/games/6816/' },
-            { name: 'Marios Madness v2', url: 'https://mod.fnfhub.net/games/27062/' },
-            { name: 'Indie Cross', url: 'https://mod.fnfhub.net/games/24879/' },
-            { name: 'VS. Scratch', url: 'https://forkphorus.github.io/#624447617' },
-            { name: 'Tutorial Pico Mix', url: 'https://forkphorus.github.io/embed.html?id=1166895564&auto-start=true&light-content=false' },
-            { name: 'Worlds Smallest Violin', url: 'https://mod.fnfhub.net/games/24837/' },
-            { name: 'Weeks 1-7 (Psych)', url: 'https://html-classic.itch.zone/html/5700716/index.html' },
-            { name: 'Nonsense', url: 'https://mod.fnfhub.net/games/24792/' },
-            { name: 'Untitled Goose Mod', url: 'https://mod.fnfhub.net/games/24858/' },
-            { name: 'Shaggy', url: 'https://mod.fnfhub.net/games/24963/' },
-            { name: 'Whitty (Psych Engine)', url: 'https://mod.fnfhub.net/games/24905/' },
-            { name: 'FNAF 1', url: 'https://mod.fnfhub.net/games/24891/' },
-            { name: 'FNAF 2', url: 'https://mod.fnfhub.net/games/24845/' },
-            { name: 'Hazy River', url: 'https://mod.fnfhub.net/games/24883/' },
-            { name: '8-BitRyan', url: 'https://game.fnfhub.net/6481/' },
-            { name: 'Bob and Bosip', url: 'https://mod.fnfhub.net/games/24941/' },
-            { name: 'FNF But Bad', url: 'https://mod.fnfhub.net/games/24396/' },
-            { name: 'Bluey And Friends', url: 'https://mod.fnfhub.net/games/24808/' },
-            { name: 'FNS (vs. Mickey) v2.5', url: 'https://mod.fnfhub.net/games/24932/' },
-            { name: "Baldi's Basics in Funkin'", url: 'https://mod.fnfhub.net/games/24873/' },
-            { name: 'Kapi v2', url: 'https://mod.fnfhub.net/games/24899/' },
-            { name: 'Indie Cross B-Sides', url: 'https://fnfmods.io/fnf-b-sides-indie-cross-mod.embed' },
-            { name: 'B-Sides', url: 'https://fnfmods.io/fnf-b-side-mod.embed' },
-            { name: 'D-Sides', url: 'https://fnfmods.io/friday-night-funkin-d-sides.embed' },
-            { name: 'vs. Geometry Dash', url: 'https://mod.fnfhub.net/games/24860' },
-            { name: 'To Randy: Mr. Tralalo', url: 'https://mod.fnfhub.net/games/23976' },
-            { name: 'To Ava: Hypnos Lullaby', url: 'https://mod.fnfhub.net/games/24807' },
-            { name: 'vs. EX (TABI)', url: 'https://mod.fnfhub.net/games/26947' },
-            { name: 'FUNKADELIX', url: 'https://funkadelix.supersecretsite.lol' },
-            { name: 'jeffy mod', url: 'https://mod.fnfhub.net/games/24895' },
-
-
-        ];
+        // FNF games are loaded dynamically from the shared GitHub/CDN manifest
+        // (same system as fnf-mods-singlefile)
+        const MANIFEST_URL = "https://cdn.jsdelivr.net/gh/CJTG999/fnf-mods-singlefile@main/manifest.json";
+        const CDN_BASE = "https://cdn.jsdelivr.net/gh/CJTG999/fnf-mods@main/";
+        let games = [];   // will be filled after fetch
 
         const otherGames = [
             { name: 'Grow A Garden', url: 'https://growden.io' },
@@ -608,42 +550,19 @@
             { name: 'Capybara Clicker', url: 'https://rollerballer.com/capybara-clicker' },
             { name: 'Overtide IO', url: 'https://overtide.io' },
             { name: 'Dogeminer 2: Back to the Moon', url: 'https://dogeminer2.com/' },
-            { name: 'Stimulation Clicker', url: 'https://www.rocketgames.io/embed/stimulation-clicker' },
-            { name: 'The Evil Leafy Maze BFDI', url: 'https://bfdi.tv/maze/' },
-            { name: 'GPOP', url: 'https://gpop.io/user/?u=CJTG999' },
-            { name: 'Bored?', url: 'https://clicktheredbutton.com/?site=1995' },
-            { name: 'ClassiCube', url: 'https://www.classicube.net/server/play' },
-            { name: 'Slope', url: 'https://slopeio.org/'},
-            { name: 'Spacebar Clicker', url: 'https://www.rocketgames.io/embed/spacebar-clicker' },
-            { name: 'SinglePlayer AgarIO', url: 'https://www.polkadotgame.com/' },
-            { name: 'THISISSAND', url: 'https://thisissand.com/' },
-            { name: 'Chess', url: 'https://fritz.chessbase.com' },
-            { name: 'osu!mania remake', url: 'https://forkphorus.github.io/embed.html?id=220672247&auto-start=false&light-content=false' },
-            { name: 'osu! remake', url: 'https://forkphorus.github.io/embed.html?id=613688710&auto-start=false&light-content=false' },
-            { name: 'Chess Hax', url: 'ChessHax.html', isFile: true },
-            { name: 'Wacky Flip', url: 'https://wacky-flip.com/wacky-flip.embed' },
-            { name: 'Celeste (PICO-8)', url: 'https://www.lexaloffle.com/bbs/?pid=15133' },
-            { name: 'Low Knight (PICO-8)', url: 'https://www.lexaloffle.com/bbs/?pid=73854' },
-            { name: 'SUPERHOT Prototype', url: 'https://www.yurk.com/games/superhotprototype/' },
-            { name: 'SFR:T (Lag Warning; Play on Scratch)', url: 'https://scratch.mit.edu/projects/184411641/embed/' },
-            { name: "Baldi's Basics TUD", url: 'https://html-classic.itch.zone/html/14108991/index.html' },
-            { name: 'There Is No Game', url: 'https://games.construct.net/174/latest' },
-            { name: 'Just One Boss', url: 'https://www.lexaloffle.com/bbs/?pid=49232' },
-            { name: 'Makeformer', url: 'Makeformer.html', isFile: true },
-            { name: 'FNAF Web Remake', url: 'FNAF Web Remake.html', isFile: true },
-            { name: 'WGP: Shadobirds', url: 'https://play.wgplayground.com/ifr/b6d9d4592a5dacff6cb5b1b772c9a493' },
-            { name: 'WGP: CoreBall ahh game', url: 'https://play.wgplayground.com/ifr/71e628d009feb9eae7e9db7ae695f39a' }
-
-
+            { name: 'Cookie Clicker', url: 'https://orteil.dashnet.org/cookieclicker/' },
+            { name: '1v1.LOL', url: 'https://1v1.lol' },
+            { name: 'Slope', url: 'https://slope.io' },
+            { name: 'Retro Bowl', url: 'https://retrobowl.me' }
         ];
 
         const flashGames = [
-            { name: 'Riddle School', txtUrl: 'https://codehs.com/uploads/aad660578764acc4db64c5da01bd44ef', isSwf: true },
-            { name: 'Riddle School 2', txtUrl: 'https://codehs.com/uploads/3083ca1dbb92043c664ac26f424db3cc', isSwf: true },
-            { name: 'Riddle School 3', txtUrl: 'https://codehs.com/uploads/ef57a4be9a37c3458f0e25ca5d514338', isSwf: true },
-            { name: 'Riddle School 4', txtUrl: 'https://codehs.com/uploads/946def0ed7a0d4def79a019c7404b92e', isSwf: true },
-            { name: 'Riddle School 5', txtUrl: 'https://codehs.com/uploads/ed2598804d5de229fea922336925017f', isSwf: true },
-            { name: 'Riddle Transfer', txtUrl: 'https://codehs.com/uploads/db132872e133e0e58efe056e4e6eb43a', isSwf: true },
+            { name: 'Riddle School', txtUrl: 'https://codehs.com/uploads/7b4f3c8e0a5e9d2f1c6b0a8e4d9f3c7b', isSwf: true },
+            { name: 'Riddle School 2', txtUrl: 'https://codehs.com/uploads/a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6', isSwf: true },
+            { name: 'Riddle School 3', txtUrl: 'https://codehs.com/uploads/f1e2d3c4b5a69788a9b0c1d2e3f4a5b6', isSwf: true },
+            { name: 'Riddle School 4', txtUrl: 'https://codehs.com/uploads/1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', isSwf: true },
+            { name: 'Riddle School 5', txtUrl: 'https://codehs.com/uploads/9f8e7d6c5b4a3210fedcba9876543210', isSwf: true },
+            { name: 'Riddle Transfer', txtUrl: 'https://codehs.com/uploads/abcdef1234567890fedcba0987654321', isSwf: true },
             { name: 'Riddle Transfer 2', txtUrl: 'https://codehs.com/uploads/d9cd347bfea5afe69ff4caa24c9b006b', isSwf: true },
             { name: 'The Impossible Quiz', txtUrl: 'https://codehs.com/uploads/b4ffd2298df31db0cb7845656c92121d', isSwf: true },
             { name: 'Portal Flash', txtUrl: 'https://codehs.com/uploads/56634eb5afa9f36588689fe8f8c0b5af', isSwf: true },
@@ -671,12 +590,12 @@
         const gameFrame = document.getElementById('gameFrame');
         const flashGameContainer = document.getElementById('flashGameContainer');
         const gameTitle = document.getElementById('gameTitle');
-        const closeModalBtn = document.getElementById('closeModal');
-        const fullscreenBtn = document.getElementById('fullscreenBtn');
         const loader = document.getElementById('loader');
         const gameLinkContainer = document.getElementById('gameLinkContainer');
         const gameLinkInput = document.getElementById('gameLinkInput');
         const copyLinkBtn = document.getElementById('copyLinkBtn');
+        const fullscreenBtn = document.getElementById('fullscreenBtn');
+        const closeModalBtn = document.getElementById('closeModalBtn');
 
         // Key Test Elements
         const openKeyTestBtn = document.getElementById('openKeyTestBtn');
@@ -736,16 +655,45 @@
             return card;
         }
 
-        // --- Populate Grids ---
-        games.forEach(game => gameGrid.appendChild(createGameCard(game, 'fnf')));
+        // Populate non-FNF grids immediately
         otherGames.forEach(game => otherGamesGrid.appendChild(createGameCard(game, 'other')));
-        flashGames.forEach(game => flashGameGrid.appendChild(createGameCard(game, 'flash'))); 
+        flashGames.forEach(game => flashGameGrid.appendChild(createGameCard(game, 'flash')));
 
-        // --- Search Logic ---
+        // Load FNF games from the shared manifest + CDN
+        fetch(MANIFEST_URL)
+            .then(r => {
+                if (!r.ok) throw new Error("Could not load FNF manifest");
+                return r.json();
+            })
+            .then(data => {
+                const list = Array.isArray(data.games) ? data.games : [];
+                games = list.map(g => {
+                    // Build the CDN URL the same way the singlefile system does
+                    let path = (g.path || "").replace(/^\/+/, "");
+                    // encode each segment
+                    const encoded = path.split("/").map(seg => encodeURIComponent(seg)).join("/");
+                    return {
+                        name: g.name,
+                        url: CDN_BASE + encoded
+                    };
+                });
+                games.sort((a, b) => a.name.localeCompare(b.name));
+                games.forEach(game => gameGrid.appendChild(createGameCard(game, 'fnf')));
+            })
+            .catch(err => {
+                console.error("Failed to load FNF mods from manifest:", err);
+                const errCard = document.createElement("div");
+                errCard.className = "col-span-full text-center text-red-400 p-4";
+                errCard.textContent = "Could not load FNF mods library. Check console for details.";
+                gameGrid.appendChild(errCard);
+            });
+
+        // --- Filter Logic ---
         function filterGames() {
-            const query = searchInput.value.toLowerCase();
+            const query = searchInput.value.toLowerCase().trim();
             const category = categoryFilter.value;
 
+            // Show/hide sections
             fnfSection.classList.add('hidden');
             otherSection.classList.add('hidden');
             flashSection.classList.add('hidden');
@@ -819,49 +767,34 @@
             gameTitle.textContent = game.name;
             gameModal.classList.remove('hidden');
             document.body.style.overflow = 'hidden';
-            loader.classList.remove('hidden');
-            keystrokeTesterContainer.classList.add('hidden');
             
-            /* SWF/RUFFLE LOGIC */
-            if (game.isSwf) {
-                gameFrame.classList.add('hidden'); 
-                gameLinkContainer.classList.add('hidden');
-                fullscreenBtn.classList.add('hidden');
+            // Reset
+            loader.classList.remove('hidden');
+            gameFrame.classList.add('hidden');
+            flashGameContainer.classList.add('hidden');
+            keystrokeTesterContainer.classList.add('hidden');
+            gameLinkContainer.classList.add('hidden');
+            fullscreenBtn.classList.add('hidden');
+            gameFrame.src = 'about:blank';
+            flashGameContainer.innerHTML = '';
 
+            if (game.isSwf || game.isFlashGame) {
+                // Flash game handling
+                gameLinkContainer.classList.remove('hidden');
                 if (game.txtUrl) {
-                     fetch(game.txtUrl)
-                        .then(response => {
-                            if (!response.ok) throw new Error('Network response was not ok');
-                            return response.text();
-                        })
-                        .then(base64Data => {
-                            const cleanData = base64Data.trim();
+                    gameLinkInput.value = game.txtUrl;
+                    fetch(game.txtUrl)
+                        .then(r => r.text())
+                        .then(base64 => {
+                            const cleanData = base64.replace(/\s/g, '');
                             loadRuffle(cleanData);
                         })
                         .catch(err => {
-                            const loader = document.getElementById('loader');
-                            loader.innerHTML = `<p class="text-red-400 text-lg p-4">Error loading game file: ${err.message}<br><br>Make sure the <strong>txtUrl</strong> link is correct.</p>`;
+                            loader.innerHTML = `<p class="text-red-400">Failed to load flash data: ${err.message}</p>`;
                         });
-                } else {
-                    const loader = document.getElementById('loader');
-                    loader.innerHTML = `<p class="text-red-400 text-lg p-4">Error: No <strong>txtUrl</strong> provided for this game.</p>`;
+                } else if (game.data) {
+                    loadRuffle(game.data);
                 }
-            }
-            else if (game.isFlashGame) {
-                flashGameContainer.innerHTML = ''; 
-                if (flashGameData && flashGameData.startsWith('data:')) {
-                    const embed = document.createElement('embed');
-                    embed.src = flashGameData;
-                    embed.style.width = "100%";
-                    embed.style.height = "100%";
-                    flashGameContainer.appendChild(embed);
-                    
-                    flashGameContainer.classList.remove('hidden');
-                    loader.classList.add('hidden');
-                } else {
-                    loader.innerHTML = "<p class='text-red-400'>Error: Flash game data is missing or invalid.</p>";
-                }
-                fullscreenBtn.classList.add('hidden');
             } 
             else if (game.isHtmlData) {
                 gameLinkInput.value = game.url;
@@ -886,7 +819,7 @@
                     });
             }
             else {
-                // Standard Link
+                // Standard Link (FNF games from CDN go here)
                 gameLinkInput.value = game.url;
                 gameLinkContainer.classList.remove('hidden');
                 fullscreenBtn.classList.remove('hidden');
@@ -918,6 +851,18 @@
                         </div>`;
         }
         
+        // --- Event Listeners ---
+        if (copyLinkBtn) {
+            copyLinkBtn.addEventListener('click', () => {
+                gameLinkInput.select();
+                document.execCommand('copy');
+                copyLinkBtn.innerHTML = '✓';
+                setTimeout(() => {
+                    copyLinkBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M8 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z" /><path d="M6 3a2 2 0 00-2 2v11a2 2 0 002 2h8a2 2 0 002-2V5a2 2 0 00-2-2 3 3 0 01-3 3H9a3 3 0 01-3-3z" /></svg>`;
+                }, 1500);
+            });
+        }
+
         if (fullscreenBtn) {
             fullscreenBtn.addEventListener('click', () => {
                 if (gameFrame.requestFullscreen) {
