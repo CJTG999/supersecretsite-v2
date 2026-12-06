@@ -43,6 +43,18 @@
       "meta": "Launch"
     },
     {
+      "title": "GUST",
+      "href": "other/gust.html",
+      "icon": "/other/images/IMG_8533.jpeg",
+      "meta": "Surf the Web"
+    },
+    {
+      "title": "GUST Patcher (customizer)",
+      "href": "other/gustmaker.html",
+      "icon": "/other/images/IMG_8533.jpeg",
+      "meta": "Make an app to Surf the Web"
+    },
+    {
       "title": "My Favorite Game's Mods",
       "href": "fnf.cjtg999.lol",
       "icon": "https://codehs.com/uploads/e5b2b8f2fc477df42cd42adfe2d861f2",
