@@ -2,8 +2,8 @@
 <html lang="en">
 
 <head>
+    <base href="https://cdn.jsdelivr.net/gh/web-dashers/web-dashers.github.io/">
     <meta charset="UTF-8">
-    <base href="https://cdn.jsdelivr.net/gh/web-dashers/web-dashers.github.io@main/">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Web Dashers</title>
     <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
@@ -27,22 +27,20 @@
     <meta property="twitter:image" content="https://web-dashers.github.io/wd_assets/thumbnail_1024.png" />
 
     <!-- Libraries and stuff -->
-    <script src="assets/scripts/game/allObjects.js?latest"></script>
+    <script src="assets/scripts/game/allObjects.js?v=13"></script>
     <script src="assets/scripts/game/allLevels.js"></script>
     <script src="assets/scripts/libs/phaser.min.js"></script>
     <script src="assets/scripts/libs/pako.min.js"></script>
     <script src="assets/scripts/utils/cache-manager.js"></script>
     <script src="assets/scripts/api/GDapiWrapper.js"></script>
-    <script src="assets/scripts/utils/api-config.js"></script>
-    <script src="assets/scripts/api/account-api.js"></script>
     <!-- workerssdsss nwo-->
     <script>
         (function () {
             var GD_PROXY_HOSTS = [
+                "https://ishy-gd-proxy.ishanarunraj.workers.dev",
                 "https://gd-proxy.webdashers.workers.dev",
-                "https://webdashers.webdashersdevelopement.workers.dev/",
-                "fallbackgdproxy.webdashers.workers.dev",
-                "fallback2.webdashers.workers.dev"
+                "https://gd-proxy-v2.theblehlollipop.workers.dev/",
+                "https://webdashers.tungfallback.workers.dev/"
             ];
             window._gdProxyUrl = GD_PROXY_HOSTS[0];
             window._gdProxyHosts = GD_PROXY_HOSTS;
@@ -50,12 +48,20 @@
             var nativeFetch = window.fetch.bind(window);
             function matchingHost(url) {
                 for (var i = 0; i < GD_PROXY_HOSTS.length; i++) {
-                    if (url.indexOf(GD_PROXY_HOSTS[i]) === 0) return GD_PROXY_HOSTS[i];
+                    var h = GD_PROXY_HOSTS[i].replace(/\/$/, "");
+                    if (url.indexOf(h) === 0) return GD_PROXY_HOSTS[i];
                 }
                 return null;
             }
             function withHost(url, oldHost, newHost) {
-                return newHost + url.slice(oldHost.length);
+                var cleanOld = oldHost.replace(/\/$/, "");
+                var cleanNew = newHost.replace(/\/$/, "");
+                var path = url.slice(cleanOld.length);
+                if (path.indexOf('/') !== 0) path = '/' + path;
+                return cleanNew + path;
+            }
+            function isBlockPage(text) {
+                return /^\s*</.test(text) || /^error code/i.test(text);
             }
             window.fetch = function (input, init) {
                 var isRequestObj = (typeof Request !== "undefined") && (input instanceof Request);
@@ -69,20 +75,30 @@
                 }
                 var attempts = 0;
                 var lastError = null;
+                var isAudio = url.indexOf("/audio-proxy?") !== -1;
                 function tryHost(hostIndex) {
                     var host = GD_PROXY_HOSTS[hostIndex];
                     var attemptUrl = withHost(url, oldHost, host);
                     var attemptInput = isRequestObj ? new Request(attemptUrl, input) : attemptUrl;
-
-                    return nativeFetch(attemptInput, init).then(function (res) {
-                        if ((res.status === 429 || res.status === 503) && attempts < GD_PROXY_HOSTS.length - 1) {
-                            attempts++;
-                            var nextIndex = (hostIndex + 1) % GD_PROXY_HOSTS.length;
-                            return tryHost(nextIndex);
-                        }
+                    var canRetry = attempts < GD_PROXY_HOSTS.length - 1;
+                    function next() {
+                        attempts++;
+                        return tryHost((hostIndex + 1) % GD_PROXY_HOSTS.length);
+                    }
+                    function accept(res) {
                         activeIndex = hostIndex;
                         window._gdProxyUrl = host;
                         return res;
+                    }
+
+                    return nativeFetch(attemptInput, init).then(function (res) {
+                        if (!res.ok && canRetry) return next();
+                        if (!res.ok || isAudio) return accept(res);
+                        return res.clone().text().then(function (text) {
+                            if (!isBlockPage(text)) return accept(res);
+                            if (canRetry) return next();
+                            return new Response("-1", { status: 502 });
+                        });
                     }, function (err) {
                         lastError = err;
                         if (attempts < GD_PROXY_HOSTS.length - 1) {
@@ -97,15 +113,17 @@
             };
         })();
     </script>
-    <script defer src="assets/scripts/utils/config.js"></script>
-    <script defer src="assets/scripts/core/triggers.js"></script>
-    <script defer src="assets/scripts/core/level.js?latest"></script>
-    <script defer src="assets/scripts/core/player.js?latehkjthykhst"></script>
-    <script defer src="assets/scripts/core/audio.js"></script>
-    <script defer src="assets/scripts/core/loading-screen.js"></script>
-    <script defer src="assets/scripts/core/level-editor.js?latest"></script>
-    <script defer src="assets/scripts/core/game-scene.js?latest3"></script>
-    <script defer src="assets/scripts/core/main.js"></script>
+    <script defer src="assets/scripts/utils/config.js?v=9"></script>
+    <script defer src="assets/scripts/core/animations.js?v=2"></script>
+    <script defer src="assets/scripts/core/triggers.js?v=3"></script>
+    <script defer src="assets/scripts/core/level.js?v=66"></script>
+    <script defer src="assets/scripts/core/player.js?v=51"></script>
+    <script defer src="assets/scripts/core/audio.js?v=2"></script>
+    <script defer src="assets/scripts/core/loading-screen.js?v=8"></script>
+    <script defer src="assets/scripts/core/level-editor.js?v=7"></script>
+    <script defer src="assets/scripts/core/ui-scene.js?v=3"></script>
+    <script defer src="assets/scripts/core/game-scene.js?latest50"></script>
+    <script defer src="assets/scripts/core/main.js?v=5"></script>
     <script>
         new ResizeObserver(() => {
             window.dispatchEvent(new Event('resize'));
