@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#11151d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Knightfall Chess">
+<title>Knightfall Chess</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1118;--panel:#171e29;--panel2:#202a38;--text:#eef3fa;--muted:#98a7bb;--accent:#8bd3c7;--light:#e8edf2;--dark:#607d8b;--line:#2c394a;--sq-light:#e7e5dc;--sq-dark:#72918b;--piece-light:#fff;--piece-dark:#18212b;--hl:#e8d66b;--legal:#1f805f}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#26394a 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.45 ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+button,select{font:inherit;color:inherit}button,select{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 13px}button{cursor:pointer;transition:.16s transform,.16s background}button:active{transform:scale(.97)}button:hover{border-color:var(--accent)}button.primary{background:var(--accent);color:#10201e;border-color:transparent;font-weight:750}.app{max-width:1100px;margin:auto;padding:24px 18px 36px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#9de1d2,#4f8f89);color:#10201e;font-size:27px;box-shadow:0 8px 28px #59a99c35}.brand h1{font-size:21px;margin:0;letter-spacing:-.5px}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}.engine-pill{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:8px 11px}.layout{display:grid;grid-template-columns:minmax(300px,650px) minmax(260px,1fr);gap:20px;align-items:start}.board-wrap{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:0 18px 60px #0004}.player{display:flex;align-items:center;gap:10px;padding:5px 3px 11px}.avatar{width:34px;height:34px;border-radius:11px;background:var(--panel2);display:grid;place-items:center;font-size:19px}.player .name{font-weight:700}.player small{display:block;color:var(--muted);font-size:11px}.spacer{flex:1}.clock{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}.board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;overflow:hidden;border-radius:8px;touch-action:none;user-select:none}.sq{position:relative;display:grid;place-items:center;min-width:0;min-height:0;aspect-ratio:1}.sq.light{background:var(--sq-light)}.sq.dark{background:var(--sq-dark)}.sq.last:after{content:"";position:absolute;inset:0;background:#f5df5880;pointer-events:none}.sq.selected:after{content:"";position:absolute;inset:0;background:#e7d64b99;pointer-events:none}.sq.legal:before{content:"";position:absolute;width:27%;height:27%;border-radius:50%;background:#17684d9c;z-index:1}.sq.capture:before{content:"";position:absolute;inset:4%;border:5px solid #17684d99;border-radius:50%;z-index:1}.piece{z-index:2;font-family:"Arial Unicode MS","Segoe UI Symbol",serif;font-size:clamp(25px,7.3vw,62px);line-height:1;cursor:grab;filter:drop-shadow(0 2px 1px #0005);-webkit-user-drag:element}.piece.white{color:#fffdf5;text-shadow:0 1px 2px #1b2930,1px 0 #1b2930,-1px 0 #1b2930,0 -1px #1b2930}.piece.black{color:#17212b;text-shadow:0 1px 1px #ffffff66}.coord{position:absolute;z-index:3;left:4px;top:2px;font-size:10px;font-weight:700;opacity:.72;pointer-events:none}.sq.light .coord{color:#45665f}.sq.dark .coord{color:#f3f3e8}.board-bottom{display:flex;justify-content:space-between;padding:10px 3px 0;color:var(--muted);font-size:11px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:17px;box-shadow:0 18px 60px #0003}.status{display:flex;align-items:center;gap:10px;padding:12px;background:var(--panel2);border-radius:13px;margin-bottom:15px}.dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}.status strong{font-size:14px}.status small{display:block;color:var(--muted);font-size:11px}.section{margin:16px 0}.section h2{font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);margin:0 0 9px}.field{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0}.field label{font-size:13px;color:#d9e1eb}.field select{max-width:150px;padding:8px 10px;font-size:12px}.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.actions button{padding:10px 6px;font-size:12px}.movebox{height:150px;overflow:auto;background:#101620;border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;align-content:flex-start;flex-wrap:wrap;gap:5px}.move{font-size:12px;padding:5px 7px;border-radius:7px;background:transparent;border:0;color:var(--muted)}.move:nth-child(odd){color:var(--text)}.move.current{background:#385e59;color:#fff}.hint{color:var(--muted);font-size:12px;margin:9px 0 0}.footer{margin-top:18px;text-align:center;color:var(--muted);font-size:11px}.toast{min-height:18px;color:var(--accent);font-size:12px;margin-top:10px}.promotion{display:none;gap:7px;margin-top:10px}.promotion.show{display:flex}.promotion button{flex:1;font-size:26px;padding:4px}.theme-dusk{--sq-light:#e6d6c1;--sq-dark:#987b70;--accent:#e4b18b}.theme-forest{--sq-light:#e3e8d4;--sq-dark:#6e9472;--accent:#a7d49a}.theme-ice{--sq-light:#e7f1f5;--sq-dark:#7299b4;--accent:#91d8f2}.theme-rose{--sq-light:#f2dfe5;--sq-dark:#ad7e91;--accent:#f0a8c2}.theme-classic{--sq-light:#f0d9b5;--sq-dark:#b58863;--accent:#e9c27a}
+@media(max-width:800px){.app{padding:15px 10px 28px}.layout{grid-template-columns:1fr;gap:12px}.board-wrap{padding:10px;border-radius:16px}.panel{padding:14px}.top{margin-bottom:14px}.brand h1{font-size:18px}.engine-pill{font-size:10px}.piece{font-size:clamp(29px,10vw,62px)}.movebox{height:110px}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<header class="top"><div class="brand"><div class="logo">♞</div><div><h1>Knightfall Chess</h1><p>Play offline-style. Think locally. No account.</p></div></div><div class="engine-pill" id="engineState">● Engine loading…</div></header>
+<main class="layout">
+<section class="board-wrap">
+<div class="player"><div class="avatar">♟</div><div><span class="name">Stockfish</span><small id="engineLevelLabel">Level 5 · Club player</small></div><span class="spacer"></span><span class="clock" id="blackClock">—</span></div>
+<div class="board" id="board" aria-label="Chess board"></div>
+<div class="board-bottom"><span>♙ White · You</span><span id="turnText">White to move</span></div>
+<div class="player" style="padding:12px 3px 2px"><div class="avatar">♙</div><div><span class="name">You</span><small id="sideLabel">Playing White</small></div><span class="spacer"></span><span class="clock" id="whiteClock">—</span></div>
+<div class="promotion" id="promotion"></div>
+</section>
+<aside class="panel">
+<div class="status"><span class="dot" id="statusDot"></span><div><strong id="statusTitle">Your move</strong><small id="statusSub">Choose a piece to begin.</small></div></div>
+<div class="section"><h2>Game setup</h2>
+<div class="field"><label for="level">Engine strength</label><select id="level"><option value="0">1 · Beginner</option><option value="3">2 · Casual</option><option value="6" selected>3 · Club</option><option value="9">4 · Strong</option><option value="13">5 · Expert</option><option value="17">6 · Master</option><option value="20">7 · Maximum</option></select></div>
+<div class="field"><label for="side">Play as</label><select id="side"><option value="white">White</option><option value="black">Black</option><option value="random">Random</option></select></div>
+<div class="field"><label for="theme">Board theme</label><select id="theme"><option value="theme-classic">Classic wood</option><option value="theme-forest">Forest</option><option value="theme-dusk">Dusk</option><option value="theme-ice">Ice</option><option value="theme-rose">Rose</option></select></div>
+<div class="field"><label for="sound">Move sounds</label><select id="sound"><option value="on">On</option><option value="off">Off</option></select></div>
+</div>
+<div class="section"><h2>Controls</h2><div class="actions"><button id="newGame" class="primary">New game</button><button id="undo">Undo</button><button id="flip">Flip board</button></div><p class="hint">Drag a piece or tap it, then tap a highlighted square. On touch screens, either method works.</p></div>
+<div class="section"><h2>Moves</h2><div class="movebox" id="moves"><span class="hint">Moves will appear here.</span></div></div>
+<div class="toast" id="toast" aria-live="polite"></div>
+<div class="section"><h2>About strength</h2><p class="hint">Difficulty changes Stockfish's playing strength and search depth. Maximum uses the full available lite engine strength. The engine runs in a background worker so the board stays responsive.</p></div>
+</aside>
+</main>
+<footer class="footer">Knightfall Chess · Stockfish 19 lite · Runs in your browser</footer>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script>
+(() => {
+"use strict";
+const $=id=>document.getElementById(id), glyph={wp:"♙",wn:"♘",wb:"♗",wr:"♖",wq:"♕",wk:"♔",bp:"♟",bn:"♞",bb:"♝",br:"♜",bq:"♛",bk:"♚"};
+let game=new Chess(),worker=null,engineReady=false,thinking=false,player="w",flipped=false,selected=null,legal=[],lastMove=null,pendingPromotion=null,moveHistory=[],gameId=0;
+const levels=[{name:"Beginner",depth:2,elo:900},{name:"Casual",depth:4,elo:1200},{name:"Club player",depth:7,elo:1600},{name:"Strong",depth:10,elo:2000},{name:"Expert",depth:13,elo:2400},{name:"Master",depth:16,elo:2800},{name:"Maximum",depth:20,elo:3190}];
+function toast(t){$("toast").textContent=t||""}
+function uci(m){return m.from+m.to+(m.promotion||"")}
+function send(s){if(worker&&engineReady)worker.postMessage(s)}
+function setStatus(title,sub){$("statusTitle").textContent=title;$("statusSub").textContent=sub}
+function loadEngine(){
+  try{
+    const workerCode=`self.Module={locateFile:(p)=>'https://cdn.jsdelivr.net/npm/stockfish@19.0.1/bin/'+p};importScripts('https://cdn.jsdelivr.net/npm/stockfish@19.0.1/bin/stockfish-19-lite-single.js');`;
+    worker=new Worker(URL.createObjectURL(new Blob([workerCode],{type:"text/javascript"})));
+    worker.onmessage=e=>{const line=String(e.data||"");if(line==="uciok"){send("isready")}else if(line==="readyok"){engineReady=true;$("engineState").textContent="● Stockfish ready";$("engineState").style.color="var(--accent)";toast("Engine ready.");maybeEngineMove()}else if(line.startsWith("bestmove")){thinking=false;const m=line.split(/\s+/)[1];if(m&&m!=="(none)"&&!game.game_over()){game.move({from:m.slice(0,2),to:m.slice(2,4),promotion:m[4]||"q"});afterMove();}}};
+    worker.onerror=()=>{$("engineState").textContent="Engine unavailable";toast("Couldn't load Stockfish. Check your connection and reload.");setStatus("Engine unavailable","The board can still be explored, but computer moves need Stockfish.");};
+    worker.postMessage("uci");
+  }catch(e){$("engineState").textContent="Engine unavailable";toast("Your browser blocked the engine worker.");}
+}
+function squares(){let out=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++)out.push("abcdefgh"[c]+(8-r));return flipped?out.reverse():out}
+function render(){
+ const board=$("board");board.innerHTML="";
+ const files="abcdefgh",ranks="87654321";
+ for(const sq of squares()){
+  const f=files.indexOf(sq[0]),r=8-Number(sq[1]),piece=game.get(sq),el=document.createElement("div");
+  el.className="sq "+(((f+r)%2===0)?"light":"dark");
+  if(lastMove&&(lastMove.from===sq||lastMove.to===sq))el.classList.add("last");
+  if(selected===sq)el.classList.add("selected");
+  const moves=legal.filter(m=>m.to===sq);if(moves.length)el.classList.add(piece?"capture":"legal");
+  if((!flipped&&f===0)||(flipped&&f===7)){const c=document.createElement("span");c.className="coord";c.textContent=sq[1];el.append(c)}
+  if((!flipped&&r===7)||(flipped&&r===0)){const c=document.createElement("span");c.className="coord";c.style.left="auto";c.style.right="4px";c.style.top="auto";c.style.bottom="1px";c.textContent=sq[0];el.append(c)}
+  if(piece){const p=document.createElement("span");p.className="piece "+(piece.color==="w"?"white":"black");p.textContent=glyph[piece.color+piece.type];p.draggable=!thinking&&piece.color===player&&!game.game_over();p.dataset.square=sq;p.addEventListener("dragstart",e=>{if(!p.draggable){e.preventDefault();return}select(sq);e.dataTransfer.setData("text/plain",sq)});el.append(p)}
+  el.dataset.square=sq;el.addEventListener("click",()=>tapSquare(sq));el.addEventListener("dragover",e=>e.preventDefault());el.addEventListener("drop",e=>{e.preventDefault();const from=e.dataTransfer.getData("text/plain");if(from)tryMove(from,sq)});
+  board.append(el);
+ }
+ renderMoves();$("turnText").textContent=game.game_over()?"Game over":(game.turn()==="w"?"White":"Black")+" to move";
+ $("sideLabel").textContent="Playing "+(player==="w"?"White":"Black");
+ if(game.in_checkmate())setStatus("Checkmate",game.turn()==="w"?"Black wins.":"White wins.");
+ else if(game.in_draw())setStatus("Draw",game.in_stalemate()?"Stalemate.":game.insufficient_material()?"Insufficient material.":"Draw by repetition or move rule.");
+ else if(thinking)setStatus("Stockfish is thinking…","Calculating its reply.");
+ else if(game.in_check())setStatus("Check!",game.turn()===player?"Your king is under attack.":"Stockfish is in check.");
+ else setStatus(game.turn()===player?"Your move":"Stockfish to move",game.turn()===player?"Drag or tap a piece to move.":"Waiting for the engine.");
+ $("undo").disabled=moveHistory.length===0||thinking;
+}
+function renderMoves(){const box=$("moves");box.innerHTML="";const hist=game.history();if(!hist.length){box.innerHTML='<span class="hint">Moves will appear here.</span>';return}hist.forEach((m,i)=>{if(i%2===0){const n=document.createElement("span");n.className="hint";n.textContent=(Math.floor(i/2)+1)+".";box.append(n)}const b=document.createElement("button");b.className="move";b.textContent=m;box.append(b)})}
+function select(sq){const p=game.get(sq);if(!p||p.color!==player||game.turn()!==player||thinking)return;selected=sq;legal=game.moves({square:sq,verbose:true});render()}
+function tapSquare(sq){if(thinking||game.game_over()||game.turn()!==player)return;const p=game.get(sq);if(selected){if(selected===sq){selected=null;legal=[];render();return}const move=legal.find(m=>m.to===sq);if(move){tryMove(selected,sq);return}if(p&&p.color===player){select(sq);return}selected=null;legal=[];render();return}if(p&&p.color===player)select(sq)}
+function tryMove(from,to){if(thinking||game.game_over()||game.turn()!==player)return;const candidates=game.moves({square:from,verbose:true}).filter(m=>m.to===to);if(!candidates.length)return;if(candidates.length>1&&candidates.some(m=>m.flags.includes("p"))){showPromotion(from,to);return}const m=game.move({from,to,promotion:"q"});if(m){lastMove={from,to};selected=null;legal=[];afterMove()}}
+function showPromotion(from,to){pendingPromotion={from,to};const box=$("promotion");box.innerHTML="";["q","r","b","n"].forEach(t=>{const b=document.createElement("button");b.textContent=glyph[player+t];b.onclick=()=>{game.move({from,to,promotion:t});pendingPromotion=null;box.classList.remove("show");lastMove={from,to};afterMove()};box.append(b)});box.classList.add("show")}
+function afterMove(){moveHistory.push(game.fen());selected=null;legal=[];render();if(!game.game_over()&&game.turn()!==player)maybeEngineMove();else if(game.game_over())toast(game.in_checkmate()?"Checkmate.": "Game drawn.")}
+function maybeEngineMove(){if(!engineReady||thinking||game.game_over()||game.turn()===player)return;thinking=true;render();const idx=Number($("level").value),cfg=levels[idx];send("ucinewgame");send("position fen "+game.fen());send("setoption name Skill Level value "+Math.max(0,Math.min(20,Math.round(idx*20/6))));send("setoption name UCI_LimitStrength value true");send("setoption name UCI_Elo value "+cfg.elo);send("go depth "+cfg.depth)}
+function newGame(){gameId++;game=new Chess();moveHistory=[];lastMove=null;selected=null;legal=[];pendingPromotion=null;$("promotion").classList.remove("show");player=$("side").value==="black"?"b":$("side").value==="random"?(Math.random()<.5?"w":"b"):"w";thinking=false;render();send("stop");send("ucinewgame");if(player==="b")maybeEngineMove();toast("New game started.")}
+$("newGame").onclick=newGame;$("undo").onclick=()=>{if(thinking)return;game.undo();if(game.turn()!==player)game.undo();moveHistory.pop();moveHistory.pop();lastMove=null;selected=null;legal=[];render();toast("Last turn taken back.");};
+$("flip").onclick=()=>{flipped=!flipped;render()};
+$("theme").onchange=e=>{document.body.className=e.target.value};
+$("level").onchange=e=>{$("engineLevelLabel").textContent="Level "+(Number(e.target.selectedIndex)+1)+" · "+levels[e.target.selectedIndex].name;toast("Strength updated for the next engine move.")};
+$("side").onchange=newGame;
+$("sound").onchange=()=>{};
+$("level").dispatchEvent(new Event("change"));
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&thinking)send("stop")});
+if(!window.Chess){$("engineState").textContent="Rules library unavailable";toast("Chess rules could not load. Connect once to load the game library.");}else{render();loadEngine();}
+})();
+</script>
+</body>
+</html>
