@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#11151d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Knightfall Chess">
+.sq.legal:before{content:"";position:absolute;width:27%;height:27%;border-radius:50%;background:#17684d9c;z-index:1}.sq.capture:before{content:"";position:absolute;inset:4%;border:5px solid #17684d99;border-radius:50%;z-index:1}
+.piece{z-index:2;width:82%;height:82%;display:grid;place-items:center;cursor:grab;filter:drop-shadow(0 2px 2px #0006);-webkit-user-drag:element}.piece svg{width:100%;height:100%;pointer-events:none}
+.coord{position:absolute;z-index:3;left:4px;top:2px;font-size:10px;font-weight:700;opacity:.72;pointer-events:none}.sq.light .coord{color:#45665f}.sq.dark .coord{color:#f3f3e8}.board-bottom{display:flex;justify-content:space-between;padding:10px 3px 0;color:var(--muted);font-size:11px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:17px;box-shadow:0 18px 60px #0003}.status{display:flex;align-items:center;gap:10px;padding:12px;background:var(--panel2);border-radius:13px;margin-bottom:15px}.dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}.status strong{font-size:14px}.status small{display:block;color:var(--muted);font-size:11px}.section{margin:16px 0}.section h2{font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);margin:0 0 9px}.field{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0}.field label{font-size:13px;color:#d9e1eb}.field select{max-width:150px;padding:8px 10px;font-size:12px}.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.actions button{padding:10px 6px;font-size:12px}.movebox{height:150px;overflow:auto;background:#101620;border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;align-content:flex-start;flex-wrap:wrap;gap:5px}.move{font-size:12px;padding:5px 7px;border-radius:7px;background:transparent;border:0;color:var(--muted)}.move:nth-child(odd){color:var(--text)}.move.current{background:#385e59;color:#fff}.hint{color:var(--muted);font-size:12px;margin:9px 0 0}.footer{margin-top:18px;text-align:center;color:var(--muted);font-size:11px}.toast{min-height:18px;color:var(--accent);font-size:12px;margin-top:10px}
+.promotion{display:none;gap:7px;margin-top:10px}.promotion.show{display:flex}.promotion button{flex:1;height:48px;display:grid;place-items:center;padding:6px}.promotion button svg{width:32px;height:32px}
+.theme-dusk{--sq-light:#e6d6c1;--sq-dark:#987b70;--accent:#e4b18b}.theme-forest{--sq-light:#e3e8d4;--sq-dark:#6e9472;--accent:#a7d49a}.theme-ice{--sq-light:#e7f1f5;--sq-dark:#7299b4;--accent:#91d8f2}.theme-rose{--sq-light:#f2dfe5;--sq-dark:#ad7e91;--accent:#f0a8c2}.theme-classic{--sq-light:#f0d9b5;--sq-dark:#b58863;--accent:#e9c27a}
+.diag-box{margin-top:10px;padding:10px;background:#101620;border:1px solid #4a282e;border-radius:12px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:11px;color:#f5a3ad;white-space:pre-wrap;word-break:break-word;display:none}
+.diag-box.show{display:block}
+.diag-actions{display:flex;gap:8px;margin-top:8px}
+.diag-actions button{padding:6px 10px;font-size:11px;border-radius:8px;color:var(--text)}
+@media(max-width:800px){.app{padding:15px 10px 28px}.layout{grid-template-columns:1fr;gap:12px}.board-wrap{padding:10px;border-radius:16px}.panel{padding:14px}.top{margin-bottom:14px}.brand h1{font-size:18px}.engine-pill{font-size:10px}.movebox{height:110px}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<header class="top"><div class="brand"><div class="logo">♞</div><div><h1>Knightfall Chess</h1><p>Play offline-style. Think locally. No account.</p></div></div><div class="engine-pill" id="engineState">● Engine loading…</div></header>
+<main class="layout">
+<section class="board-wrap">
+<div class="player"><div class="avatar">♟</div><div><span class="name">Stockfish</span><small id="engineLevelLabel">Level 3 · Club player</small></div><span class="spacer"></span><span class="clock" id="blackClock">—</span></div>
+<div class="board" id="board" aria-label="Chess board"></div>
+<div class="board-bottom"><span id="boardBottomSide">♙ White · You</span><span id="turnText">White to move</span></div>
+<div class="player" style="padding:12px 3px 2px"><div class="avatar">♙</div><div><span class="name">You</span><small id="sideLabel">Playing White</small></div><span class="spacer"></span><span class="clock" id="whiteClock">—</span></div>
+<div class="promotion" id="promotion"></div>
+</section>
+<aside class="panel">
+<div class="status"><span class="dot" id="statusDot"></span><div><strong id="statusTitle">Your move</strong><small id="statusSub">Choose a piece to begin.</small></div></div>
+<div class="section"><h2>Game setup</h2>
+<div class="field"><label for="level">Engine strength</label><select id="level"><option value="0">1 · Beginner</option><option value="3">2 · Casual</option><option value="6" selected>3 · Club</option><option value="9">4 · Strong</option><option value="13">5 · Expert</option><option value="17">6 · Master</option><option value="20">7 · Maximum</option></select></div>
+<div class="field"><label for="side">Play as</label><select id="side"><option value="white">White</option><option value="black">Black</option><option value="random">Random</option></select></div>
+<div class="field"><label for="theme">Board theme</label><select id="theme"><option value="theme-classic">Classic wood</option><option value="theme-forest">Forest</option><option value="theme-dusk">Dusk</option><option value="theme-ice">Ice</option><option value="theme-rose">Rose</option></select></div>
+<div class="field"><label for="sound">Move sounds</label><select id="sound"><option value="on">On</option><option value="off">Off</option></select></div>
+</div>
+<div class="section"><h2>Controls</h2><div class="actions"><button id="newGame" class="primary">New game</button><button id="undo">Undo</button><button id="flip">Flip board</button></div><p class="hint">Drag a piece or tap it, then tap a highlighted square. On touch screens, either method works.</p></div>
+<div class="section"><h2>Moves</h2><div class="movebox" id="moves"><span class="hint">Moves will appear here.</span></div></div>
+<div class="toast" id="toast" aria-live="polite"></div>
+<div class="diag-box" id="diagBox" role="alert">
+  <div id="diagText"></div>
+  <div class="diag-actions">
+    <button id="retryEngine" type="button">Retry engine</button>
+    <button id="copyDiag" type="button">Copy details</button>
+  </div>
+</div>
+<div class="section"><h2>About strength</h2><p class="hint">Difficulty changes Stockfish's playing strength and search depth. Maximum uses the full available lite engine strength. The engine runs in a background worker so the board stays responsive.</p></div>
+</aside>
+</main>
+<footer class="footer">Knightfall Chess · Stockfish 19 lite · Runs in your browser</footer>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script>
+(() => {
+"use strict";
+const $=id=>document.getElementById(id);
+function pieceSvg(color,type){
+  const isWhite=color==="w",fill=isWhite?"#ffffff":"#18202a",stroke=isWhite?"#1c2530":"#8bd3c7",sw=isWhite?"2.2":"1.6";
+  const shapes={
+    p:`<rect x="13" y="34" width="19" height="5" rx="2.5" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/><polygon points="22.5,19 15,34 30,34" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/><circle cx="22.5" cy="14" r="5" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`,
+    r:`<rect x="12" y="34" width="21" height="5" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/><rect x="15" y="18" width="15" height="16" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/><path d="M12 11h5v4h3.5v-4h4v4H28v-4h5v7H12z" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>`,
+    n:`<rect x="12" y="34" width="21" height="5" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/><path d="M15 34V21l9-10 7 6-6 6h6v11z" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>`,
+    b:`<rect x="12" y="34" width="21" height="5" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/><polygon points="22.5,10 13,26 22.5,34 32,26" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/><circle cx="22.5" cy="22" r="2.5" fill="${stroke}"/>`,
+    q:`<rect x="12" y="34" width="21" height="5" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/><polygon points="12,15 17,25 22.5,12 28,25 33,15 30,34 15,34" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>`,
+    k:`<rect x="12" y="34" width="21" height="5" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/><rect x="14" y="18" width="17" height="16" rx="3" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/><path d="M22.5 8v8M18.5 12h8" stroke="${stroke}" stroke-width="2.8" stroke-linecap="round"/>`
+  };
+  return `<svg viewBox="0 0 45 45" aria-hidden="true">${shapes[type]}</svg>`;
+}
+let game=new Chess(),worker=null,engineReady=false,thinking=false,player="w",flipped=false,selected=null,legal=[],lastMove=null,pendingPromotion=null,moveHistory=[],gameId=0;
+// ... existing code ... -->
+  if((!flipped&&f===0)||(flipped&&f===7)){const c=document.createElement("span");c.className="coord";c.textContent=sq[1];el.append(c)}
+  if((!flipped&&r===7)||(flipped&&r===0)){const c=document.createElement("span");c.className="coord";c.style.left="auto";c.style.right="4px";c.style.top="auto";c.style.bottom="1px";c.textContent=sq[0];el.append(c)}
+  if(piece){const p=document.createElement("span");p.className="piece "+(piece.color==="w"?"white":"black");p.innerHTML=pieceSvg(piece.color,piece.type);p.draggable=!thinking&&piece.color===player&&!game.game_over();p.dataset.square=sq;p.addEventListener("dragstart",e=>{if(!p.draggable){e.preventDefault();return}select(sq);e.dataTransfer.setData("text/plain",sq)});el.append(p)}
+  el.dataset.square=sq;el.addEventListener("click",()=>tapSquare(sq));el.addEventListener("dragover",e=>e.preventDefault());el.addEventListener("drop",e=>{e.preventDefault();const from=e.dataTransfer.getData("text/plain");if(from)tryMove(from,sq)});
+  board.append(el);
+ }
+// ... existing code ... -->
+function tryMove(from,to){if(thinking||game.game_over()||game.turn()!==player)return;const candidates=game.moves({square:from,verbose:true}).filter(m=>m.to===to);if(!candidates.length)return;if(candidates.length>1&&candidates.some(m=>m.flags.includes("p"))){showPromotion(from,to);return}const m=game.move({from,to,promotion:"q"});if(m){lastMove={from,to};selected=null;legal=[];afterMove()}}
+function showPromotion(from,to){pendingPromotion={from,to};const box=$("promotion");box.innerHTML="";["q","r","b","n"].forEach(t=>{const b=document.createElement("button");b.innerHTML=pieceSvg(player,t);b.onclick=()=>{game.move({from,to,promotion:t});pendingPromotion=null;box.classList.remove("show");lastMove={from,to};afterMove()};box.append(b)});box.classList.add("show")}
+function afterMove(){moveHistory.push(game.fen());selected=null;legal=[];render();if(!game.game_over()&&game.turn()!==player)maybeEngineMove();else if(game.game_over())toast(game.in_checkmate()?"Checkmate.":"Game drawn.")}
+
+function renderMoves(){const box=$("moves");box.innerHTML="";const hist=game.history();if(!hist.length){box.innerHTML='<span class="hint">Moves will appear here.</span>';return}hist.forEach((m,i)=>{if(i%2===0){const n=document.createElement("span");n.className="hint";n.textContent=(Math.floor(i/2)+1)+".";box.append(n)}const b=document.createElement("button");b.className="move";b.textContent=m;box.append(b)})}
+function select(sq){const p=game.get(sq);if(!p||p.color!==player||game.turn()!==player||thinking)return;selected=sq;legal=game.moves({square:sq,verbose:true});render()}
+function tapSquare(sq){if(thinking||game.game_over()||game.turn()!==player)return;const p=game.get(sq);if(selected){if(selected===sq){selected=null;legal=[];render();return}const move=legal.find(m=>m.to===sq);if(move){tryMove(selected,sq);return}if(p&&p.color===player){select(sq);return}selected=null;legal=[];render();return}if(p&&p.color===player)select(sq)}
+function tryMove(from,to){if(thinking||game.game_over()||game.turn()!==player)return;const candidates=game.moves({square:from,verbose:true}).filter(m=>m.to===to);if(!candidates.length)return;if(candidates.length>1&&candidates.some(m=>m.flags.includes("p"))){showPromotion(from,to);return}const m=game.move({from,to,promotion:"q"});if(m){lastMove={from,to};selected=null;legal=[];afterMove()}}
+function showPromotion(from,to){pendingPromotion={from,to};const box=$("promotion");box.innerHTML="";["q","r","b","n"].forEach(t=>{const b=document.createElement("button");b.textContent=glyph[player+t];b.onclick=()=>{game.move({from,to,promotion:t});pendingPromotion=null;box.classList.remove("show");lastMove={from,to};afterMove()};box.append(b)});box.classList.add("show")}
+function afterMove(){moveHistory.push(game.fen());selected=null;legal=[];render();if(!game.game_over()&&game.turn()!==player)maybeEngineMove();else if(game.game_over())toast(game.in_checkmate()?"Checkmate.":"Game drawn.")}
+
+function maybeEngineMove(){
+  if(!engineReady||thinking||game.game_over()||game.turn()===player)return;
+  thinking=true;
+  render();
+  const idx=$("level").selectedIndex;
+  const cfg=levels[idx]||levels[2];
+  const skill=Number($("level").value);
+  send("ucinewgame");
+  send("position fen "+game.fen());
+  send("setoption name Skill Level value "+skill);
+  send("setoption name UCI_LimitStrength value true");
+  send("setoption name UCI_Elo value "+cfg.elo);
+  send("go depth "+cfg.depth);
+}
+
+function newGame(){
+  gameId++;
+  game=new Chess();
+  moveHistory=[];
+  lastMove=null;
+  selected=null;
+  legal=[];
+  pendingPromotion=null;
+  $("promotion").classList.remove("show");
+  player=$("side").value==="black"?"b":$("side").value==="random"?(Math.random()<.5?"w":"b"):"w";
+  flipped=(player==="b");
+  thinking=false;
+  render();
+  if(engineReady){
+    send("stop");
+    send("ucinewgame");
+  }
+  if(player==="b")maybeEngineMove();
+  toast("New game started.");
+}
+
+$("newGame").onclick=newGame;
+$("undo").onclick=()=>{if(thinking)return;game.undo();if(game.turn()!==player)game.undo();moveHistory.pop();moveHistory.pop();lastMove=null;selected=null;legal=[];render();toast("Last turn taken back.");};
+$("flip").onclick=()=>{flipped=!flipped;render()};
+$("theme").onchange=e=>{document.body.className=e.target.value};
+$("retryEngine").onclick=()=>{toast("Retrying engine...");loadEngine()};
+$("copyDiag").onclick=()=>{
+  const text=$("diagText").textContent;
+  const ta=document.createElement("textarea");
+  ta.value=text;
+  document.body.append(ta);
+  ta.select();
+  try{document.execCommand("copy");toast("Error details copied.");}catch(_){toast("Could not copy automatically.");}
+  ta.remove();
+};
+$("level").onchange=e=>{$("engineLevelLabel").textContent="Level "+(Number(e.target.selectedIndex)+1)+" · "+levels[e.target.selectedIndex].name;toast("Strength updated for the next engine move.")};
+$("side").onchange=newGame;
+$("sound").onchange=()=>{};
+$("level").dispatchEvent(new Event("change"));
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&thinking&&engineReady)send("stop")});
+if(!window.Chess){$("engineState").textContent="Rules library unavailable";toast("Chess rules could not load. Connect once to load the game library.");}else{render();loadEngine();}
+})();
+</script>
+</body>
+</html>
