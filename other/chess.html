@@ -86,7 +86,33 @@ function setEngineUnavailable(pillText, toastText, detailText) {
   showDiag(detailText || toastText);
 }
 
-function loadEngine(){
+async function fetchEngineBundle(versionLabel, jsUrl, wasmUrl) {
+  logDiag(`Fetching ${versionLabel} JS...`);
+  const jsRes = await fetch(jsUrl);
+  if (!jsRes.ok) throw new Error(`JS HTTP ${jsRes.status} (${jsUrl})`);
+  const jsText = await jsRes.text();
+
+  let wasmBlobUrl = null;
+  if (wasmUrl) {
+    logDiag(`Fetching ${versionLabel} WASM...`);
+    const wasmRes = await fetch(wasmUrl);
+    if (!wasmRes.ok) throw new Error(`WASM HTTP ${wasmRes.status} (${wasmUrl})`);
+    const wasmBuf = await wasmRes.arrayBuffer();
+    wasmBlobUrl = URL.createObjectURL(new Blob([wasmBuf], { type: "application/wasm" }));
+  }
+
+  const preamble = `
+    self.onerror = function(msg, url, line, col, err) {
+      self.postMessage("__WORKER_ERROR__:" + msg + (err && err.stack ? " | " + err.stack : ""));
+    };
+    ${wasmBlobUrl ? `self.Module = { locateFile: function() { return "${wasmBlobUrl}"; } };` : ""}
+  `;
+  const workerBlob = new Blob([preamble, "\n", jsText], { type: "text/javascript" });
+  const workerUrl = URL.createObjectURL(workerBlob);
+  return { workerUrl, wasmBlobUrl };
+}
+
+async function loadEngine(){
   if (worker) {
     try { worker.terminate(); } catch (_) {}
     worker = null;
@@ -97,36 +123,59 @@ function loadEngine(){
   hideDiag();
   $("engineState").textContent = "● Engine loading…";
   $("engineState").style.color = "";
-  logDiag("Starting Stockfish worker initialization...");
+  logDiag("Starting Stockfish initialization...");
 
   const loadTimeout = setTimeout(() => {
     if (!engineReady) {
       setEngineUnavailable(
         "Engine timed out",
         "Stockfish took too long to load.",
-        "Timeout (12s): Worker started but never replied with 'readyok'. Check network access to cdn.jsdelivr.net or content blockers."
+        "Timeout (20s): Engine downloaded or started, but never replied with 'readyok'."
       );
     }
-  }, 12000);
+  }, 20000);
+
+  const candidates = [
+    {
+      label: "Stockfish 19 Lite (WASM)",
+      js: "https://cdn.jsdelivr.net/npm/stockfish@19.0.1/bin/stockfish-19-lite-single.js",
+      wasm: "https://cdn.jsdelivr.net/npm/stockfish@19.0.1/bin/stockfish-19-lite-single.wasm"
+    },
+    {
+      label: "Stockfish 19 (ASM.js fallback)",
+      js: "https://cdn.jsdelivr.net/npm/stockfish@19.0.1/bin/stockfish-19-asm.js",
+      wasm: null
+    },
+    {
+      label: "Stockfish 10 (JS fallback)",
+      js: "https://cdn.jsdelivr.net/npm/stockfish.js@10.0.2/stockfish.js",
+      wasm: null
+    }
+  ];
+
+  let bundle = null;
+  let lastFetchErr = null;
+  for (const c of candidates) {
+    try {
+      bundle = await fetchEngineBundle(c.label, c.js, c.wasm);
+      logDiag(`Loaded ${c.label}; starting worker...`);
+      break;
+    } catch (err) {
+      lastFetchErr = err;
+      logDiag(`${c.label} failed: ${err && err.message ? err.message : String(err)}`);
+    }
+  }
+
+  if (!bundle) {
+    clearTimeout(loadTimeout);
+    const detail = lastFetchErr && lastFetchErr.message ? lastFetchErr.message : "All CDN sources failed.";
+    setEngineUnavailable("Engine unavailable", "Couldn't download Stockfish.", "Fetch error: " + detail);
+    return;
+  }
 
   try{
-    const base = "https://cdn.jsdelivr.net/npm/stockfish@19.0.1/bin/";
-    const workerCode = `
-      self.onerror = function(msg, url, line, col, err) {
-        self.postMessage("__WORKER_ERROR__:" + msg + (err && err.stack ? " | " + err.stack : ""));
-      };
-      self.Module = {
-        locateFile: (p) => "${base}" + p
-      };
-      try {
-        importScripts("${base}stockfish-19-lite-single.js");
-      } catch (e) {
-        self.postMessage("__WORKER_ERROR__:importScripts failed - " + (e && e.message ? e.message : String(e)));
-      }
-    `;
-    const blobUrl = URL.createObjectURL(new Blob([workerCode], {type:"text/javascript"}));
-    worker = new Worker(blobUrl);
-    URL.revokeObjectURL(blobUrl);
+    worker = new Worker(bundle.workerUrl);
+    URL.revokeObjectURL(bundle.workerUrl);
     logDiag("Worker created; sending 'uci' handshake...");
 
     worker.onmessage = e => {
@@ -163,8 +212,8 @@ function loadEngine(){
 
     worker.onerror = err => {
       clearTimeout(loadTimeout);
-      const detail = err && err.message ? `${err.message} (${err.filename || "worker"}:${err.lineno || 0})` : "Unknown Worker ErrorEvent (likely CSP, CORS, or blocked script)";
-      setEngineUnavailable("Engine unavailable", "Couldn't load Stockfish.", "Worker onerror: " + detail);
+      const detail = err && err.message ? `${err.message} (${err.filename || "worker"}:${err.lineno || 0})` : "Unknown Worker ErrorEvent (likely CSP or worker block)";
+      setEngineUnavailable("Engine unavailable", "Couldn't start Stockfish worker.", "Worker onerror: " + detail);
     };
 
     worker.postMessage("uci");
