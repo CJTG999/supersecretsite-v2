@@ -20,9 +20,9 @@ button,select{font:inherit;color:inherit}button,select{background:var(--panel2);
 <header class="top"><div class="brand"><div class="logo">♞</div><div><h1>Knightfall Chess</h1><p>Play offline-style. Think locally. No account.</p></div></div><div class="engine-pill" id="engineState">● Engine loading…</div></header>
 <main class="layout">
 <section class="board-wrap">
-<div class="player"><div class="avatar">♟</div><div><span class="name">Stockfish</span><small id="engineLevelLabel">Level 5 · Club player</small></div><span class="spacer"></span><span class="clock" id="blackClock">—</span></div>
+<div class="player"><div class="avatar">♟</div><div><span class="name">Stockfish</span><small id="engineLevelLabel">Level 3 · Club player</small></div><span class="spacer"></span><span class="clock" id="blackClock">—</span></div>
 <div class="board" id="board" aria-label="Chess board"></div>
-<div class="board-bottom"><span>♙ White · You</span><span id="turnText">White to move</span></div>
+<div class="board-bottom"><span id="boardBottomSide">♙ White · You</span><span id="turnText">White to move</span></div>
 <div class="player" style="padding:12px 3px 2px"><div class="avatar">♙</div><div><span class="name">You</span><small id="sideLabel">Playing White</small></div><span class="spacer"></span><span class="clock" id="whiteClock">—</span></div>
 <div class="promotion" id="promotion"></div>
 </section>
@@ -50,22 +50,79 @@ const $=id=>document.getElementById(id), glyph={wp:"♙",wn:"♘",wb:"♗",wr:"�
 let game=new Chess(),worker=null,engineReady=false,thinking=false,player="w",flipped=false,selected=null,legal=[],lastMove=null,pendingPromotion=null,moveHistory=[],gameId=0;
 const levels=[{name:"Beginner",depth:2,elo:900},{name:"Casual",depth:4,elo:1200},{name:"Club player",depth:7,elo:1600},{name:"Strong",depth:10,elo:2000},{name:"Expert",depth:13,elo:2400},{name:"Master",depth:16,elo:2800},{name:"Maximum",depth:20,elo:3190}];
 function toast(t){$("toast").textContent=t||""}
-function uci(m){return m.from+m.to+(m.promotion||"")}
-function send(s){if(worker&&engineReady)worker.postMessage(s)}
+function send(s){if(worker)worker.postMessage(s)}
 function setStatus(title,sub){$("statusTitle").textContent=title;$("statusSub").textContent=sub}
-function loadEngine(){
-  try{
-    const workerCode=`self.Module={locateFile:(p)=>'https://cdn.jsdelivr.net/npm/stockfish@19.0.1/bin/'+p};importScripts('https://cdn.jsdelivr.net/npm/stockfish@19.0.1/bin/stockfish-19-lite-single.js');`;
-    worker=new Worker(URL.createObjectURL(new Blob([workerCode],{type:"text/javascript"})));
-    worker.onmessage=e=>{const line=String(e.data||"");if(line==="uciok"){send("isready")}else if(line==="readyok"){engineReady=true;$("engineState").textContent="● Stockfish ready";$("engineState").style.color="var(--accent)";toast("Engine ready.");maybeEngineMove()}else if(line.startsWith("bestmove")){thinking=false;const m=line.split(/\s+/)[1];if(m&&m!=="(none)"&&!game.game_over()){game.move({from:m.slice(0,2),to:m.slice(2,4),promotion:m[4]||"q"});afterMove();}}};
-    worker.onerror=()=>{$("engineState").textContent="Engine unavailable";toast("Couldn't load Stockfish. Check your connection and reload.");setStatus("Engine unavailable","The board can still be explored, but computer moves need Stockfish.");};
-    worker.postMessage("uci");
-  }catch(e){$("engineState").textContent="Engine unavailable";toast("Your browser blocked the engine worker.");}
+
+function setEngineUnavailable(pillText, toastText) {
+  $("engineState").textContent = pillText;
+  $("engineState").style.color = "";
+  toast(toastText);
+  setStatus("Engine unavailable", "The board can still be explored, but computer moves need Stockfish.");
 }
+
+function loadEngine(){
+  const loadTimeout = setTimeout(() => {
+    if (!engineReady) {
+      console.error("Stockfish engine initialization timed out after 12s.");
+      setEngineUnavailable("Engine timed out", "Stockfish took too long to load. Check connection or blockers and reload.");
+    }
+  }, 12000);
+
+  try{
+    const base = "https://cdn.jsdelivr.net/npm/stockfish@19.0.1/bin/";
+    const workerCode = `
+      self.Module = {
+        locateFile: (p) => "${base}" + p
+      };
+      importScripts("${base}stockfish-19-lite-single.js");
+    `;
+    const blobUrl = URL.createObjectURL(new Blob([workerCode], {type:"text/javascript"}));
+    worker = new Worker(blobUrl);
+    URL.revokeObjectURL(blobUrl);
+
+    worker.onmessage = e => {
+      const line = String(e.data || "").trim();
+      if (line === "uciok") {
+        send("isready");
+      } else if (line === "readyok") {
+        clearTimeout(loadTimeout);
+        engineReady = true;
+        $("engineState").textContent = "● Stockfish ready";
+        $("engineState").style.color = "var(--accent)";
+        toast("Engine ready.");
+        maybeEngineMove();
+      } else if (line.startsWith("bestmove")) {
+        thinking = false;
+        const m = line.split(/\s+/)[1];
+        if (m && m !== "(none)" && !game.game_over()) {
+          const moveObj = game.move({from:m.slice(0,2),to:m.slice(2,4),promotion:m[4]||"q"});
+          if (moveObj) lastMove = {from: moveObj.from, to: moveObj.to};
+          afterMove();
+        } else {
+          render();
+        }
+      }
+    };
+
+    worker.onerror = err => {
+      clearTimeout(loadTimeout);
+      console.error("Stockfish worker error:", err);
+      setEngineUnavailable("Engine unavailable", "Couldn't load Stockfish. Check your connection, ad-blocker, or Console.");
+    };
+
+    worker.postMessage("uci");
+  } catch (e) {
+    clearTimeout(loadTimeout);
+    console.error("Failed to create Stockfish worker:", e);
+    setEngineUnavailable("Engine unavailable", "Your browser blocked the engine worker.");
+  }
+}
+
 function squares(){let out=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++)out.push("abcdefgh"[c]+(8-r));return flipped?out.reverse():out}
+
 function render(){
  const board=$("board");board.innerHTML="";
- const files="abcdefgh",ranks="87654321";
+ const files="abcdefgh";
  for(const sq of squares()){
   const f=files.indexOf(sq[0]),r=8-Number(sq[1]),piece=game.get(sq),el=document.createElement("div");
   el.className="sq "+(((f+r)%2===0)?"light":"dark");
@@ -78,8 +135,10 @@ function render(){
   el.dataset.square=sq;el.addEventListener("click",()=>tapSquare(sq));el.addEventListener("dragover",e=>e.preventDefault());el.addEventListener("drop",e=>{e.preventDefault();const from=e.dataTransfer.getData("text/plain");if(from)tryMove(from,sq)});
   board.append(el);
  }
- renderMoves();$("turnText").textContent=game.game_over()?"Game over":(game.turn()==="w"?"White":"Black")+" to move";
+ renderMoves();
+ $("turnText").textContent=game.game_over()?"Game over":(game.turn()==="w"?"White":"Black")+" to move";
  $("sideLabel").textContent="Playing "+(player==="w"?"White":"Black");
+ $("boardBottomSide").textContent=(player==="w"?"♙ White · You":"♟ Black · You");
  if(game.in_checkmate())setStatus("Checkmate",game.turn()==="w"?"Black wins.":"White wins.");
  else if(game.in_draw())setStatus("Draw",game.in_stalemate()?"Stalemate.":game.insufficient_material()?"Insufficient material.":"Draw by repetition or move rule.");
  else if(thinking)setStatus("Stockfish is thinking…","Calculating its reply.");
@@ -87,22 +146,59 @@ function render(){
  else setStatus(game.turn()===player?"Your move":"Stockfish to move",game.turn()===player?"Drag or tap a piece to move.":"Waiting for the engine.");
  $("undo").disabled=moveHistory.length===0||thinking;
 }
+
 function renderMoves(){const box=$("moves");box.innerHTML="";const hist=game.history();if(!hist.length){box.innerHTML='<span class="hint">Moves will appear here.</span>';return}hist.forEach((m,i)=>{if(i%2===0){const n=document.createElement("span");n.className="hint";n.textContent=(Math.floor(i/2)+1)+".";box.append(n)}const b=document.createElement("button");b.className="move";b.textContent=m;box.append(b)})}
 function select(sq){const p=game.get(sq);if(!p||p.color!==player||game.turn()!==player||thinking)return;selected=sq;legal=game.moves({square:sq,verbose:true});render()}
 function tapSquare(sq){if(thinking||game.game_over()||game.turn()!==player)return;const p=game.get(sq);if(selected){if(selected===sq){selected=null;legal=[];render();return}const move=legal.find(m=>m.to===sq);if(move){tryMove(selected,sq);return}if(p&&p.color===player){select(sq);return}selected=null;legal=[];render();return}if(p&&p.color===player)select(sq)}
 function tryMove(from,to){if(thinking||game.game_over()||game.turn()!==player)return;const candidates=game.moves({square:from,verbose:true}).filter(m=>m.to===to);if(!candidates.length)return;if(candidates.length>1&&candidates.some(m=>m.flags.includes("p"))){showPromotion(from,to);return}const m=game.move({from,to,promotion:"q"});if(m){lastMove={from,to};selected=null;legal=[];afterMove()}}
 function showPromotion(from,to){pendingPromotion={from,to};const box=$("promotion");box.innerHTML="";["q","r","b","n"].forEach(t=>{const b=document.createElement("button");b.textContent=glyph[player+t];b.onclick=()=>{game.move({from,to,promotion:t});pendingPromotion=null;box.classList.remove("show");lastMove={from,to};afterMove()};box.append(b)});box.classList.add("show")}
-function afterMove(){moveHistory.push(game.fen());selected=null;legal=[];render();if(!game.game_over()&&game.turn()!==player)maybeEngineMove();else if(game.game_over())toast(game.in_checkmate()?"Checkmate.": "Game drawn.")}
-function maybeEngineMove(){if(!engineReady||thinking||game.game_over()||game.turn()===player)return;thinking=true;render();const idx=Number($("level").value),cfg=levels[idx];send("ucinewgame");send("position fen "+game.fen());send("setoption name Skill Level value "+Math.max(0,Math.min(20,Math.round(idx*20/6))));send("setoption name UCI_LimitStrength value true");send("setoption name UCI_Elo value "+cfg.elo);send("go depth "+cfg.depth)}
-function newGame(){gameId++;game=new Chess();moveHistory=[];lastMove=null;selected=null;legal=[];pendingPromotion=null;$("promotion").classList.remove("show");player=$("side").value==="black"?"b":$("side").value==="random"?(Math.random()<.5?"w":"b"):"w";thinking=false;render();send("stop");send("ucinewgame");if(player==="b")maybeEngineMove();toast("New game started.")}
-$("newGame").onclick=newGame;$("undo").onclick=()=>{if(thinking)return;game.undo();if(game.turn()!==player)game.undo();moveHistory.pop();moveHistory.pop();lastMove=null;selected=null;legal=[];render();toast("Last turn taken back.");};
+function afterMove(){moveHistory.push(game.fen());selected=null;legal=[];render();if(!game.game_over()&&game.turn()!==player)maybeEngineMove();else if(game.game_over())toast(game.in_checkmate()?"Checkmate.":"Game drawn.")}
+
+function maybeEngineMove(){
+  if(!engineReady||thinking||game.game_over()||game.turn()===player)return;
+  thinking=true;
+  render();
+  const idx=$("level").selectedIndex;
+  const cfg=levels[idx]||levels[2];
+  const skill=Number($("level").value);
+  send("ucinewgame");
+  send("position fen "+game.fen());
+  send("setoption name Skill Level value "+skill);
+  send("setoption name UCI_LimitStrength value true");
+  send("setoption name UCI_Elo value "+cfg.elo);
+  send("go depth "+cfg.depth);
+}
+
+function newGame(){
+  gameId++;
+  game=new Chess();
+  moveHistory=[];
+  lastMove=null;
+  selected=null;
+  legal=[];
+  pendingPromotion=null;
+  $("promotion").classList.remove("show");
+  player=$("side").value==="black"?"b":$("side").value==="random"?(Math.random()<.5?"w":"b"):"w";
+  flipped=(player==="b");
+  thinking=false;
+  render();
+  if(engineReady){
+    send("stop");
+    send("ucinewgame");
+  }
+  if(player==="b")maybeEngineMove();
+  toast("New game started.");
+}
+
+$("newGame").onclick=newGame;
+$("undo").onclick=()=>{if(thinking)return;game.undo();if(game.turn()!==player)game.undo();moveHistory.pop();moveHistory.pop();lastMove=null;selected=null;legal=[];render();toast("Last turn taken back.");};
 $("flip").onclick=()=>{flipped=!flipped;render()};
 $("theme").onchange=e=>{document.body.className=e.target.value};
 $("level").onchange=e=>{$("engineLevelLabel").textContent="Level "+(Number(e.target.selectedIndex)+1)+" · "+levels[e.target.selectedIndex].name;toast("Strength updated for the next engine move.")};
 $("side").onchange=newGame;
 $("sound").onchange=()=>{};
 $("level").dispatchEvent(new Event("change"));
-document.addEventListener("visibilitychange",()=>{if(document.hidden&&thinking)send("stop")});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&thinking&&engineReady)send("stop")});
 if(!window.Chess){$("engineState").textContent="Rules library unavailable";toast("Chess rules could not load. Connect once to load the game library.");}else{render();loadEngine();}
 })();
 </script>
