@@ -4488,7 +4488,7 @@ document.addEventListener('pointerdown',firstPointerDown,true);
   try {
     /* Absolute: <base href> points at the asset CDN, so even a leading-slash
        path would resolve to cdn.jsdelivr.net and be rejected as cross-origin. */
-    navigator.serviceWorker.register(location.origin + '/sw.js', {
+    navigator.serviceWorker.register(location.origin + '/gd/sw.js', {
       scope: location.origin + '/',
       updateViaCache: 'none'
     }).catch(function (error) {
