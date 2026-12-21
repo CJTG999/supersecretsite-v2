@@ -1,664 +1,1138 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+  <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DarkPad v2</title>
-    <!-- Optional CDN for robust Markdown rendering; built-in fallback parser provided -->
+    <title>DarkPad 1.0</title>
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <style>
-        /* --- CUSTOM CURSOR FIX --- */
-        html, body {
-            cursor: url('https://codehs.com/uploads/471381c796bfff3712cd05b64b44142a'), auto !important;
-            min-height: 100vh;
+      html,
+      body {
+        cursor: url('https://codehs.com/uploads/471381c796bfff3712cd05b64b44142a'), auto !important;
+        min-height: 100vh
+      }
+
+      a,
+      button,
+      input,
+      textarea,
+      .fmt-btn,
+      [role=button] {
+        cursor: url('https://codehs.com/uploads/83f80767e459872bcd2a56d8cc903e59'), pointer !important
+      }
+
+      :root {
+        --bg: #1e1e1e;
+        --toolbar: #2d2d2d;
+        --sub: #252526;
+        --text: #d4d4d4;
+        --accent: #007acc;
+        --hover: #005f9e;
+        --border: #3e3e42
+      }
+
+      * {
+        box-sizing: border-box
+      }
+
+      body {
+        margin: 0;
+        height: 100vh;
+        font-family: 'Segoe UI', Tahoma, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden
+      }
+
+      .toolbar {
+        background: var(--toolbar);
+        padding: 10px 16px;
+        display: flex;
+        gap: 8px;
+        border-bottom: 1px solid var(--border);
+        align-items: center;
+        flex-wrap: wrap
+      }
+
+      h1 {
+        margin: 0 auto 0 0;
+        font-size: 1.2rem;
+        color: #fff;
+        font-weight: normal;
+        display: flex;
+        align-items: center;
+        gap: 8px
+      }
+
+      button,
+      .file-upload {
+        background: var(--accent);
+        color: white;
+        border: 0;
+        padding: 8px 12px;
+        border-radius: 4px;
+        font-size: .9rem;
+        transition: background .15s;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px
+      }
+
+      button:hover,
+      .file-upload:hover {
+        background: var(--hover)
+      }
+
+      .btn-secondary {
+        background: #3c3c3c;
+        border: 1px solid var(--border)
+      }
+
+      .btn-secondary:hover {
+        background: #4a4a4a
+      }
+
+      #fileInput {
+        display: none
+      }
+
+      .format-toolbar {
+        background: var(--sub);
+        padding: 6px 12px;
+        display: flex;
+        gap: 4px;
+        border-bottom: 1px solid var(--border);
+        align-items: center;
+        flex-wrap: wrap
+      }
+
+      .fmt-btn {
+        background: #333;
+        color: #d4d4d4;
+        border: 1px solid #444;
+        padding: 5px 9px;
+        border-radius: 4px;
+        font-size: .85rem;
+        font-weight: 600;
+        min-width: 32px;
+        height: 30px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center
+      }
+
+      .fmt-btn:hover {
+        background: var(--accent);
+        color: white;
+        border-color: var(--accent)
+      }
+
+      .toolbar-divider {
+        width: 1px;
+        height: 20px;
+        background: var(--border);
+        margin: 0 4px
+      }
+
+      .view-toggle-group {
+        margin-left: auto;
+        display: flex;
+        gap: 2px;
+        background: #1e1e1e;
+        padding: 2px;
+        border-radius: 4px;
+        border: 1px solid var(--border)
+      }
+
+      .view-btn {
+        background: transparent;
+        border: 0;
+        color: #aaa;
+        padding: 3px 10px;
+        font-size: .8rem;
+        border-radius: 3px
+      }
+
+      .view-btn.active {
+        background: var(--accent);
+        color: white
+      }
+
+      .workspace {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        overflow: hidden
+      }
+
+      .sidebar {
+        width: 260px;
+        min-width: 140px;
+        max-width: 55vw;
+        background: #252526;
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        flex: 0 0 auto
+      }
+
+      .sidebar-resizer {
+        width: 5px;
+        flex: 0 0 5px;
+        background: #333;
+        cursor: col-resize;
+        touch-action: none
+      }
+
+      .sidebar-resizer:hover,
+      .sidebar-resizer.dragging {
+        background: var(--accent)
+      }
+
+      .sidebar-head {
+        padding: 12px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 8px
+      }
+
+      .sidebar-head strong {
+        font-size: .95rem;
+        color: #fff;
+        margin-right: auto
+      }
+
+      .sidebar-search {
+        margin: 10px 10px 4px
+      }
+
+      .sidebar-search input {
+        width: 100%;
+        background: #3c3c3c;
+        border: 1px solid var(--border);
+        color: white;
+        padding: 9px;
+        border-radius: 4px
+      }
+
+      .recent-list {
+        overflow: auto;
+        padding: 6px;
+        flex: 1
+      }
+
+      .recent-item {
+        padding: 9px 8px;
+        border-radius: 5px;
+        margin-bottom: 4px;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        cursor: pointer;
+        border: 1px solid transparent
+      }
+
+      .recent-item:hover {
+        background: #333
+      }
+
+      .recent-item.active {
+        background: #373737;
+        border-color: #555
+      }
+
+      .recent-info {
+        min-width: 0;
+        flex: 1
+      }
+
+      .recent-name {
+        font-size: .9rem;
+        color: #eee;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap
+      }
+
+      .recent-date {
+        font-size: .72rem;
+        color: #999;
+        margin-top: 3px
+      }
+
+      .recent-actions {
+        display: flex;
+        gap: 3px
+      }
+
+      .mini-btn {
+        background: transparent;
+        padding: 4px 6px;
+        color: #aaa;
+        font-size: .75rem
+      }
+
+      .mini-btn:hover {
+        background: #555;
+        color: white
+      }
+
+      .sidebar-empty {
+        padding: 18px 12px;
+        color: #888;
+        font-size: .85rem;
+        text-align: center
+      }
+
+      #editor,
+      #preview {
+        flex: 1;
+        min-width: 0;
+        background: var(--bg);
+        color: var(--text);
+        padding: 20px;
+        border: 0;
+        outline: none;
+        height: 100%;
+        font-size: 15px;
+        line-height: 1.6
+      }
+
+      #editor {
+        resize: none;
+        font-family: Consolas, Monaco, 'Courier New', monospace
+      }
+
+      #preview {
+        overflow: auto;
+        border-left: 1px solid var(--border);
+        display: none;
+        font-family: 'Segoe UI', Tahoma, sans-serif
+      }
+
+      #preview[contenteditable="true"] {
+        outline: none
+      }
+
+      #preview[contenteditable="true"]:focus {
+        box-shadow: inset 0 0 0 1px #444
+      }
+
+      #preview h1,
+      #preview h2,
+      #preview h3,
+      #preview h4 {
+        color: #fff;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 6px;
+        margin-top: 18px;
+        margin-bottom: 10px
+      }
+
+      #preview code {
+        background: #2d2d2d;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-family: Consolas, monospace;
+        color: #ce9178
+      }
+
+      #preview pre {
+        background: #2d2d2d;
+        padding: 12px;
+        border-radius: 6px;
+        overflow-x: auto
+      }
+
+      #preview pre code {
+        background: transparent;
+        padding: 0;
+        color: #d4d4d4
+      }
+
+      #preview blockquote {
+        border-left: 4px solid var(--accent);
+        margin: 0;
+        padding-left: 15px;
+        color: #aaa
+      }
+
+      #preview a {
+        color: #3794ff;
+        text-decoration: none
+      }
+
+      #preview a:hover {
+        text-decoration: underline
+      }
+
+      #preview table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 15px 0
+      }
+
+      #preview th,
+      #preview td {
+        border: 1px solid var(--border);
+        padding: 8px 12px;
+        text-align: left
+      }
+
+      #preview th {
+        background: #2d2d2d
+      }
+
+      #preview img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 4px;
+        cursor: pointer
+      }
+
+      #preview img:hover {
+        outline: 1px solid #666
+      }
+
+      .statusbar {
+        height: 25px;
+        background: #252526;
+        color: #aaa;
+        padding: 3px 12px;
+        font-size: .75rem;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        border-top: 1px solid var(--border)
+      }
+
+      .statusbar span:last-child {
+        margin-left: auto
+      }
+
+      .stats-box {
+        position: fixed;
+        left: 10px;
+        bottom: 34px;
+        z-index: 20;
+        background: #292929;
+        border: 1px solid #454545;
+        border-radius: 6px;
+        padding: 7px 10px;
+        font-size: .72rem;
+        color: #ccc;
+        box-shadow: 0 3px 12px #0005;
+        display: flex;
+        gap: 8px;
+        align-items: center
+      }
+
+      .stats-box .stats-label {
+        font-weight: 700;
+        color: #3794ff;
+        letter-spacing: .08em
+      }
+
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, .6);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .2s;
+        z-index: 100
+      }
+
+      .modal-overlay.active {
+        opacity: 1;
+        pointer-events: all
+      }
+
+      .modal-box {
+        background: var(--sub);
+        padding: 20px;
+        border-radius: 8px;
+        width: min(380px, calc(100vw - 30px));
+        box-shadow: 0 10px 25px #0008;
+        border: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        gap: 15px
+      }
+
+      .modal-title {
+        font-size: 1.1rem;
+        color: white
+      }
+
+      .input-group {
+        display: flex;
+        width: 100%
+      }
+
+      input[type=text] {
+        background: #3c3c3c;
+        border: 1px solid var(--border);
+        color: white;
+        padding: 10px;
+        border-radius: 4px;
+        font-size: .9rem;
+        outline: none;
+        width: 100%
+      }
+
+      .modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 5px
+      }
+
+      .btn-cancel {
+        background: #444
+      }
+
+      .btn-cancel:hover {
+        background: #555
+      }
+
+      @media(max-width:700px) {
+        .sidebar {
+          width: 190px;
+          min-width: 160px
         }
 
-        a, 
-        button, 
-        input, 
-        select, 
-        textarea, 
-        .cursor-pointer, 
-        .fmt-btn,
-        #keystroke-tester-container div,
-        [role="button"] {
-            cursor: url('https://codehs.com/uploads/83f80767e459872bcd2a56d8cc903e59'), pointer !important;
-        }
-
-        #gameModal, .bg-gray-900-transparent {
-            cursor: url('https://codehs.com/uploads/471381c796bfff3712cd05b64b44142a'), auto !important;
-        }
-
-        /* --- 1. THEME & BASIC SETUP --- */
-        :root {
-            --bg-color: #1e1e1e;
-            --toolbar-bg: #2d2d2d;
-            --sub-toolbar-bg: #252526;
-            --text-color: #d4d4d4;
-            --accent-color: #007acc;
-            --hover-color: #005f9e;
-            --modal-bg: #252526;
-            --border-color: #3e3e42;
-            --preview-bg: #1e1e1e;
-        }
-
-        body {
-            margin: 0;
-            height: 100vh;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-        }
-
-        /* --- 2. TOOLBARS --- */
         .toolbar {
-            background-color: var(--toolbar-bg);
-            padding: 10px 20px;
-            display: flex;
-            gap: 10px;
-            border-bottom: 1px solid var(--border-color);
-            align-items: center;
+          padding: 8px
         }
 
-        h1 {
-            margin: 0;
-            font-size: 1.2rem;
-            margin-right: auto;
-            color: #fff;
-            font-weight: normal;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .badge {
-            background-color: var(--accent-color);
-            font-size: 0.7rem;
-            padding: 2px 6px;
-            border-radius: 4px;
-            text-transform: uppercase;
-            font-weight: bold;
-        }
-
-        button, .file-upload {
-            background-color: var(--accent-color);
-            color: white;
-            border: none;
-            padding: 8px 14px;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 0.9rem;
-            transition: background 0.2s;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-        }
-
-        button:hover, .file-upload:hover {
-            background-color: var(--hover-color);
-        }
-
-        .btn-secondary {
-            background-color: #3c3c3c;
-            border: 1px solid var(--border-color);
-        }
-
-        .btn-secondary:hover {
-            background-color: #4a4a4a;
-        }
-
-        #fileInput { display: none; }
-
-        /* --- FORMATTING TOOLBAR --- */
         .format-toolbar {
-            background-color: var(--sub-toolbar-bg);
-            padding: 6px 20px;
-            display: flex;
-            gap: 4px;
-            border-bottom: 1px solid var(--border-color);
-            align-items: center;
-            flex-wrap: wrap;
-        }
-
-        .fmt-btn {
-            background-color: #333333;
-            color: #d4d4d4;
-            border: 1px solid #444444;
-            padding: 5px 10px;
-            border-radius: 4px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            transition: all 0.15s ease;
-            min-width: 32px;
-            height: 30px;
-            box-sizing: border-box;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .fmt-btn:hover {
-            background-color: var(--accent-color);
-            color: white;
-            border-color: var(--accent-color);
-        }
-
-        .toolbar-divider {
-            width: 1px;
-            height: 20px;
-            background-color: var(--border-color);
-            margin: 0 4px;
+          padding: 6px
         }
 
         .view-toggle-group {
-            margin-left: auto;
-            display: flex;
-            gap: 2px;
-            background: #1e1e1e;
-            padding: 2px;
-            border-radius: 4px;
-            border: 1px solid var(--border-color);
+          margin-left: 0
         }
 
-        .view-btn {
-            background: transparent;
-            border: none;
-            color: #aaa;
-            padding: 3px 10px;
-            font-size: 0.8rem;
-            border-radius: 3px;
-        }
-
-        .view-btn.active {
-            background-color: var(--accent-color);
-            color: white;
-        }
-
-        /* --- 3. EDITOR & PREVIEW LAYOUT --- */
-        .main-container {
-            flex-grow: 1;
-            display: flex;
-            width: 100%;
-            height: calc(100vh - 90px);
-            overflow: hidden;
-        }
-
-        #editor {
-            flex: 1;
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            border: none;
-            resize: none;
-            padding: 20px;
-            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
-            font-size: 15px;
-            line-height: 1.6;
-            outline: none;
-            box-sizing: border-box;
-            height: 100%;
-        }
-
+        #editor,
         #preview {
-            flex: 1;
-            background-color: var(--preview-bg);
-            color: var(--text-color);
-            padding: 20px;
-            overflow-y: auto;
-            border-left: 1px solid var(--border-color);
-            box-sizing: border-box;
-            display: none; /* Default to edit mode */
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            line-height: 1.6;
+          padding: 12px
         }
 
-        /* Markdown rendered preview styling */
-        #preview h1, #preview h2, #preview h3, #preview h4 {
-            color: #ffffff;
-            border-bottom: 1px solid var(--border-color);
-            padding-bottom: 6px;
-            margin-top: 18px;
-            margin-bottom: 10px;
+        .sidebar-head {
+          padding: 8px
+        }
+      }
+
+      @media(max-width:520px) {
+        .sidebar {
+          width: 145px;
+          min-width: 125px
         }
 
-        #preview code {
-            background-color: #2d2d2d;
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-family: 'Consolas', monospace;
-            color: #ce9178;
+        .recent-actions {
+          flex-direction: column
         }
 
-        #preview pre {
-            background-color: #2d2d2d;
-            padding: 12px;
-            border-radius: 6px;
-            overflow-x: auto;
+        .toolbar h1 {
+          width: 100%
         }
+      }
 
-        #preview pre code {
-            background-color: transparent;
-            padding: 0;
-            color: #d4d4d4;
-        }
+      ::-webkit-scrollbar {
+        width: 10px;
+        height: 10px
+      }
 
-        #preview blockquote {
-            border-left: 4px solid var(--accent-color);
-            margin: 0;
-            padding-left: 15px;
-            color: #aaa;
-        }
+      ::-webkit-scrollbar-track {
+        background: var(--bg)
+      }
 
-        #preview a {
-            color: #3794ff;
-            text-decoration: none;
-        }
+      ::-webkit-scrollbar-thumb {
+        background: #444
+      }
 
-        #preview a:hover {
-            text-decoration: underline;
-        }
-
-        #preview table {
-            border-collapse: collapse;
-            width: 100%;
-            margin: 15px 0;
-        }
-
-        #preview th, #preview td {
-            border: 1px solid var(--border-color);
-            padding: 8px 12px;
-            text-align: left;
-        }
-
-        #preview th {
-            background-color: #2d2d2d;
-        }
-
-        ::-webkit-scrollbar { width: 10px; height: 10px; }
-        ::-webkit-scrollbar-track { background: var(--bg-color); }
-        ::-webkit-scrollbar-thumb { background: #444; }
-        ::-webkit-scrollbar-thumb:hover { background: #555; }
-
-        /* --- 4. POPUP MODAL STYLING --- */
-        .modal-overlay {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.6);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.2s;
-            z-index: 100;
-        }
-
-        .modal-overlay.active {
-            opacity: 1;
-            pointer-events: all;
-        }
-
-        .modal-box {
-            background: var(--modal-bg);
-            padding: 20px;
-            border-radius: 8px;
-            width: 360px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
-            border: 1px solid var(--border-color);
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
-
-        .modal-title {
-            font-size: 1.1rem;
-            color: white;
-            margin-bottom: 5px;
-        }
-
-        .input-group {
-            display: flex;
-            width: 100%;
-        }
-
-        input[type="text"] {
-            background: #3c3c3c;
-            border: 1px solid var(--border-color);
-            color: white;
-            padding: 10px;
-            border-radius: 4px;
-            font-size: 0.9rem;
-            outline: none;
-            width: 100%;
-            box-sizing: border-box;
-        }
-
-        .modal-actions {
-            display: flex;
-            justify-content: flex-end;
-            gap: 10px;
-            margin-top: 5px;
-        }
-
-        .btn-cancel { background-color: #444; }
-        .btn-cancel:hover { background-color: #555; }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #555
+      }
     </style>
-</head>
-<body>
-
-    <!-- TOP TOOLBAR -->
+  </head>
+  <body>
     <div class="toolbar">
-        <h1>DarkPad V2</h1>
-        <label for="fileInput" class="file-upload">📂 Open</label>
-        <input type="file" id="fileInput" accept=".txt,.md,.markdown,.js,.html,.css,.json">
-        <button class="btn-secondary" onclick="exportMarkdownFile()">📥 Export .md</button>
-        <button onclick="openSaveModal()">💾 Save As...</button>
+      <h1>DarkPad V2</h1>
+      <label for="fileInput" class="file-upload">📂 Open</label><input type="file" id="fileInput" accept=".txt,.md,.markdown,.js,.html,.css,.json,.xml,.csv">
+      <button class="btn-secondary" onclick="exportMarkdownFile()">📥 Export .md</button>
+      <button onclick="openSaveModal()">💾 Save As...</button>
+      <button class="btn-secondary" onclick="newDocument()">＋ New</button>
     </div>
-
-    <!-- GOOGLE DOCS STYLE MARKDOWN FORMATTING TOOLBAR -->
     <div class="format-toolbar">
-        <button class="fmt-btn" onclick="insertMarkdown('**', '**', 'bold text')" title="Bold (Ctrl+B)"><b>B</b></button>
-        <button class="fmt-btn" onclick="insertMarkdown('*', '*', 'italic text')" title="Italic (Ctrl+I)"><i>I</i></button>
-        <button class="fmt-btn" onclick="insertMarkdown('~~', '~~', 'strikethrough text')" title="Strikethrough (Ctrl+Shift+X)"><s>S</s></button>
-        
-        <div class="toolbar-divider"></div>
-        
-        <button class="fmt-btn" onclick="insertPrefix('# ')" title="Heading 1">H1</button>
-        <button class="fmt-btn" onclick="insertPrefix('## ')" title="Heading 2">H2</button>
-        <button class="fmt-btn" onclick="insertPrefix('### ')" title="Heading 3">H3</button>
-
-        <div class="toolbar-divider"></div>
-
-        <button class="fmt-btn" onclick="insertPrefix('- ')" title="Bullet List">• List</button>
-        <button class="fmt-btn" onclick="insertPrefix('1. ')" title="Numbered List">1. List</button>
-        <button class="fmt-btn" onclick="insertPrefix('> ')" title="Blockquote">" Quote</button>
-        <button class="fmt-btn" onclick="insertCodeBlock()" title="Code Block">&lt;/&gt;</button>
-        <button class="fmt-btn" onclick="insertLink()" title="Hyperlink (Ctrl+K)">🔗 Link</button>
-        <button class="fmt-btn" onclick="insertMarkdown('\n---\n', '', '')" title="Horizontal Rule">― Divider</button>
-
-        <!-- VIEW TOGGLE (EDIT / SPLIT / PREVIEW) -->
-        <div class="view-toggle-group">
-            <button class="view-btn active" id="btnEditView" onclick="setViewMode('edit')">Edit</button>
-            <button class="view-btn" id="btnSplitView" onclick="setViewMode('split')">Split</button>
-            <button class="view-btn" id="btnPreviewView" onclick="setViewMode('preview')">Preview</button>
-        </div>
+      <button class="fmt-btn" onclick="insertMarkdown('**','**','bold text')" title="Bold (Ctrl+B)"><b>B</b></button>
+      <button class="fmt-btn" onclick="insertMarkdown('*','*','italic text')" title="Italic (Ctrl+I)"><i>I</i></button>
+      <button class="fmt-btn" onclick="insertMarkdown('~~','~~','strikethrough text')" title="Strikethrough (Ctrl+Shift+X)"><s>S</s></button>
+      <button class="fmt-btn" onclick="insertMarkdown('`','`','code')" title="Inline code">&lt;/&gt;</button>
+      <div class="toolbar-divider"></div>
+      <button class="fmt-btn" onclick="insertPrefix('# ')" title="Heading 1">H1</button><button class="fmt-btn" onclick="insertPrefix('## ')" title="Heading 2">H2</button><button class="fmt-btn" onclick="insertPrefix('### ')" title="Heading 3">H3</button>
+      <div class="toolbar-divider"></div>
+      <button class="fmt-btn" onclick="insertPrefix('- ')" title="Bullet list">• List</button><button class="fmt-btn" onclick="insertPrefix('1. ')" title="Numbered list">1. List</button><button class="fmt-btn" onclick="insertPrefix('- [ ] ')" title="Checklist">☑ Task</button><button class="fmt-btn" onclick="insertPrefix('> ')" title="Blockquote">❝ Quote</button>
+      <button class="fmt-btn" onclick="insertCodeBlock()" title="Code block">Code block</button><button class="fmt-btn" onclick="insertLink()" title="Link (Ctrl+K)">🔗 Link</button><button class="fmt-btn" onclick="insertImage()" title="Image">🖼 Image</button><button class="fmt-btn" onclick="insertMarkdown('\n---\n','','')" title="Horizontal rule">― Divider</button><button class="fmt-btn" onclick="insertTable()" title="Table">▦ Table</button>
+      <div class="view-toggle-group"><button class="view-btn active" id="btnEditView" onclick="setViewMode('edit')">Edit</button><button class="view-btn" id="btnSplitView" onclick="setViewMode('split')">Split</button><button class="view-btn" id="btnPreviewView" onclick="setViewMode('preview')">Preview</button></div>
     </div>
-
-    <!-- MAIN EDITOR & PREVIEW WORKSPACE -->
-    <div class="main-container">
-        <textarea id="editor" placeholder="Start typing or formatting your Markdown document..."></textarea>
-        <div id="preview"></div>
+    <div class="workspace">
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-head"><strong>Recent files</strong><button class="mini-btn" onclick="newDocument()" title="New document">＋</button></div>
+        <div class="sidebar-search"><input id="docSearch" type="text" placeholder="Search documents…" oninput="renderRecentFiles()"></div>
+        <div id="recentList" class="recent-list"></div>
+      </aside>
+      <div class="sidebar-resizer" id="sidebarResizer" title="Drag to resize sidebar"></div>
+      <textarea id="editor" placeholder="Start typing or formatting your document…"></textarea>
+      <div id="preview" contenteditable="true" spellcheck="false" aria-label="Editable Markdown preview" title="Click here to edit rendered content"></div>
     </div>
-
-    <!-- SAVE MODAL -->
+    <div class="stats-box"><span class="stats-label">TIME</span><span id="clockStats">--:--:--</span><span>·</span><span id="docStats">0 words · 0 characters</span></div>
+    <div class="statusbar"><span id="viewStatus">Edit mode</span><span>Autosave on</span></div>
     <div class="modal-overlay" id="saveModal">
-        <div class="modal-box">
-            <div class="modal-title">Save Document</div>
-            
-            <div class="input-group">
-                <input type="text" id="fileNameInput" placeholder="document.md">
-            </div>
-
-            <div class="modal-actions">
-                <button class="btn-cancel" onclick="closeSaveModal()">Cancel</button>
-                <button onclick="confirmDownload()">Download</button>
-            </div>
-        </div>
+      <div class="modal-box">
+        <div class="modal-title">Download document</div>
+        <div class="input-group"><input type="text" id="fileNameInput" placeholder="filename (extension optional)"></div>
+        <div style="font-size:.8rem;color:#999">No extension entered? The download will use .txt</div>
+        <div class="modal-actions"><button class="btn-cancel" onclick="closeSaveModal()">Cancel</button><button onclick="confirmDownload()">Download</button></div>
+      </div>
     </div>
-
     <script>
-        // References
-        const fileInput = document.getElementById('fileInput');
-        const editor = document.getElementById('editor');
-        const preview = document.getElementById('preview');
-        const saveModal = document.getElementById('saveModal');
-        const fileNameInput = document.getElementById('fileNameInput');
+      const fileInput = document.getElementById('fileInput'),
+        editor = document.getElementById('editor'),
+        preview = document.getElementById('preview'),
+        saveModal = document.getElementById('saveModal'),
+        fileNameInput = document.getElementById('fileNameInput');
+      const STORAGE_KEY = 'darkpad-v2-documents',
+        ACTIVE_KEY = 'darkpad-v2-active';
+      let currentViewMode = 'edit',
+        documents = [],
+        currentDocId = null,
+        saveTimer = null,
+        previewSyncing = false;
 
-        let currentViewMode = 'edit';
+      function id() {
+        return 'doc-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8)
+      }
 
-        // --- OPEN FILE LOGIC ---
-        fileInput.addEventListener('change', function(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-            
-            fileNameInput.value = file.name;
+      function loadDocs() {
+        try {
+          documents = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+          if (!Array.isArray(documents)) documents = []
+        } catch {
+          documents = []
+        }
+      }
 
-            const reader = new FileReader();
-            reader.onload = function(e) { 
-                editor.value = e.target.result;
-                updatePreview();
-            };
-            reader.readAsText(file);
+      function persistDocs() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(documents));
+          localStorage.setItem(ACTIVE_KEY, currentDocId || '')
+        } catch (e) {
+          console.warn('DarkPad autosave failed:', e)
+        }
+      }
+
+      function currentDoc() {
+        return documents.find(d => d.id === currentDocId)
+      }
+
+      function ensureDoc() {
+        let d = currentDoc();
+        if (!d) {
+          d = {
+            id: id(),
+            name: 'Untitled',
+            filename: '',
+            content: editor.value,
+            updated: Date.now()
+          };
+          documents.unshift(d);
+          currentDocId = d.id
+        }
+        return d
+      }
+
+      function scheduleSave() {
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(saveCurrent, 180)
+      }
+
+      function saveCurrent() {
+        let d = ensureDoc();
+        d.content = editor.value;
+        d.filename = fileNameInput.value.trim();
+        d.updated = Date.now();
+        if (!d.name || d.name === 'Untitled') {
+          d.name = d.filename ? d.filename.replace(/\.[^.]+$/, '') : 'Untitled'
+        }
+        documents.sort((a, b) => b.updated - a.updated);
+        persistDocs();
+        renderRecentFiles();
+        updateStats()
+      }
+
+      function renderRecentFiles() {
+        const list = document.getElementById('recentList'),
+          q = document.getElementById('docSearch').value.toLowerCase();
+        list.innerHTML = '';
+        const filtered = documents.filter(d => (d.name + ' ' + d.filename + ' ' + d.content).toLowerCase().includes(q)).sort((a, b) => b.updated - a.updated);
+        if (!filtered.length) {
+          list.innerHTML = '<div class="sidebar-empty">' + (q ? 'No matching documents' : 'Your documents appear here as you type.') + '</div>';
+          return
+        }
+        filtered.forEach(d => {
+          const item = document.createElement('div');
+          item.className = 'recent-item' + (d.id === currentDocId ? ' active' : '');
+          item.onclick = () => openDocument(d.id);
+          const info = document.createElement('div');
+          info.className = 'recent-info';
+          const name = document.createElement('div');
+          name.className = 'recent-name';
+          name.textContent = d.name || 'Untitled';
+          const date = document.createElement('div');
+          date.className = 'recent-date';
+          date.textContent = new Date(d.updated).toLocaleString();
+          info.append(name, date);
+          const actions = document.createElement('div');
+          actions.className = 'recent-actions';
+          const rename = document.createElement('button');
+          rename.className = 'mini-btn';
+          rename.title = 'Rename document';
+          rename.textContent = '✎';
+          rename.addEventListener('click', e => {
+            e.preventDefault();
+            e.stopPropagation();
+            renameDocument(d.id, name)
+          });
+          const download = document.createElement('button');
+          download.className = 'mini-btn';
+          download.title = 'Download this file';
+          download.setAttribute('aria-label', 'Download this file');
+          download.innerHTML = '<svg viewBox="0 0 24 24" width="12" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>';
+          download.addEventListener('click', e => {
+            e.preventDefault();
+            e.stopPropagation();
+            downloadDocumentFromSidebar(d.id)
+          });
+          const del = document.createElement('button');
+          del.className = 'mini-btn';
+          del.title = 'Delete saved document';
+          del.textContent = 'x';
+          del.addEventListener('click', e => {
+            e.preventDefault();
+            e.stopPropagation();
+            deleteDocument(d.id)
+          });
+          actions.append(rename, download, del);
+          item.append(info, actions);
+          list.append(item)
+        })
+      }
+
+      function openDocument(docId) {
+        const d = documents.find(x => x.id === docId);
+        if (!d) return;
+        currentDocId = d.id;
+        editor.value = d.content || '';
+        fileNameInput.value = d.filename || '';
+        updatePreview();
+        renderRecentFiles();
+        updateStats();
+        persistDocs()
+      }
+
+      function newDocument() {
+        saveCurrent();
+        currentDocId = null;
+        editor.value = '';
+        fileNameInput.value = '';
+        updatePreview();
+        scheduleSave();
+        renderRecentFiles();
+        editor.focus()
+      }
+
+      function renameDocument(docId, nameElement) {
+        const d = documents.find(x => x.id === docId);
+        if (!d || !nameElement) return;
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'recent-name-edit';
+        input.value = d.name || 'Untitled';
+        input.setAttribute('aria-label', 'Document name');
+        input.style.cssText = 'width:100%;min-width:0;background:#303030;color:#fff;border:1px solid var(--accent);border-radius:3px;padding:3px 5px;font:inherit;outline:none';
+        nameElement.replaceWith(input);
+        input.focus();
+        input.select();
+        let finished = false;
+
+        function finish(save) {
+          if (finished) return;
+          finished = true;
+          const clean = input.value.trim();
+          if (save && clean) {
+            const ext = (d.filename && d.filename.match(/\.[^.]+$/)) ? d.filename.match(/\.[^.]+$/)[0] : '';
+            d.name = clean;
+            d.filename = clean + ext;
+            d.updated = Date.now();
+            if (d.id === currentDocId) {
+              fileNameInput.value = d.filename;
+              const active = currentDoc();
+              if (active) active.name = clean
+            }
+            persistDocs()
+          }
+          renderRecentFiles()
+        }
+        input.addEventListener('keydown', e => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            finish(true)
+          } else if (e.key === 'Escape') {
+            e.preventDefault();
+            finish(false)
+          }
         });
+        input.addEventListener('blur', () => finish(true))
+      }
 
-        // --- MARKDOWN FORMATTING HELPERS ---
-        function insertMarkdown(prefix, suffix = '', defaultText = '') {
-            const start = editor.selectionStart;
-            const end = editor.selectionEnd;
-            const selectedText = editor.value.substring(start, end);
-            const textToInsert = selectedText || defaultText;
-            
-            const replacement = prefix + textToInsert + suffix;
-            
-            editor.value = editor.value.substring(0, start) + replacement + editor.value.substring(end);
-            
-            // Adjust selection range
-            if (!selectedText && defaultText) {
-                editor.setSelectionRange(start + prefix.length, start + prefix.length + defaultText.length);
-            } else {
-                editor.setSelectionRange(start + replacement.length, start + replacement.length);
-            }
-            
-            editor.focus();
-            updatePreview();
+      function deleteDocument(docId) {
+        const d = documents.find(x => x.id === docId);
+        if (!d || !confirm('Delete saved document "' + (d.name || 'Untitled') + '"?')) return;
+        documents = documents.filter(x => x.id !== docId);
+        if (currentDocId === docId) {
+          currentDocId = null;
+          editor.value = '';
+          fileNameInput.value = '';
+          updatePreview()
         }
+        persistDocs();
+        renderRecentFiles();
+        updateStats()
+      }
+      fileInput.addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          saveCurrent();
+          currentDocId = null;
+          editor.value = ev.target.result;
+          fileNameInput.value = file.name;
+          const d = ensureDoc();
+          d.name = file.name.replace(/\.[^.]+$/, '') || 'Untitled';
+          d.filename = file.name;
+          d.content = editor.value;
+          d.updated = Date.now();
+          updatePreview();
+          saveCurrent();
+          renderRecentFiles()
+        };
+        reader.readAsText(file);
+        fileInput.value = ''
+      });
 
-        function insertPrefix(prefix) {
-            const start = editor.selectionStart;
-            const end = editor.selectionEnd;
-            const val = editor.value;
-            
-            // Find start of current line
-            const lineStart = val.lastIndexOf('\n', start - 1) + 1;
-            let lineEnd = val.indexOf('\n', end);
-            if (lineEnd === -1) lineEnd = val.length;
-            
-            const currentLine = val.substring(lineStart, lineEnd);
-            
-            let newLine;
-            if (currentLine.startsWith(prefix)) {
-                // Toggle off
-                newLine = currentLine.substring(prefix.length);
-            } else {
-                newLine = prefix + currentLine;
-            }
-            
-            editor.value = val.substring(0, lineStart) + newLine + val.substring(lineEnd);
-            editor.setSelectionRange(lineStart + newLine.length, lineStart + newLine.length);
-            editor.focus();
-            updatePreview();
+      function insertMarkdown(prefix, suffix = '', defaultText = '') {
+        const start = editor.selectionStart,
+          end = editor.selectionEnd,
+          selected = editor.value.substring(start, end),
+          text = selected || defaultText,
+          replacement = prefix + text + suffix;
+        editor.value = editor.value.substring(0, start) + replacement + editor.value.substring(end);
+        if (!selected && defaultText) editor.setSelectionRange(start + prefix.length, start + prefix.length + defaultText.length);
+        else editor.setSelectionRange(start + replacement.length, start + replacement.length);
+        editor.focus();
+        updatePreview();
+        scheduleSave()
+      }
+
+      function insertPrefix(prefix) {
+        const start = editor.selectionStart,
+          end = editor.selectionEnd,
+          val = editor.value,
+          lineStart = val.lastIndexOf('\n', start - 1) + 1;
+        let lineEnd = val.indexOf('\n', end);
+        if (lineEnd === -1) lineEnd = val.length;
+        const line = val.substring(lineStart, lineEnd),
+          next = line.startsWith(prefix) ? line.substring(prefix.length) : prefix + line;
+        editor.value = val.substring(0, lineStart) + next + val.substring(lineEnd);
+        editor.setSelectionRange(lineStart + next.length, lineStart + next.length);
+        editor.focus();
+        updatePreview();
+        scheduleSave()
+      }
+
+      function insertCodeBlock() {
+        const selected = editor.value.substring(editor.selectionStart, editor.selectionEnd);
+        if (selected.includes('\n')) insertMarkdown('```\n', '\n```', selected);
+        else insertMarkdown('`', '`', selected || 'code')
+      }
+
+      function insertLink() {
+        const url = prompt('Enter link URL:', 'https://');
+        if (url) insertMarkdown('[', '](' + url + ')', 'link text')
+      }
+
+      function insertImage() {
+        const template = '![image](https://example.com/image.png)';
+        const start = editor.selectionStart,
+          end = editor.selectionEnd;
+        editor.value = editor.value.substring(0, start) + template + editor.value.substring(end);
+        editor.setSelectionRange(start + 8, start + template.length - 1);
+        editor.focus();
+        updatePreview();
+        scheduleSave()
+      }
+
+      function insertTable() {
+        insertMarkdown('| Column 1 | Column 2 |\\n| --- | --- |\\n| Cell 1 | Cell 2 |\\n', '', '')
+      }
+      editor.addEventListener('keydown', e => {
+        if (e.ctrlKey || e.metaKey) {
+          if (e.key.toLowerCase() === 'b') {
+            e.preventDefault();
+            insertMarkdown('**', '**', 'bold text')
+          } else if (e.key.toLowerCase() === 'i') {
+            e.preventDefault();
+            insertMarkdown('*', '*', 'italic text')
+          } else if (e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            insertLink()
+          } else if (e.shiftKey && e.key.toLowerCase() === 'x') {
+            e.preventDefault();
+            insertMarkdown('~~', '~~', 'strikethrough text')
+          }
         }
+      });
+      editor.addEventListener('input', () => {
+        updatePreview();
+        scheduleSave()
+      });
 
-        function insertCodeBlock() {
-            const start = editor.selectionStart;
-            const end = editor.selectionEnd;
-            const selectedText = editor.value.substring(start, end);
+      function transformCustomImages(md) {
+        return md.replace(/\(([^)\]]*)\)\[([^\]]+)\]/g, (whole, label, url) => {
+          const alt = (label.trim() === 'image' || label.trim() === '') ? 'image' : label.trim();
+          return '![' + alt + '](' + url.trim() + ' "' + alt.replace(/"/g, '&quot;') + '")'
+        })
+      }
 
-            if (selectedText.includes('\n')) {
-                insertMarkdown('```\n', '\n```', selectedText);
-            } else {
-                insertMarkdown('`', '`', selectedText || 'code');
-            }
+      function updatePreview() {
+        const md = transformCustomImages(editor.value);
+        let html;
+        if (window.marked && typeof marked.parse === 'function') {
+          html = marked.parse(md)
+        } else {
+          html = fallbackMarkdownParse(md)
         }
-
-        function insertLink() {
-            const url = prompt('Enter link URL:', 'https://');
-            if (url) {
-                const start = editor.selectionStart;
-                const end = editor.selectionEnd;
-                const selectedText = editor.value.substring(start, end) || 'link text';
-                
-                const linkMd = `[${selectedText}](${url})`;
-                editor.value = editor.value.substring(0, start) + linkMd + editor.value.substring(end);
-                editor.focus();
-                updatePreview();
-            }
-        }
-
-        // Keyboard Shortcuts in Editor
-        editor.addEventListener('keydown', function(e) {
-            if (e.ctrlKey || e.metaKey) {
-                if (e.key === 'b' || e.key === 'B') {
-                    e.preventDefault();
-                    insertMarkdown('**', '**', 'bold text');
-                } else if (e.key === 'i' || e.key === 'I') {
-                    e.preventDefault();
-                    insertMarkdown('*', '*', 'italic text');
-                } else if (e.key === 'k' || e.key === 'K') {
-                    e.preventDefault();
-                    insertLink();
-                } else if (e.shiftKey && (e.key === 'X' || e.key === 'x')) {
-                    e.preventDefault();
-                    insertMarkdown('~~', '~~', 'strikethrough text');
-                }
-            }
+        previewSyncing = true;
+        preview.innerHTML = html;
+        preview.querySelectorAll('img').forEach(img => {
+          img.title = img.alt || 'image';
+          img.addEventListener('click', () => window.open(img.src, '_blank', 'noopener'))
         });
+        previewSyncing = false
+      }
 
-        // --- PREVIEW RENDERER ---
-        function updatePreview() {
-            const mdText = editor.value;
-            if (window.marked && typeof window.marked.parse === 'function') {
-                preview.innerHTML = window.marked.parse(mdText);
-            } else {
-                // Built-in fallback Markdown parser
-                preview.innerHTML = fallbackMarkdownParse(mdText);
-            }
+      function fallbackMarkdownParse(md) {
+        let html = md.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        html = html.replace(/^### (.*$)/gim, '<h3>$1</h3>').replace(/^## (.*$)/gim, '<h2>$1</h2>').replace(/^# (.*$)/gim, '<h1>$1</h1>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\*(.*?)\*/g, '<em>$1</em>').replace(/~~(.*?)~~/g, '<del>$1</del>').replace(/!\[(.*?)\]\((.*?)\)/g, '<img src="$2" alt="$1" title="$1">').replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" target="_blank">$1</a>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/^\> (.*$)/gim, '<blockquote>$1</blockquote>').replace(/^\- \[ \] (.*$)/gim, '<li><input type="checkbox" disabled> $1</li>').replace(/^\- (.*$)/gim, '<li>$1</li>');
+        return html.replace(/\n/g, '<br>')
+      }
+
+      function htmlToMarkdown(root) {
+        function walk(n) {
+          if (n.nodeType === 3) return n.nodeValue;
+          if (n.nodeType !== 1) return '';
+          const tag = n.tagName.toLowerCase(),
+            inner = Array.from(n.childNodes).map(walk).join('');
+          switch (tag) {
+            case 'br':
+              return '\\n';
+            case 'h1':
+              return '# ' + inner + '\\n\\n';
+            case 'h2':
+              return '## ' + inner + '\\n\\n';
+            case 'h3':
+              return '### ' + inner + '\\n\\n';
+            case 'h4':
+              return '#### ' + inner + '\\n\\n';
+            case 'p':
+              return inner + '\\n\\n';
+            case 'strong':
+            case 'b':
+              return '**' + inner + '**';
+            case 'em':
+            case 'i':
+              return '*' + inner + '*';
+            case 'del':
+            case 's':
+              return '~~' + inner + '~~';
+            case 'code':
+              return '`' + inner + '`';
+            case 'pre':
+              return '```\\n' + n.innerText + '\\n```\\n\\n';
+            case 'blockquote':
+              return inner.split('\\n').map(x => x ? '> ' + x : x).join('\\n') + '\\n\\n';
+            case 'a':
+              return '[' + inner + '](' + n.getAttribute('href') + ')';
+            case 'img':
+              return '![' + (n.alt || 'image') + '](' + (n.getAttribute('src') || '') + ')';
+            case 'ul':
+              return Array.from(n.children).map(li => '- ' + walk(li).trim() + '\\n').join('') + '\\n';
+            case 'ol':
+              return Array.from(n.children).map((li, i) => (i + 1) + '. ' + walk(li).trim() + '\\n').join('') + '\\n';
+            case 'li':
+              return inner;
+            case 'hr':
+              return '\\n---\\n';
+            default:
+              return inner
+          }
         }
+        return Array.from(root.childNodes).map(walk).join('').replace(/\\n{3,}/g, '\\n\\n').trim()
+      }
+      preview.addEventListener('input', () => {
+        if (previewSyncing) return;
+        editor.value = htmlToMarkdown(preview);
+        scheduleSave();
+        updateStats()
+      });
+      preview.addEventListener('paste', e => {
+        e.preventDefault();
+        const text = (e.clipboardData || window.clipboardData).getData('text/plain');
+        document.execCommand('insertText', false, text)
+      });
 
-        function fallbackMarkdownParse(md) {
-            let html = md
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;");
+      function setViewMode(mode) {
+        currentViewMode = mode;
+        ['edit', 'split', 'preview'].forEach(m => document.getElementById('btn' + m[0].toUpperCase() + m.slice(1) + 'View').classList.toggle('active', m === mode));
+        editor.style.display = mode === 'preview' ? 'none' : 'block';
+        preview.style.display = mode === 'edit' ? 'none' : 'block';
+        preview.contentEditable = mode === 'preview' ? 'true' : 'false';
+        if (mode !== 'edit') updatePreview();
+        document.getElementById('viewStatus').textContent = mode === 'preview' ? 'Preview · click to edit' : ' ' + mode.charAt(0).toUpperCase() + mode.slice(1) + ' mode'
+      }
 
-            // Headings
-            html = html.replace(/^### (.*$)/gim, '<h3>$1</h3>');
-            html = html.replace(/^## (.*$)/gim, '<h2>$1</h2>');
-            html = html.replace(/^# (.*$)/gim, '<h1>$1</h1>');
+      function updateStats() {
+        const text = editor.value.trim();
+        document.getElementById('docStats').textContent = (text ? text.split(/\s+/).length : 0) + ' words · ' + editor.value.length + ' characters';
+        document.getElementById('clockStats').textContent = new Date().toLocaleTimeString()
+      }
 
-            // Bold, Italic, Strikethrough
-            html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-            html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
-            html = html.replace(/~~(.*?)~~/g, '<del>$1</del>');
+      function extensionName(name, defaultExt = '.txt') {
+        name = name.trim();
+        if (!name) return 'untitled' + defaultExt;
+        if (!/\.[a-z0-9]{1,8}$/i.test(name)) name += defaultExt;
+        return name
+      }
 
-            // Blockquotes & Lists
-            html = html.replace(/^\> (.*$)/gim, '<blockquote>$1</blockquote>');
-            html = html.replace(/^\- (.*$)/gim, '<li>$1</li>');
+      function exportMarkdownFile() {
+        let name = fileNameInput.value.trim();
+        if (!name) name = 'document';
+        name = name.replace(/\.[^.]+$/, '') + '.md';
+        downloadFile(editor.value, name)
+      }
 
-            // Links & Code
-            html = html.replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" target="_blank">$1</a>');
-            html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+      function openSaveModal() {
+        saveModal.classList.add('active');
+        fileNameInput.focus()
+      }
 
-            // Line breaks
-            return html.replace(/\n/g, '<br>');
+      function closeSaveModal() {
+        saveModal.classList.remove('active')
+      }
+      saveModal.addEventListener('click', e => {
+        if (e.target === saveModal) closeSaveModal()
+      });
+      fileNameInput.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          confirmDownload()
         }
+      });
 
-        editor.addEventListener('input', updatePreview);
+      function confirmDownload() {
+        const filename = extensionName(fileNameInput.value, '.txt');
+        downloadFile(editor.value, filename);
+        closeSaveModal();
+        const d = ensureDoc();
+        d.filename = filename;
+        d.name = filename.replace(/\.[^.]+$/, '') || 'Untitled';
+        saveCurrent()
+      }
 
-        // --- VIEW MODE CONTROLLER ---
-        function setViewMode(mode) {
-            currentViewMode = mode;
-            document.getElementById('btnEditView').classList.toggle('active', mode === 'edit');
-            document.getElementById('btnSplitView').classList.toggle('active', mode === 'split');
-            document.getElementById('btnPreviewView').classList.toggle('active', mode === 'preview');
+      function downloadFile(content, filename) {
+        const blob = new Blob([content], {
+            type: 'text/plain;charset=utf-8'
+          }),
+          url = URL.createObjectURL(blob),
+          a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000)
+      }
 
-            if (mode === 'edit') {
-                editor.style.display = 'block';
-                preview.style.display = 'none';
-            } else if (mode === 'split') {
-                editor.style.display = 'block';
-                preview.style.display = 'block';
-                updatePreview();
-            } else if (mode === 'preview') {
-                editor.style.display = 'none';
-                preview.style.display = 'block';
-                updatePreview();
-            }
+      function downloadDocumentFromSidebar(docId) {
+        const d = documents.find(x => x.id === docId);
+        if (!d) return;
+        if (d.id === currentDocId) {
+          d.content = editor.value;
+          d.filename = fileNameInput.value.trim() || d.filename
         }
+        downloadFile(d.content || '', extensionName(d.filename || d.name || '', '.txt'))
+      }
+      window.addEventListener('beforeunload', () => {
+        clearTimeout(saveTimer);
+        saveCurrent()
+      });
+      const sidebar = document.getElementById('sidebar'),
+        sidebarResizer = document.getElementById('sidebarResizer');
+      let resizingSidebar = false;
+      sidebarResizer.addEventListener('pointerdown', e => {
+        resizingSidebar = true;
+        sidebarResizer.classList.add('dragging');
+        sidebarResizer.setPointerCapture(e.pointerId);
+        e.preventDefault()
+      });
+      sidebarResizer.addEventListener('pointermove', e => {
+        if (!resizingSidebar) return;
+        const workspaceRect = document.querySelector('.workspace').getBoundingClientRect();
+        sidebar.style.width = Math.max(140, Math.min(e.clientX - workspaceRect.left, workspaceRect.width * .55)) + 'px'
+      });
 
-        // --- EXPORT AS .MD QUICK ACTION ---
-        function exportMarkdownFile() {
-            let filename = fileNameInput.value.trim();
-            if (!filename) {
-                filename = "document.md";
-            } else {
-                // Ensure .md extension
-                const dotIdx = filename.lastIndexOf('.');
-                if (dotIdx === -1) {
-                    filename += ".md";
-                } else {
-                    filename = filename.substring(0, dotIdx) + ".md";
-                }
-            }
-            downloadFile(editor.value, filename);
-        }
-
-        // --- MODAL & DOWNLOAD LOGIC ---
-        function openSaveModal() {
-            saveModal.classList.add('active');
-            
-            if (!fileNameInput.value) {
-                fileNameInput.value = "document.md";
-            } else if (!fileNameInput.value.endsWith('.md')) {
-                const nameWithoutExt = fileNameInput.value.split('.')[0] || "document";
-                fileNameInput.value = nameWithoutExt + ".md";
-            }
-            
-            fileNameInput.focus();
-            fileNameInput.select();
-        }
-
-        function closeSaveModal() {
-            saveModal.classList.remove('active');
-        }
-
-        saveModal.addEventListener('click', function(e) {
-            if (e.target === saveModal) closeSaveModal();
-        });
-
-        fileNameInput.addEventListener("keypress", function(event) {
-            if (event.key === "Enter") {
-                event.preventDefault();
-                confirmDownload();
-            }
-        });
-
-        function confirmDownload() {
-            let filename = fileNameInput.value.trim();
-            if (!filename) filename = "untitled.md";
-
-            if (filename.indexOf('.') === -1) {
-                filename += ".md";
-            }
-            
-            downloadFile(editor.value, filename);
-            closeSaveModal();
-        }
-
-        function downloadFile(content, filename) {
-            const blob = new Blob([content], { type: 'text/markdown;charset=utf-8;' });
-            const anchor = document.createElement('a');
-            anchor.href = URL.createObjectURL(blob);
-            anchor.download = filename;
-            
-            document.body.appendChild(anchor);
-            anchor.click();
-            document.body.removeChild(anchor);
-        }
+      function stopSidebarResize() {
+        resizingSidebar = false;
+        sidebarResizer.classList.remove('dragging')
+      }
+      sidebarResizer.addEventListener('pointerup', stopSidebarResize);
+      sidebarResizer.addEventListener('pointercancel', stopSidebarResize);
+      setInterval(() => {
+        document.getElementById('clockStats').textContent = new Date().toLocaleTimeString()
+      }, 1000);
+      loadDocs();
+      const savedActive = localStorage.getItem(ACTIVE_KEY);
+      if (savedActive && documents.some(d => d.id === savedActive)) openDocument(savedActive);
+      else if (documents.length) openDocument(documents.sort((a, b) => b.updated - a.updated)[0].id);
+      else {
+        editor.value = '';
+        fileNameInput.value = '';
+        updatePreview();
+        updateStats()
+      }
+      renderRecentFiles();
     </script>
-</body>
+  </body>
 </html>
