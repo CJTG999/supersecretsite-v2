@@ -1,0 +1,3793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <base href="https://cdn.jsdelivr.net/gh/CJTG999/ugs-copy@latest/">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UGSM</title>
+    <link rel="icon" type="image/png" href="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEBLAEsAAD/2wBDAAIBAQEBAQIBAQECAgICAgQDAgICAgSDAwUFBgYFBgYGBgYFGhQYHiAcHBgYIhcXHCYmJycnFSMvLSAnLSApJyn/2wBDAQICAgIDAgIDBgcIHBgcICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICD/wAARCADIAcgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqcc3R1dnd4eXqD/2oADAMBAAIRAxEAPwD9/KKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAYUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFAB6V+af/AAUe/wCCyn/DNHiKTwJ8IdAsPEnijT/3er6reB5dM06ToIUVHRppRxvG9VTIGSciv0sr8P8A4W6PoPwt/wCC9/8Aa3xqtLMaXcfEHV5NInulIitLyV7ltOnOf7spgCk8bgh7UAYWj">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f1016 0%, #1a1025 100%);
+            --sidebar-bg: rgba(20, 20, 30, 0.65);
+            --accent-color: #6366f1;
+            --accent-hover: #818cf8;
+            --accent-glow: rgba(99, 102, 241, 0.3);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-glass: rgba(255, 255, 255, 0.08);
+            --star-color: #f59e0b;
+            --edit-color: #10b981;
+            --link-color: #0ea5e9;
+            --sidebar-width: 220px;
+            --modal-bg: #1e1e2d;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            color: var(--text-main);
+            justify-content: center;
+            overflow-x: hidden;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: var(--sidebar-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-right: 1px solid var(--border-glass);
+            padding: 24px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            overflow-y: auto;
+            box-shadow: 10px 0 30px rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            box-sizing: border-box;
+        }
+
+        .sidebar::-webkit-scrollbar { width: 4px; }
+        .sidebar::-webkit-scrollbar-track { background: transparent; }
+        .sidebar::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 4px; }
+
+        .sidebar-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-glass);
+            padding: 12px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            color: var(--text-main);
+            text-align: left;
+            min-height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 10px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .sidebar-btn:hover {
+            background: var(--accent-color);
+            border-color: var(--accent-hover);
+            box-shadow: 0 0 15px var(--accent-glow);
+            transform: translateY(-2px);
+        }
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            width: calc(100vw - var(--sidebar-width));
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-sizing: border-box;
+        }
+
+        .content-wrapper {
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .brand-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .brand-icon {
+            width: 120px;
+            height: 120px;
+            border: none;
+            background: transparent;
+            padding: 0;
+            box-shadow: none;
+            object-fit: contain;
+            transition: transform 0.3s ease;
+            filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.4));
+        }
+
+        .brand-icon:hover { transform: scale(1.05); }
+
+        h1 {
+            color: var(--text-main);
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            margin: 0 0 10px 0;
+            text-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+            background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            width: 100%;
+        }
+
+        .modded-by {
+            color: var(--accent-hover);
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            text-align: center;
+            margin-bottom: 12px;
+            text-shadow: 0 0 10px var(--accent-glow);
+            width: 100%;
+        }
+
+        .subtitle-link {
+            color: var(--text-muted);
+            text-align: center;
+            font-weight: 400;
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+            width: 100%;
+        }
+
+        .subtitle-link a {
+            color: var(--accent-hover);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s ease;
+            position: relative;
+        }
+
+        .tools-container {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+            margin-bottom: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .tool-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-glass);
+            padding: 10px 16px;
+            border-radius: 10px;
+            color: var(--text-main);
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tool-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--accent-color);
+        }
+
+        .search-container {
+            width: 100%;
+            margin: 10px 0 35px 0;
+            display: flex;
+            gap: 10px;
+        }
+
+        #search-bar {
+            flex-grow: 1;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-glass);
+            padding: 14px 20px;
+            font-size: 15px;
+            font-weight: 500;
+            border-radius: 12px;
+            color: var(--text-main);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(8px);
+            outline: none;
+            transition: all 0.25s ease;
+        }
+
+        #search-bar:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 20px var(--accent-glow);
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        #category-filter {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-glass);
+            color: var(--text-main);
+            border-radius: 12px;
+            padding: 0 15px;
+            outline: none;
+            cursor: pointer;
+        }
+        
+        #category-filter option {
+            background: var(--modal-bg);
+            color: var(--text-main);
+        }
+
+        #sections-container {
+            width: 100%;
+        }
+
+        .letter-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-glass);
+            border-radius: 16px;
+            width: 100%;
+            backdrop-filter: blur(8px);
+            box-sizing: border-box;
+        }
+
+        .letter-header {
+            color: var(--text-main);
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-glass);
+            text-align: center;
+        }
+
+        .buttons-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            align-items: center;
+            width: 100%;
+        }
+
+        .game-item-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        /* Default List View Buttons */
+        .game-item-row input[type="button"] {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-glass);
+            padding: 14px 24px;
+            font-size: 15px;
+            font-weight: 500;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            transition: all 0.25s ease;
+            width: 100%;
+            color: var(--text-main);
+            text-align: left; /* Aligned left for easier reading */
+            box-sizing: border-box;
+            flex-grow: 1;
+        }
+
+        .game-item-row input[type="button"]:hover {
+            background: var(--accent-color);
+            border-color: var(--accent-hover);
+            box-shadow: 0 6px 20px var(--accent-glow);
+            transform: translateY(-2px);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .icon-btn {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-glass);
+            color: var(--text-muted);
+            border-radius: 12px;
+            width: 44px;
+            height: 44px;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .icon-btn:hover { transform: translateY(-2px); }
+
+        .fav-btn:hover {
+            color: var(--star-color);
+            border-color: var(--star-color);
+            background: rgba(245, 158, 11, 0.1);
+        }
+        .fav-btn.active {
+            color: var(--star-color);
+            border-color: var(--star-color);
+            background: rgba(245, 158, 11, 0.15);
+        }
+
+        .link-btn:hover {
+            color: var(--link-color);
+            border-color: var(--link-color);
+            background: rgba(14, 165, 233, 0.1);
+        }
+
+        .edit-btn:hover {
+            color: var(--edit-color);
+            border-color: var(--edit-color);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .grid-mode .buttons-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .grid-mode .game-item-row {
+            flex-direction: column;
+            background: rgba(255, 255, 255, 0.02);
+            padding: 12px;
+            border-radius: 16px;
+            border: 1px solid var(--border-glass);
+            height: 100%;
+        }
+
+        .grid-mode .game-item-row input[type="button"] {
+            text-align: center;
+            margin-bottom: auto;
+            height: 100%;
+            min-height: 80px;
+            white-space: normal;
+        }
+
+        .grid-mode .action-buttons {
+            width: 100%;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-content {
+            background: var(--modal-bg);
+            padding: 25px;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 450px;
+            border: 1px solid var(--border-glass);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+        }
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-content h3 { margin-top: 0; margin-bottom: 20px; }
+        .modal-content label { display: block; margin-bottom: 8px; font-size: 14px; color: var(--text-muted); }
+        .modal-content input[type="text"], .modal-content input[type="color"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            background: rgba(0,0,0,0.2);
+            border: 1px solid var(--border-glass);
+            color: white;
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .modal-btn {
+            padding: 10px 16px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            color: white;
+        }
+        .btn-cancel { background: rgba(255,255,255,0.1); }
+        .btn-primary { background: var(--accent-color); }
+        
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--accent-color);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-weight: 600;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            z-index: 10000;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+
+        @media (max-width: 768px) {
+            :root { --sidebar-width: 70px; }
+            .sidebar-btn { padding: 12px; justify-content: center; }
+            .sidebar-btn span { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar" id="sidebar"></div>
+
+    <div class="main-content">
+        <div class="content-wrapper">
+            <div class="brand-header">
+                <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEBLAEsAAD/2wBDAAIBAQEBAQIBAQECAgICAgQDAgICAgSDAwUFBgYFBgYGBgYFGhQYHiAcHBgYIhcXHCYmJycnFSMvLSAnLSApJyn/2wBDAQICAgIDAgIDBgcIHBgcICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICD/wAARCADIAcgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqcc3R1dnd4eXqD/2oADAMBAAIRAxEAPwD9/KKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAYUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFAB6V+af/AAUe/wCCyn/DNHiKTwJ8IdAsPEnijT/3er6reB5dM06ToIUVHRppRxvG9VTIGSciv0sr8P8A4W6PoPwt/wCC9/8Aa3xqtLMaXcfEHV5NInulIitLyV7ltOnOf7spgCk8bgh7UAYWj" alt="UGS Icon" class="brand-icon" id="main-icon">
+            </div>
+
+            <h1 id="main-title">UGS Files</h1>
+            <div class="modded-by">Modded by <a href="https://github.com/CJTG999/">CJTG999</a></div>
+
+            <div class="tools-container">
+                <button class="tool-btn" onclick="openSettings()">⚙️ Settings</button>
+                <button class="tool-btn" onclick="playRandomGame()">🎲 Random Game</button>
+            </div>
+            
+            <div class="search-container">
+                <input type="text" id="search-bar" placeholder="Search files, games, or nicknames..." onkeyup="filterFiles()">
+            </div>
+
+            <button class="tool-btn" style="margin-bottom: 20px; width: 100%; justify-content: center;" onclick="forceLoadGames()">Click to load if it isn't loading</button>
+
+            <div id="sections-container">
+                <!-- Sections dynamically appended here by games.js and our script -->
+            </div>
+        </div>
+    </div>
+
+    <div id="unified-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h3 id="modal-header">Settings</h3>
+            <div id="modal-body-content"></div>
+            <div class="modal-actions">
+                <button class="modal-btn btn-cancel" onclick="closeModal()">Cancel</button>
+                <button class="modal-btn btn-primary" id="modal-confirm-btn">Save</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="toast" class="toast">Message!</div>
+
+    <script>
+        // LAST GAME IS clkirby64crystalshards
+// TOTAL GAMES IS 2608
+let files = [
+    "cl1",
+    "cl10bullets",
+    "cl10minutestildawn",
+    "cl10morebullets",
+    "cl12minibattles",
+    "cl1on1soccer",
+    "cl1v1lol",
+    "cl1v1tennis",
+    "cl2048",
+    "cl2048cupcakes",
+    "cl20smallmazes",
+    "cl234playergame",
+    "cl2doom",
+    "cl2Dshooting",
+    "cl3dash",
+    "cl3dasheditor",
+    "cl3pandas",
+    "cl3pandasbrazil",
+    "cl3pandasfantasy",
+    "cl3pandasjapan",
+    "cl3pandasnight",
+    "cl3slices2",
+    "cl40xescape",
+    "cl4thandgoal",
+    "cl500calibercontractz",
+    "cl60secondsburgerrun",
+    "cl60secondssantarun",
+    "cl64in1nes",
+    "cl8ballclassic",
+    "cl8ballpool",
+    "cl9007199254740992",
+    "cl99balls",
+    "cl99nightsitf",
+    "clabandoned3",
+    "clabsolutemadness",
+    "clacecombat2",
+    "clacecombat3",
+    "clacegangstertaxi",
+    "clachievementunlocked",
+    "clachievmentunlocked",
+    "clachievmentunlocked2",
+    "clachievmentunlocked3",
+    "clachillies",
+    "clachillies2",
+    "clADarkRoom",
+    "cladatewithdeath",
+    "cladayintheoffice",
+    "cladifferentsnowgrave",
+    "clADOFAI",
+    "cladvancewars",
+    "cladvancewars2",
+    "cladventneon",
+    "clAdventureCapatalist",
+    "cladventurecapitalist",
+    "clagariolite",
+    "clageofwar",
+    "clageofwar2",
+    "clagesofconflict",
+    "clahoysurvival",
+    "clai",
+    "clairlinetycoonidle",
+    "clakoopasrevenge",
+    "clakoopasrevenge2",
+    "clakumanorgaiden",
+    "clalienhominid",
+    "clalienhominidgba",
+    "clalienskyinvasion",
+    "clalientransporter",
+    "clalienvspredator",
+    "clallbossesin1",
+    "clallocation",
+    "clamaze",
+    "clamidstthesky",
+    "clamigopancho",
+    "clamigopancho2",
+    "clamigopancho3",
+    "clamigopancho4",
+    "clamigopancho5",
+    "clamigopancho6",
+    "clamigopancho7",
+    "clamongus",
+    "clamorphous",
+    "clancientsins",
+    "clangry-birdsspace",
+    "clangrybirds-space",
+    "clangrybirds",
+    "clangrybirdsshowdown",
+    "clangrybirdsspace",
+    "clanimalcrossingwildworld",
+    "clanotherworld",
+    "clantimatterdimensions",
+    "clapotris",
+    "clappleshooter",
+    "clappleworm",
+    "claquaparkio",
+    "clarceuslegend",
+    "clarcheryworldtour",
+    "clarchimedesclient",
+    "clarena",
+    "clarmormayhem2",
+    "clarsonate",
+    "clarthursnightmare",
+    "clascent",
+    "clasmallworldcup",
+    "classesmentexaminationque",
+    "clasteroids",
+    "clasteroidsALT",
+    "clastraclient",
+    "clastrawasm",
+    "clatariadventure",
+    "clattackhole",
+    "clavalanche",
+    "claviamasters",
+    "claviamastersbuggy",
+    "clAwesomePirates",
+    "clawesomeplanes",
+    "clawesometanks",
+    "clawesometanks2",
+    "clB3313",
+    "clbabeltower",
+    "clbabychiccoadventure",
+    "clbabykaizo",
+    "clbabysniperinvietnam",
+    "clbackrooms",
+    "clbackrooms2D",
+    "clbackyardbaseball",
+    "clbackyardbaseball09",
+    "clbackyardbaseball10",
+    "clbackyardfootball",
+    "clbackyardsoccer",
+    "clbaconmaydie",
+    "clbadbodyguards",
+    "clbadicecream",
+    "clbadicecream2",
+    "clbadicecream3",
+    "clbadmondaysimulator",
+    "clbadparenting",
+    "clbadpiggies",
+    "clbadtimesim",
+    "clbadtimesimulator",
+    "clbalatrogba",
+    "clbaldidecomp",
+    "clbaldisbasics",
+    "clbaldisbasicsremaster",
+    "clbaldisfunnewschoolultimate",
+    "clballblast",
+    "clballsandbricks",
+    "clballsandbricksgood",
+    "clballz",
+    "clbananasimulator",
+    "clbanditgunslingers",
+    "clbanjokazooie",
+    "clbanjotooie",
+    "clbankbreakout2",
+    "clbankrobbery2",
+    "clbarryhasasecret",
+    "clbas",
+    "clbaseballbros",
+    "clbasketballfrvr",
+    "clbasketballlegends(1)",
+    "clbasketballlegends",
+    "clbasketballstars",
+    "clbasketballsuperstars",
+    "clbasketbattle",
+    "clbasketbros",
+    "clbasketrandom",
+    "clbasketrandomgood",
+    "clbasketslamdunk2",
+    "clbatterup",
+    "clbattlekarts",
+    "clbattles",
+    "clbattlesim",
+    "clbattlezone",
+    "clbazookaboy",
+    "clbballlegend",
+    "clbeachboxingsim",
+    "clbeamrider",
+    "clbearbarians",
+    "clbearsus",
+    "clben10alienforce",
+    "clben10omniverse",
+    "clben10protector",
+    "clben10racing",
+    "clben10ultimatealien",
+    "clbergentruck201x",
+    "clbfdia5b",
+    "clBFDIBranches",
+    "clbigflappytowertinysquare",
+    "clbigicetowertinysquare",
+    "clbigneontowertinysquare",
+    "clbigshotboxing2",
+    "clbigtowertinysquare",
+    "clbigtowertinysquare2",
+    "clbigtowertinysquare2good",
+    "clBig_Time_Butter_Baron",
+    "clbindingofisaccsheeptime",
+    "clbioevil4",
+    "clbitlife",
+    "clbitlifeencrypted",
+    "clbitplanes",
+    "clblackjack",
+    "clblackjackbattle",
+    "clblackjackhhhh",
+    "clblackknight",
+    "clblacksmithlab",
+    "clblastronaut",
+    "clblazedrifter",
+    "clbleachvsnaruto",
+    "clblightborne",
+    "clblobsstory2",
+    "clblockblast",
+    "clblockblastv2",
+    "clblockcraftparkour",
+    "clblockcraftshooter",
+    "clblockpost",
+    "clblockthepig",
+    "clblockydemolitionderby",
+    "clblockysnakes",
+    "clblood",
+    "clbloodmoney",
+    "clbloodtournament",
+    "clbloons",
+    "clbloons2",
+    "clbloonspp1",
+    "clbloonspp2",
+    "clbloonspp3",
+    "clbloonspp4",
+    "clbloonspp5",
+    "clbloonsTD1",
+    "clbloonsTD2",
+    "clbloonsTD3",
+    "clbloonsTD4",
+    "clbloonsTD5",
+    "clbloonsTD6scratch",
+    "clbloxorz",
+    "clblumgiracers",
+    "clblumgirocket",
+    "clBMX2",
+    "clbntts",
+    "clbobtherobber",
+    "clbobtherobber2",
+    "clbobtherobber5",
+    "clbollybeat",
+    "clbomberman",
+    "clbomberman2",
+    "clbombermanhero",
+    "clbombermanworld",
+    "clboomslingers",
+    "clbottlecracks",
+    "clbottleflip3d",
+    "clbounceback",
+    "clbouncemasters",
+    "clbouncybasketball",
+    "clbouncymotors",
+    "clBountyOfOne",
+    "clbowlalt",
+    "clbowmaster",
+    "clboxhead2playrooms",
+    "clboxheadnightmare",
+    "clboxinglive-2",
+    "clboxinglive2",
+    "clboxingrandom",
+    "clbrainrot",
+    "clBrawlstars",
+    "clbridgerace",
+    "clBTD1",
+    "clbtd5",
+    "clbtts",
+    "clbtts2",
+    "clbubbleshooter",
+    "clbubbleshooterpirate",
+    "clbubbletanks",
+    "clbubbletanks2",
+    "clbubbletanks3",
+    "clbubbletanksarenas",
+    "clbubbletankstd",
+    "clbubsy",
+    "clbuckshotroulette",
+    "clbuildnowgg",
+    "clbulletforce",
+    "clbunnyland",
+    "clburgerandfrights",
+    "clburritobison",
+    "clburritobison2",
+    "clburritobisonlaunchalibre",
+    "clburritobisonrevenge",
+    "clbushidoblade",
+    "clBusterJam",
+    "clcactusmccoy",
+    "clcactusmccoy2(1)",
+    "clcactusmccoy2",
+    "clcannonballs3d",
+    "clcannonfodder",
+    "clcaptainlang",
+    "clcapybaraclicker",
+    "clcarcrash3",
+    "clcardrawing",
+    "clcareatscar2deluxe",
+    "clcarkingarena",
+    "clcarmods",
+    "clcarstuntsdriving",
+    "clCartoonNetworkTableTennisUltimateTournament",
+    "clcastlebloodline",
+    "clcastlecircleofmoon",
+    "clcastlevania",
+    "clcastlevania2",
+    "clcastlevania3",
+    "clcastlevaniaariaofsorrow",
+    "clcastlevaniadawnofsorrow",
+    "clcastlevanianes",
+    "clcastlewarsmodern",
+    "clcatmario",
+    "clcatmariogood",
+    "clcatslovecake2",
+    "clcavecrawler",
+    "clcavestory",
+    "clceleste",
+    "clceleste2",
+    "clcellardoor",
+    "clCellToSingularity",
+    "clchainofmemories",
+    "clchaosfaction2",
+    "clcheckers",
+    "clcheesechompers3d",
+    "clcheshireinachatroom",
+    "clchess",
+    "clchessclassic",
+    "clchibiknight",
+    "clchickenscream",
+    "clchickenwar",
+    "clchipschallenge",
+    "clchoppyorc",
+    "clchronotrigger",
+    "clchuzzle",
+    "clCircloO2",
+    "clciviballs",
+    "clciviballs2",
+    "clclashofvikings",
+    "clclassof09",
+    "clclayuncraft",
+    "clcleanupio",
+    "clclearvision",
+    "clclearvision2",
+    "clclearvision3",
+    "clclearvision4",
+    "clclearvision5",
+    "clclmadnessambulation",
+    "clclubbytheseal",
+    "clclusterrush",
+    "clcoalllcdemo",
+    "clcod4",
+    "clcodblackopp",
+    "clcoddefiance",
+    "clcodenamegordon",
+    "clcodercraft",
+    "clcodmodernwarfare",
+    "clcodworldatwar",
+    "clcoffeemaker",
+    "clColorboxmustard",
+    "clcolorburst3d",
+    "clcolormatch",
+    "clcolorwatersort3d",
+    "clcombopool",
+    "clcommandandconquer",
+    "clcommanderkeen4",
+    "clcommanderkeen5",
+    "clcommanderkeen6",
+    "clconkersbadfurday",
+    "clcontra",
+    "clcontra3",
+    "clcookie-clicker",
+    "clcookieclicker",
+    "clcookieclickercool",
+    "clcookieclickergood",
+    "clcookingmama",
+    "clcookingmama2",
+    "clcookingmama3",
+    "clcoreball",
+    "clcoryinthehouse",
+    "clcotlk",
+    "clcountmastersstickmangames",
+    "clcoverorange",
+    "clcoverorange2",
+    "clcoverorangejourneygangsters",
+    "clcoverorangejourneyknights",
+    "clcoverorangejourneypirates",
+    "clcoverorangejourneyspace",
+    "clcoverorangeplayerspack",
+    "clcoverorangeplayerspack2",
+    "clcoverorangeplayerspack3",
+    "clcrankit!",
+    "clcrashbandicoot",
+    "clcrashbandicoot2",
+    "clcrashteamracing",
+    "clcrazycars",
+    "clcrazycattle3d",
+    "clcrazychicken3D",
+    "clcrazyfrogracer",
+    "clcrazymotorcycle",
+    "clcrazypenguincatapult",
+    "clcrazyplanelanding",
+    "clcrazytaxigba",
+    "clcreaturecardidle",
+    "clcreeperworld2",
+    "clcrossyroad",
+    "clcrunchball3000",
+    "clCrystalCastles",
+    "clcs16",
+    "clcsds",
+    "clcsgoclicker",
+    "clctgpnitro",
+    "clcurveball",
+    "clcuttherope",
+    "clcuttheropetimetravel",
+    "clcyberbungracing",
+    "clcybersensation",
+    "cldadgame",
+    "cldadnme",
+    "cldaggerfall",
+    "cldandysworldclicker",
+    "cldanktomb",
+    "cldashio",
+    "cldborigins",
+    "cldborigins2",
+    "cldbsniper",
+    "cldbzattacksaiyans",
+    "cldbzdevolution",
+    "cldbzsuperwarriorssonic",
+    "cldbzwarriors2",
+    "cldeadestate",
+    "cldeadlydescent",
+    "cldeadplate",
+    "cldeadzed",
+    "cldeadzed2",
+    "cldeathchase",
+    "cldeblob2",
+    "cldecision",
+    "cldecision2",
+    "cldecision3",
+    "cldecisionmedieval",
+    "cldeepersleep",
+    "cldeepestsword",
+    "cldeepsleep",
+    "cldefendyourcastle",
+    "cldefendyournuts",
+    "cldefendyournuts2",
+    "cldeltarune",
+    "cldeltatraveler",
+    "cldementium",
+    "cldemolitionderbycrashracing",
+    "cldemonbluff",
+    "cldiablo",
+    "cldiamondhollow",
+    "cldiamondhollow2",
+    "cldiddykong-racing",
+    "cldieinthedungeon",
+    "cldigdeep",
+    "cldigdug",
+    "cldigdug2",
+    "cldigdug26",
+    "cldigtochina",
+    "cldinodudes",
+    "cldiredecks",
+    "cldoblox",
+    "cldogeminer",
+    "cldogeminer2",
+    "cldokidokiliteratureclub",
+    "cldonkeykong",
+    "cldonkeykong64",
+    "cldonkeykongcountry",
+    "cldonkeykongcountry2",
+    "cldonkeykongcountry3",
+    "cldonkeykongnes",
+    "cldontescape",
+    "cldontescape2",
+    "cldontescape3",
+    "cldoodlejump",
+    "cldoodlejumpgoober",
+    "cldoom",
+    "cldoom2",
+    "cldoom2d",
+    "cldoom2dDOS",
+    "cldoom2dos",
+    "cldoom3pack",
+    "cldoom64",
+    "cldoomdos",
+    "cldoomemscripten",
+    "cldoomps",
+    "cldoompsalt",
+    "cldoomzio",
+    "cldoswasmx",
+    "cldouchebaglife",
+    "cldouchebagworkout",
+    "cldownthemountain",
+    "cldragonballadvance",
+    "clDragonBallZTheLegacyofGoku",
+    "clDragonQuestIX",
+    "cldrawclimber",
+    "cldrawntolife",
+    "cldrawntolife2",
+    "cldrawtheline",
+    "cldreader",
+    "cldreadheadparkour",
+    "cldriftboss",
+    "cldrifthuntersmerge",
+    "cldrivemady",
+    "cldrivenwild",
+    "cldrmario",
+    "cldrweedgaster",
+    "cldubstep",
+    "clduckhunt",
+    "clducklfe5",
+    "clducklife",
+    "clducklife2",
+    "clducklife3",
+    "clducklife4",
+    "clducklifebattle",
+    "clducklifespace",
+    "clducklingsio",
+    "clducktales",
+    "clducktales2",
+    "cldud",
+    "cldukenukem3d",
+    "cldumpling",
+    "cldungeondeck",
+    "cldungeonraid",
+    "cldungeonsanddegenerategamblers",
+    "cldunkshot",
+    "clduskchild",
+    "cldyingdreams",
+    "cldynamiteheaddy",
+    "cleaglercraftlite",
+    "cleaglercraftmagic",
+    "cleaglercraftnebula",
+    "cleaglercraftshadow",
+    "cleaglercraftsky",
+    "clEaglerCraftTech",
+    "cleaglerforge",
+    "cleagleride",
+    "cleaglerultimate",
+    "clearntodie",
+    "clearntodie2",
+    "clearthbound",
+    "clearthbound3",
+    "clearthboundsnes",
+    "clearthtaken",
+    "clearthtaken2",
+    "clearthtaken3",
+    "clearthwormjim",
+    "clearthwormjim2",
+    "cledelweiss",
+    "cledyscarsimulator",
+    "cleffinghail",
+    "cleffingmachines",
+    "cleffingworms",
+    "cleffingzombies",
+    "clegg",
+    "cleggycar",
+    "clelasticface",
+    "clelectricman2",
+    "clelevatoraction",
+    "clemujs",
+    "clenchain",
+    "clendlesswar4",
+    "clendlesswar5",
+    "clendlesswar5wow",
+    "clendlesswar7",
+    "clenduro",
+    "clepicbattlefantasy5",
+    "clescalatingduel",
+    "clescaperoad-2",
+    "clescaperoad",
+    "clet",
+    "cletrianoddyssey",
+    "clevilglitch",
+    "clevolution",
+    "clexcitebike64",
+    "clexitpath",
+    "clexoobservation",
+    "clexploremodpack",
+    "clextremerun3d",
+    "clfactoryballs",
+    "clfactoryballs2",
+    "clfactoryballs3",
+    "clfactoryballs4",
+    "clfairytalevsonepiece",
+    "clfallguys",
+    "clfallout",
+    "clfamidash",
+    "clfancypantsadventure",
+    "clfancypantsadventure2",
+    "clfancypantsadventure3",
+    "clfancysnowboarding",
+    "clfashionbattle",
+    "clfattygenius",
+    "clfearstofathomhomealone",
+    "clfeedus",
+    "clfeedus2",
+    "clfeedus3",
+    "clfeedus4",
+    "clfeedus5",
+    "clFF3",
+    "clff6",
+    "clffmysticquest",
+    "clFFsonic1",
+    "clFFsonic2",
+    "clFFsonic3",
+    "clFFsonic4",
+    "clFFsonic5",
+    "clFFsonic61",
+    "clFFsonic62",
+    "clFIFA07",
+    "clFIFA10",
+    "clFIFA11",
+    "clFIFA2000(1)",
+    "clfifa2000",
+    "clFIFA99",
+    "clFIFAinternationalsoccer",
+    "clFIFAroadtoworldcup98",
+    "clFIFAsoccer06",
+    "clFIFAsoccer95",
+    "clFIFAsoccer96",
+    "clFIFAsoccer97",
+    "clFIFAstreet2",
+    "clfinalearth2",
+    "clfinalfantasy",
+    "clfinalfantasyII",
+    "clfinalfantasytactics",
+    "clfinalfantasyVI",
+    "clfinalfantasyVII",
+    "clfinalfantasyVIId2",
+    "clfinalfantasyVIId3",
+    "clfinalfantasyVIItheothertetrr",
+    "clfinalninja",
+    "clfindthealien",
+    "clfireblob",
+    "clfireboyandwatergirl",
+    "clfireboyandwatergirl2",
+    "clfireboyandwatergirl3",
+    "clfireboyandwatergirl5",
+    "clfireboyandwatergirl6",
+    "clfireemblem",
+    "clfisheatgettingbig",
+    "clfisquarium",
+    "clfivenightsatbaldisredone",
+    "clfivenightsatshrekshotel",
+    "clflappybird",
+    "clflashsonic",
+    "clfloodrunner",
+    "clfloodrunner2",
+    "clfloodrunner4",
+    "clfluidism",
+    "clfnac1",
+    "clfnac2",
+    "clFNAF",
+    "clFNAF2",
+    "clFNAF3",
+    "clFNAF4",
+    "clfnaf4halloween",
+    "clfnafanimatronics",
+    "clfnafps",
+    "clfnafsl",
+    "clfnafucn",
+    "clfnafworldd",
+    "clfnaw",
+    "clfnfagoti",
+    "clfnfakage",
+    "clfnfanimation",
+    "clfnfannie",
+    "clfnfbelowdepths",
+    "clfnfbfdi26",
+    "clfnfblackbetrayal",
+    "clfnfbside",
+    "clfnfcamelliarudeblaster",
+    "clfnfcandycarrier",
+    "clfnfchara",
+    "clfnfclassified",
+    "clfnfcorrosion",
+    "clfnfcory",
+    "clfnfcrunchin",
+    "clfnfdeciever",
+    "clfnfdesolation",
+    "clfnfdokitakeoverplus",
+    "clfnfdropandroll",
+    "clfnfdustin",
+    "clfnffleetway",
+    "clfnffnaf1",
+    "clfnffnaf2",
+    "clfnffnaf3",
+    "clfnfgamebreakerbundle",
+    "clfnfgoldenapple",
+    "clfnfhank",
+    "clfnfheartbreakhavoc",
+    "clfnfherobrine",
+    "clfnfhex",
+    "clfnfholiday",
+    "clfnfhorkglorpgloop",
+    "clfnfhotline",
+    "clfnfhypnoslullaby",
+    "clfnfimposter3",
+    "clfnfimposterv4",
+    "clfnfindiecross",
+    "clfnfinfernalbout",
+    "clfnfironlung",
+    "clfnfmadnesspoop",
+    "clfnfmariomadnessdside",
+    "clfnfmarioport",
+    "clfnfmcmadness",
+    "clfnfmidfight",
+    "clfnfmiku",
+    "clfnfmobmod",
+    "clfnfneo",
+    "clfnfpiggyfield",
+    "clfnfplutoshi",
+    "clfnfpokepastaperdition",
+    "clfnfqt",
+    "clfnfrevmixed",
+    "clfnfrewrite",
+    "clfnfselfpaced",
+    "clfnfshaggy4keys",
+    "clfnfshaggyxmatt",
+    "clfnfshucks-v2",
+    "clfnfshucksv2",
+    "clfnfsky",
+    "clfnfsoft",
+    "clfnfsonicexe",
+    "clfnfsonicexe4",
+    "clfnftailsgetstrolled",
+    "clfnftricky",
+    "clfnfTWIDDLEFINGER",
+    "clfnfundertale",
+    "clfnfvoid",
+    "clfnfvstabi",
+    "clfnfwednesday-infedility",
+    "clfnfwhitty",
+    "clfnfzardy",
+    "clfocus",
+    "clfolderdungeon",
+    "clfootballbros",
+    "clfootballlegends",
+    "clforknsausage",
+    "clfortzone",
+    "clfpa4p1",
+    "clfpa4p2",
+    "clfreegemas",
+    "clfreerider",
+    "clfreerider2",
+    "clfreerider3",
+    "clfridaynightfunkin",
+    "clfromrusttoash",
+    "clfruitninja",
+    "clfunnybattle",
+    "clfunnybattle2",
+    "clfunnymadracing",
+    "clfunnyshooter2",
+    "clfunnyshooter22",
+    "clfzero",
+    "clfzerox",
+    "clgachaverse",
+    "clgalaga",
+    "clgameandwatchcollection",
+    "clgangstabean",
+    "clgangstabean2",
+    "clgangsterbros",
+    "clgarcello",
+    "clgdlite",
+    "clgdsubzero",
+    "clgdwaveover100mb",
+    "clgeneralchaos",
+    "clgenericfightermaybe",
+    "clgeometrydashscratch",
+    "clgeometryvibes",
+    "clgeorgeandtheprinter",
+    "clgetawayshootout",
+    "clgetontop",
+    "clGettothetopalthoughthereisnotop",
+    "clgetyoked",
+    "clggshinobi",
+    "clghosttrick",
+    "clgimmietheairpod",
+    "clgladdihoppers",
+    "clglfighters",
+    "clgloryhunters",
+    "clglover",
+    "clgoalsouthafrica",
+    "clgobble",
+    "clgoingballs",
+    "clgolddiggerfrvr",
+    "clgoldeneye007",
+    "clgoldensun",
+    "clgoldensunnds",
+    "clGoldenSunTheLostAge",
+    "clgoldminer",
+    "clgolfbattle",
+    "clgolforbit",
+    "clgolfsunday",
+    "clgoodbigtowertinysquare",
+    "clgoodbigtowertinysquare2",
+    "clgoodboygalaxy",
+    "clgoodmonkeymart",
+    "clgooglebaseball",
+    "clgoogledino",
+    "clgorescriptclassic",
+    "clgrandactionsimulator-ny",
+    "clgranddad",
+    "clgrandtheftautoadvance",
+    "clgranny",
+    "clgranny2",
+    "clgranny22",
+    "clgranny3",
+    "clgrannycreepy",
+    "clgrannyy",
+    "clgranturismo",
+    "clgranturismo2",
+    "clgrassmowing",
+    "clgravity",
+    "clgravitymod",
+    "clgrey-box-testing",
+    "clgrimacebirthday",
+    "clgrindcraft",
+    "clgrn",
+    "clgrowagarden",
+    "clgrowdenio",
+    "clgrowyourgarden",
+    "clgta",
+    "clgta2",
+    "clgta22",
+    "clgta2alt",
+    "clgtaalt",
+    "clgtaalty",
+    "clgtachina",
+    "clguesstheiranswer",
+    "clgun-spin",
+    "clgunblood",
+    "clguncho",
+    "clgunknight",
+    "clgunmayhem",
+    "clgunmayhem2",
+    "clgunmayhem2goof",
+    "clgunmayhemredux",
+    "clgunnight",
+    "clgunsmoke",
+    "clGXclient",
+    "clgymstack",
+    "clhacx",
+    "clhajimeippo",
+    "clhalflife",
+    "clhalocombatdevolved",
+    "clhandshakes",
+    "clhandsofwar (1)",
+    "clhandsofwar(1)",
+    "clhandsofwar(2)",
+    "clhandsofwar",
+    "clhandulum",
+    "clhanger2",
+    "clhappyroom",
+    "clhappywheels",
+    "clhardwaretycoon",
+    "clHaroldsbadday",
+    "clharvestio",
+    "clharvestmoon",
+    "clharvestmoon64",
+    "clhauntedschool",
+    "clhauntthehouse",
+    "clheartandsoul",
+    "clhei$t",
+    "clhelixjump",
+    "clhellron",
+    "clhelpnobrakes",
+    "clheretic",
+    "clhero3flyingrobot",
+    "clhextris",
+    "clhighstakes",
+    "clhighwayracer2",
+    "clhighwaytraffic3d",
+    "clHil climbRacing2",
+    "clhillclimbracinglite",
+    "clHiNoHomo",
+    "clhipsterkickball",
+    "clhit8ox",
+    "clhitsinglereal",
+    "clhitstunfly",
+    "clhl2doom",
+    "clhobo",
+    "clhobo2",
+    "clhobo3",
+    "clhobo4",
+    "clhobo5",
+    "clhobo6",
+    "clhobo7",
+    "clhobovszombies",
+    "clholebattle",
+    "clholeio",
+    "clhollowknight",
+    "clhomesheephome",
+    "clhotwax",
+    "clhouseofhazards",
+    "clhoverracerdrive",
+    "clhumanexpenditureprogram",
+    "clhungryknight",
+    "clhungrylamu",
+    "clhyppersandbox",
+    "clicantbelievegoogleflaggedmeforthenameofthefilelol",
+    "clice age baby",
+    "clicedodo",
+    "clicefishing",
+    "clicypurplehead",
+    "clidlebreakout",
+    "clidledice",
+    "clidleidlegamedev",
+    "clidleminertycoon",
+    "clidleminorzamnshes12",
+    "climpossiblequiz (1)",
+    "climpossiblequiz",
+    "climpossiblequiz2",
+    "clinclementemerald",
+    "clindiantrucksimiulator",
+    "clinfinitecraft",
+    "clinkgame",
+    "clinnkeeper",
+    "clinsidestory",
+    "clintellisphere",
+    "clinteractivebuddy",
+    "clintoruins",
+    "clintospace",
+    "clintospace2",
+    "clintospace3",
+    "clintothedeepweb",
+    "clintrusion",
+    "cliqball",
+    "clironsnout",
+    "clironsoldier",
+    "clitgetssolonelyhere",
+    "cliwbtg",
+    "cljacksmith",
+    "cljacksmithencryptedorsmthn",
+    "cljailbreakobbbobob",
+    "cljefflings",
+    "cljellydadhero",
+    "cljellydrift",
+    "cljellytruck",
+    "cljellytruckgood",
+    "cljetforcegemini",
+    "cljetpackjoyride",
+    "cljetrush",
+    "cljetskiracing",
+    "cljmocraft",
+    "cljohnnytrigger",
+    "cljohnnyupgrade",
+    "cljourneyarcade",
+    "cljourneydownhill",
+    "cljsvecx",
+    "clJUMP",
+    "cljumpingshell",
+    "cljustfalllol",
+    "cljusthitthebutton",
+    "cljustinclient",
+    "cljustoneboss",
+    "clkaizomarioworld",
+    "clkalikan",
+    "clkapi",
+    "clkaratebros",
+    "clkarlson",
+    "clkartbros",
+    "clKenGriffeyJrPresentsMajorLeagueBaseball",
+    "clkeroseneclient",
+    "clkillerinstinct",
+    "clkillover",
+    "clkilltheiceagebabyadventure",
+    "clkingdomheartsdays",
+    "clkingdomheartsrecoded",
+    "clkingdomheartsrecodedalt",
+    "clkirby64",
+    "clkirbyandtheamzingmirror",
+    "clkirbysadventure",
+    "clkirbysdreamland",
+    "clkirbysdreamland3",
+    "clkirbysoftandwet",
+    "clkirbysqueaksquad",
+    "clkirbysuperstar",
+    "clkirbysuperstarultra",
+    "clkittencannon",
+    "clklifur",
+    "clknifehit",
+    "clknightmaretower",
+    "clkonkrio",
+    "clkoopasrevenge",
+    "clkourio",
+    "cllaceysflashgames",
+    "cllambdaclient",
+    "cllastfirered",
+    "cllasthorizon",
+    "cllaststand",
+    "cllaststand2",
+    "clleaderstrike",
+    "clleapandavoid2",
+    "cllearntofly",
+    "cllearntofly2",
+    "cllearntofly3",
+    "cllearntoflyidle",
+    "cllegobatman",
+    "cllegobatman2superheroes",
+    "cllegoindianajones",
+    "cllegoindianajones2",
+    "cllegoninjago",
+    "cllegostarwars",
+    "cllegostarwars2gba",
+    "cllegostarwarsgba",
+    "cllemmings",
+    "clleveldevil",
+    "clleverwarriors",
+    "cllightitup",
+    "cllilrunmo",
+    "cllinerider",
+    "cllinktothepast",
+    "cllittlealchemy2",
+    "cllittlerunmo",
+    "cllockthedoor",
+    "clloderunner",
+    "cllonewolf",
+    "cllosangelesshark",
+    "cllowknight",
+    "clloz1",
+    "cllozlinkawakening",
+    "cllozminishcap",
+    "cllozoracleofseasons",
+    "cllozspirittracks",
+    "clluckyblocks",
+    "cllummm",
+    "clmadalinstuntcars",
+    "clmadalinstuntcarsgood",
+    "clmadalinstuntcarsmultiplayerfixed",
+    "clmadden93",
+    "clmadden94",
+    "clmadden95",
+    "clmadden96",
+    "clmadden99",
+    "clmaddenfootball",
+    "clmaddenfootball64",
+    "clmaddennfl",
+    "clmaddennfl2000",
+    "clmaddennfl2001",
+    "clmaddennfl2002",
+    "clmaddy98",
+    "clmadness-retaliation",
+    "clmadnessaccelerant",
+    "clmadnesscombatdefense",
+    "clmadnesscombatnexus",
+    "clmadnessgemini",
+    "clmadnesshydraulic",
+    "clmadnessinteractive",
+    "clmadnessoffcolor",
+    "clmadnesspremediation",
+    "clmadnessretaliation",
+    "clmadnesss2010",
+    "clmadnessstand",
+    "clmadskillsmotocross2",
+    "clmadstick",
+    "clmadstuntcars2",
+    "clmagetoweridle",
+    "clmagictiles3",
+    "clmajorasmask",
+    "clmakesureitsclosed",
+    "clmanagod",
+    "clmari0",
+    "clmario3",
+    "clmario64webgl",
+    "clmarioandluigisuperstarsaga",
+    "clmariocombat",
+    "clmariogolf",
+    "clMarioisMissingDoneRight",
+    "clmariokart64",
+    "clmariokartds",
+    "clmariokartsupercircuit",
+    "clmariolostlevels",
+    "clmariomadness",
+    "clmariominusrabbids",
+    "clmariopaint",
+    "clmarioparty",
+    "clmarioparty2",
+    "clmarioparty3",
+    "clmariopartyds",
+    "clmariosmysterymeat",
+    "clmariotennis",
+    "clmariovsluigi",
+    "clMarvelSuperHeroesArcade",
+    "clMarvelVsCapcomPS1",
+    "clMarvelVsStreetFighter",
+    "clmarvelvsstreetfighterjp",
+    "clmaskedforcesunlimited",
+    "clmastermindworldconquerer",
+    "clmatrixrampage",
+    "clmattv2",
+    "clmaxpayne",
+    "clmcfpsfbhd",
+    "clmcraerally",
+    "clmeatboy",
+    "clmeatboyflash",
+    "clmedalofhonor",
+    "clmedievalshark",
+    "clmedievil",
+    "clmegachess",
+    "clmegaclient",
+    "clmegaman",
+    "clmegaman2",
+    "clmegaman2gba",
+    "clmegaman3",
+    "clmegaman4",
+    "clmegaman5",
+    "clmegaman6",
+    "clmegaman7",
+    "clmegaman8",
+    "clmegamanlegends",
+    "clmegamanlegends2",
+    "clmegamanx",
+    "clmegamanx2",
+    "clmegamanx3",
+    "clmegamanx4",
+    "clmegamanzero",
+    "clmegamanzx",
+    "clmegaminer",
+    "clmelonplayground",
+    "clmeowuwu",
+    "clmergeroundracers",
+    "clmetalgear",
+    "clmetalgearsolid",
+    "clmetalgearsolidps",
+    "clmetalslug",
+    "clmetalslug2",
+    "clmetalslugadvance",
+    "clmetalslugmission1",
+    "clmetalslugmission2",
+    "clMetalSonicHyperdrive",
+    "clmetroid",
+    "clmetroid2",
+    "clmetroidfusion",
+    "clmetroidzeromission",
+    "clmiamishark",
+    "clmicromages",
+    "clmightyknight",
+    "clmightyknight2",
+    "clmimic",
+    "clmindscape",
+    "clminecraft1-8-8",
+    "clminecraftshooter",
+    "clmineshooter",
+    "clminesweeperplus",
+    "clminhero",
+    "clminicrossword",
+    "clminimart",
+    "clminishooters",
+    "clminitooth",
+    "clmiraginewar",
+    "clmisslecommand",
+    "clmk4ampedup",
+    "clmktrilogyps1",
+    "clmmwilywars",
+    "clmobcontrolhtml5",
+    "clmobiusrevolution",
+    "clmomoscrushers",
+    "clmoneyrush",
+    "clmonkeymart",
+    "clmonkeymartenc",
+    "clmonsterderby",
+    "clmonstertracks",
+    "clmonstertruckportstunt",
+    "clmortalkombat",
+    "clmortalkombat2",
+    "clmortalkombat2a",
+    "clmortalkombat3",
+    "clmortalkombat3a",
+    "clmortalkombata",
+    "clmortalkombatadvance",
+    "clmortkom4",
+    "clmotherload",
+    "clmotoroadrash",
+    "clmotox3m2",
+    "clmotox3m3",
+    "clmotox3mm",
+    "clmotox3mpoolparty",
+    "clmotox3mspookyland",
+    "clmotox3mwinter",
+    "clmountainbikeracer",
+    "clmrracer",
+    "clmspacman(1)",
+    "clmspacman",
+    "clmultitask",
+    "clmutilate-a-doll",
+    "clmxoffroadmaster",
+    "clmyfriendpedro",
+    "clmyfriendpedroarena",
+    "clmyteardrop",
+    "cln",
+    "clnarc",
+    "clnaturalselection",
+    "clNBAhangtime",
+    "clNBAjam",
+    "clnbajamTE",
+    "clnbalive2000",
+    "clnbalive2003",
+    "clnblox",
+    "clneonblaster",
+    "clneonrider",
+    "clnesworldchampion",
+    "clnetattack",
+    "clneverendinglegacy",
+    "clnewgroundsrumble",
+    "clnewsupermariobros",
+    "clNewSuperMarioWorld2AroundtheWorld",
+    "clnewyorkshark",
+    "clnextdoor",
+    "clnflblitz",
+    "clnfscarbonowncity",
+    "clnfsmostwanted",
+    "clnfsporcheunleashed",
+    "clnfsunderground",
+    "clnfsunderground2",
+    "clngon(1)",
+    "clngon",
+    "clnhl2002",
+    "clnhl98",
+    "clnhlhitz2003",
+    "clnickelodeonsuperbrawl2",
+    "clNicktoonsFreezeFrameFrenzy",
+    "clnightclubshowdown",
+    "clnightfire",
+    "clnightshade",
+    "clnimrods",
+    "clninjabrawl",
+    "clninjaobbyparkor",
+    "clnintendogslab",
+    "clnintendoworldcup",
+    "clnitclient",
+    "clnitromemustdie",
+    "clnomoregameasdsadfagfggdfs",
+    "clnoobminer",
+    "clnotyourpawn",
+    "clnovaclient",
+    "clnplus",
+    "clnubbysnumberfactory",
+    "clnullkevin",
+    "clNutsandBoltsScrewingPuzzle",
+    "clnzp",
+    "clobby-99-will-lose",
+    "clobby1jumpperclick",
+    "clobbybike",
+    "clobbyonlyup",
+    "clobbyslide",
+    "clobeythegame",
+    "clocarinaoftime",
+    "cloddfuture",
+    "clofflineparadise",
+    "clomeganuggetclicker",
+    "clonebitadventure",
+    "clonenightasfreddy",
+    "clonepiece",
+    "clonepiecefighting",
+    "cloneshotold",
+    "clonlyup",
+    "cloperius",
+    "cloppositeday",
+    "clopposumcountry",
+    "clOrangeRoulette",
+    "clorbofcreation",
+    "clordinarysonicromhack",
+    "cloregontrail",
+    "clormmimastickwithclsoitcanberememberedoyeahclalienhominid",
+    "closu",
+    "clourpleguy",
+    "clovo",
+    "clovo2",
+    "clovodimensions",
+    "clovofixed",
+    "clpacman",
+    "clpacmana",
+    "clpacmansuperfast",
+    "clpacmanworld3",
+    "clpacmanworldg",
+    "clpacmanworldpsx",
+    "clpapabakeria",
+    "clpapadonut",
+    "clpapalouienighthunt2",
+    "clpapalouiewhenburgersattack",
+    "clpapalouiewhenpizzasattack",
+    "clpapalouiewhensundaesattack",
+    "clpapapizzagood",
+    "clpapapizzagoody",
+    "clpapapizzamamamia",
+    "clpapasburgerIIIAAAAA",
+    "clpapascheeseria",
+    "clpapascupcakeria",
+    "clpapasfreezeria",
+    "clpapashotdoggeria",
+    "clpapaspancakeria",
+    "clpapaspastaria",
+    "clpapasscooperia",
+    "clpapassushiria",
+    "clpapastacomia",
+    "clpapaswingeria",
+    "clpaperio",
+    "clpaperio3d",
+    "clpaperiomania",
+    "clpapermario",
+    "clPaperMarioDSE",
+    "clpapermariopromode",
+    "clpapermariottyd",
+    "clparappatherapper",
+    "clparappatherapperalt",
+    "clparkingfury",
+    "clparkingfury2",
+    "clparkingfury3",
+    "clparkingrush",
+    "clpartnersintime",
+    "clpeacekeeper",
+    "clpeggle",
+    "clpenaltykicks",
+    "clpenguindiner",
+    "clpenguinpass",
+    "clpepsiman",
+    "clpepsimanalt",
+    "clpereelous",
+    "clperfectdark",
+    "clperfecthotel",
+    "clpersona",
+    "clpersona2",
+    "clpersona2alt",
+    "clpersonaalt",
+    "clpetworld",
+    "clphasma",
+    "clpheonixjusticeforall",
+    "clpheonixrightaceattorny",
+    "clpheonixtrialsandyear",
+    "clpheonixtrialsandyeartrhfasd",
+    "clpibbyapocalypse",
+    "clpiclient",
+    "clpico8",
+    "clpico8edu",
+    "clpicodriller",
+    "clpicohot",
+    "clpicolife",
+    "clpiconightpunkin",
+    "clpicosschool",
+    "clpicovsbeardx",
+    "clpiecesofcake",
+    "clpikwip",
+    "clpingpongchaos",
+    "clpinkbike",
+    "clpitfall",
+    "clpitof100trials",
+    "clpixelbattlegroundsio",
+    "clpixelclient",
+    "clpixelcombat2",
+    "clpixelquestlostidols",
+    "clpixelshooter",
+    "clpixelspeedrun",
+    "clpixelwarfare",
+    "clpizzapapa",
+    "clpizzatower",
+    "clplangman",
+    "clplantsvszombies",
+    "clplazmaburst",
+    "clplinko",
+    "clplonky",
+    "clpogo3D",
+    "clpokeallin",
+    "clpokebattlefact",
+    "clpokeblack",
+    "clpokeblack2",
+    "clpokeblack2alt",
+    "clpokeblackalt",
+    "clpokeblazeblack2redux",
+    "clpokeblue",
+    "clpokeclassic",
+    "clpokecrown",
+    "clpokecrystaladvanceredux",
+    "clpokecrystalclear",
+    "clpokediamond",
+    "clpokedreamstone",
+    "clpokeeliteredux",
+    "clpokeelysiuma",
+    "clpokeelysiumb",
+    "clpokeemeraldenhanced",
+    "clpokeemeraldexceeded",
+    "clpokeemeraldhorizons",
+    "clpokeemeraldimperium",
+    "clpokeemeraldrandom",
+    "clpokeemeraldrogue",
+    "clpokeemeraldz",
+    "clpokefiregold",
+    "clpokeflora",
+    "clpokefuseddimension",
+    "clpokegaia",
+    "clpokegschronicles",
+    "clpokeheartgold",
+    "clpokelightplatinum",
+    "clpokeliquidcrysta",
+    "clpokemegamoemon",
+    "clpokemonamnesia",
+    "clpokemonclover",
+    "clpokemoncrystal",
+    "clpokemonemerald",
+    "clpokemonemeraldcrest",
+    "clpokemonemeraldimperium",
+    "clpokemonemeraldkaizo",
+    "clpokemonemeraldmini",
+    "clPokemonemeraldrouge",
+    "clpokemonemeraldseaglass",
+    "clpokemonenergizedemerald",
+    "clpokemonevolvedsfdgsdfs",
+    "clpokemonfirered",
+    "clpokemonfireredandleafgreenplusedition",
+    "clpokemonfireredrandomized",
+    "clpokemongold",
+    "clpokemonkaizoironfirered",
+    "clpokemonlazarus",
+    "clpokemonleafgreen",
+    "clpokemonmodernemerald",
+    "clpokemonmysterydungeon",
+    "clpokemonquetzal",
+    "clpokemonroaringred",
+    "clPokemonrocketedition",
+    "clpokemonruby",
+    "clpokemonsapphire",
+    "clpokemonshinsigma",
+    "clpokemonsilver",
+    "clpokemonsnap",
+    "clpokemonstadium",
+    "clpokemontowerdefense",
+    "clpokemonultimatefusion",
+    "clpokemonunbound",
+    "clpokemysteryexplorersofsky",
+    "clpokenameless",
+    "clpokeodyssey",
+    "clpokepath",
+    "clpokepearl",
+    "clpokeperfectfirered",
+    "clpokepisces",
+    "clpokeplatinum",
+    "clpokeplatinumrandomized",
+    "clpokerechargedpink",
+    "clpokerechargedyellow",
+    "clpokerecordkeepers",
+    "clpokered",
+    "clpokerocketedition",
+    "clpokerowe",
+    "clpokeruby",
+    "clpokerunandbun",
+    "clpokescorchedsilver",
+    "clpokesoulsilver",
+    "clpokethepit",
+    "clPokeThetaEmeraldEX",
+    "clpoketoomanytypes2",
+    "clpoketourmaline",
+    "clpokeultraviolet",
+    "clpokeunovaemerald",
+    "clpokevega",
+    "clpokevoltwhite2redux",
+    "clpokevoyager",
+    "clpokewhite",
+    "clpokewhite2",
+    "clpokewhite2alt",
+    "clpokeyellow",
+    "clPok monstunningsteel",
+    "clpolicepursuit2",
+    "clpolishedcrystal",
+    "clpomgetsinternet",
+    "clpoorbunny",
+    "clpopeyepapi",
+    "clporklike",
+    "clportal",
+    "clportal2d",
+    "clportaldefendersfastbreak",
+    "clportaldefendersTD",
+    "clportalflash",
+    "clporter",
+    "clpossessquest",
+    "clpostal",
+    "clpotatomanseeksthetroof",
+    "clpou",
+    "clpowerslave",
+    "clpraxisfighterx",
+    "clprebronzeage",
+    "clprecisionclient",
+    "clprecivilationbronzeage",
+    "clprehistoricshark",
+    "clprimary",
+    "clprismclient",
+    "clpuckman",
+    "clpullfrog",
+    "clpunchout",
+    "clpunchthedrump",
+    "clpunchthetrump",
+    "clpuppethockey",
+    "clpuppetmaster",
+    "clpushyourluck",
+    "clpuyopuyofever",
+    "clpvz",
+    "clpvz2",
+    "clpvz2gardenless",
+    "clpyrotoad",
+    "clqbert",
+    "clquake2",
+    "clquake3",
+    "clquake64",
+    "clquickieworld",
+    "clqwop",
+    "clracemaster3d",
+    "clracingarena",
+    "clradicalred",
+    "clradracer",
+    "clraftwars",
+    "clraftwars2",
+    "clragdoll-io",
+    "clragdollachivement",
+    "clragdollarchers",
+    "clragdolldrop",
+    "clragdollhit",
+    "clragdollrunners",
+    "clragdollsoccer",
+    "clragollhit",
+    "clrainbowsix",
+    "clrainbowsixalt",
+    "clravenbase",
+    "clray1",
+    "clray2",
+    "clrayman",
+    "clraze",
+    "clraze2",
+    "clraze3",
+    "clre3",
+    "clreachthecore",
+    "clrealflightsim",
+    "clrebornclient",
+    "clrebuild",
+    "clrebuild2",
+    "clrecoil",
+    "clredalert",
+    "clredball",
+    "clredball2",
+    "clredball3",
+    "clredball4(1)",
+    "clRedBall4",
+    "clredball4vol2",
+    "clredball4vol3",
+    "clredhanded",
+    "clredtierunner",
+    "clredvsblue2",
+    "clredvsbluewar",
+    "clreignofcentipede",
+    "clrenegades",
+    "clresentclient",
+    "clresidentevil",
+    "clresidentevil2",
+    "clresidentevil2d1",
+    "clresidentevil2d2",
+    "clresizer",
+    "clresortempire",
+    "clretrobowl",
+    "clretrobowlcollege",
+    "clretrohighway",
+    "clretropingpong",
+    "clreturnman",
+    "clreturnman2",
+    "clreturntoriddleschool",
+    "clrevolutionidle",
+    "clrhythmheaven",
+    "clrhythymymheaven",
+    "clricochetkills2",
+    "clriddlemiddleschool",
+    "clriddleschool",
+    "clriddleschool2",
+    "clriddleschool3",
+    "clriddleschool445544444$$444$444",
+    "clriddletransfer",
+    "clriddletransfer2",
+    "clridgeracer",
+    "clristar",
+    "clroadfighter",
+    "clroadoffury",
+    "clroadofthedead",
+    "clroadofthedead2",
+    "clrocketjump",
+    "clrocketknightadventures",
+    "clrocketleague",
+    "clrocketpult",
+    "clrocketsoccerderby",
+    "clrodha",
+    "clroguesoul",
+    "clroguesoul2",
+    "clrollerballer",
+    "clrollingsky",
+    "clrollyvortex",
+    "clrolypolymonster",
+    "clrooftopsnipers",
+    "clrooftopsnipers2",
+    "clroomclicker",
+    "clrotate",
+    "clrouletteknight",
+    "clruffle",
+    "clrun-2",
+    "clrun",
+    "clrun2",
+    "clrun3",
+    "clrunningfred",
+    "clrussiancardriver",
+    "clrussiansandbox",
+    "clsandboxcity",
+    "clsandboxels",
+    "clsandsofthecoliseum",
+    "clsandtris",
+    "clsantarun",
+    "clsanty",
+    "clsaszombieassault2",
+    "clsatryn",
+    "clsaulgoodmanrun",
+    "clsausageflip",
+    "clScamptonTheGreatFightRecreate",
+    "clscarletshift",
+    "clscarymazegame",
+    "clscaryteacher3d",
+    "clscrapmetal3",
+    "clscrapyarddog",
+    "clscribblenauts",
+    "clscubabear",
+    "clseamongrel",
+    "clsecretofmana",
+    "clsega2gg",
+    "clself",
+    "clsentryfortress",
+    "clserenitrove",
+    "clserioussamadvance",
+    "clservingupmadness",
+    "clsfk",
+    "clsfk2",
+    "clsfklaststand",
+    "clsfkleague",
+    "clshaggy",
+    "clshc1",
+    "clshc2",
+    "clshc3",
+    "clshift",
+    "clshift2",
+    "clshift3",
+    "clshinmegamitenseidevilsurvivor",
+    "clshortlife",
+    "clshotout4",
+    "clshredmill",
+    "clshredsauce",
+    "clshrek-2",
+    "clshrubnaut",
+    "clshwultimatem",
+    "clsideeffects",
+    "clsidepocket",
+    "clsierra7",
+    "clsilenthill",
+    "clsilenthillalt",
+    "clsilk",
+    "clsiloshowdow",
+    "clSINGLEFILE",
+    "clsixwaystodie",
+    "clskateit",
+    "clskibididibidygyattohiorizzingallovertheplacestillwatermangotheoryfemboydrool",
+    "clskibidiinthebackrooms",
+    "clskibidishooter",
+    "clskong",
+    "clskyfactory",
+    "clskyrace-3d",
+    "clSkyRiders",
+    "clskywire",
+    "clskywire2",
+    "clsliceitall",
+    "clslideinthewoods",
+    "clslimelabratory",
+    "clslipways",
+    "clslitherio",
+    "clslope",
+    "clslope2player",
+    "clslope3",
+    "clslopeplus",
+    "clslotornot",
+    "clslowroads",
+    "clsm63redux",
+    "clsm64hiddenstars",
+    "clSM64Land",
+    "clsm64lastimpact",
+    "clsmadvance2",
+    "clsmadvance3",
+    "clsmashkarts",
+    "clsmashkartsworking",
+    "clsmashremix",
+    "clsmbc",
+    "clsmbcrossover",
+    "clsmbgameover",
+    "clsmgds",
+    "clsnailbob",
+    "clsnailbob2",
+    "clsnailbob3",
+    "clsnailbob4space",
+    "clsnailbob5lovestory",
+    "clsnakeis",
+    "clsnakelike",
+    "clsnipershot",
+    "clsniperv2",
+    "clsnowballio",
+    "clsnowbrothers",
+    "clsnowdrift",
+    "clsnowrid",
+    "clsnowrideee",
+    "clsnowrider",
+    "clsnowridergoodygumdrops",
+    "clsnowriderrrr",
+    "clsnowroad",
+    "clsoccerbros",
+    "clsoccerrandom",
+    "clsoccerrandomgood",
+    "clsolarclient",
+    "clsolarsandbox",
+    "clsolarsmash",
+    "clsolatrobo",
+    "clsolitaire",
+    "clsonic1contemporary",
+    "clSonic1ScoreRush",
+    "clsonic2pinkedition",
+    "clSonic2ScoreRush",
+    "clsonic2timeandplace",
+    "clsonic3andknuckles",
+    "clsonic3andsally",
+    "clsonic3complete",
+    "clsonic3dblastdx",
+    "clsonicadvance",
+    "clsonicadvance2",
+    "clsonicadvance2sp",
+    "clsonicadvance3",
+    "clsonicandashuro",
+    "clsonicandfallingstar",
+    "clsonicandknuckles",
+    "clsonicbattle",
+    "clsoniccd",
+    "clsonicclassiccollection",
+    "clsonicclassicheroes",
+    "clsoniccolors",
+    "clsonicdeltaorigins",
+    "clsoniceexeog",
+    "clsonicerazor",
+    "clsonicgg",
+    "clSonicHellfireSaga",
+    "clsonicjam",
+    "clsonicmegamix",
+    "clsonicr",
+    "clsonicralt",
+    "clsonicrevert",
+    "clsonicrush",
+    "clsonicrushadventure",
+    "clsonicscorchedquest",
+    "clsonicspinball",
+    "clsonicthehedgehog",
+    "clsonicthehedgehog2",
+    "clsonicthehedgehog3",
+    "clsonny2",
+    "clsotn",
+    "clsouljumper",
+    "clspacebarclicker",
+    "clspacecompany",
+    "clspaceinvaders",
+    "clspaceiskey",
+    "clspaceiskey2",
+    "clspaceiskeyxmas",
+    "clspacewarsbattleground",
+    "clspacewaves",
+    "clspeedperclick",
+    "clspeedstars",
+    "clspelunky",
+    "clspewer",
+    "clspiralroll",
+    "clSpongebobPowerKartGrandPrix",
+    "clsprunked",
+    "clsprunki",
+    "clsprunkiclicker",
+    "clsquidplayground",
+    "clSSF2Arcade",
+    "clSSF2TArcade",
+    "clstackballio",
+    "clstacktris",
+    "clstackydash",
+    "clstarfox",
+    "clstarfox64",
+    "clstarlike",
+    "clstarraiders",
+    "clstateio",
+    "clstation141",
+    "clstationmeltdown",
+    "clstationsaturn",
+    "clsteakandjake",
+    "clstealbrainrot",
+    "clstealbrainrotonline",
+    "clstealthassassin",
+    "clstealthmaster",
+    "clsteelempire",
+    "clsteelsurge",
+    "clstickarchersbattle",
+    "clstickdefenders",
+    "clstickfighter",
+    "clstickjetchallenge",
+    "clstickmanandguns",
+    "clstickmanclash",
+    "clstickmanduel",
+    "clstickmangtacity",
+    "clstickmanhook",
+    "clStickmanKingdomclash",
+    "clstickmankombat2d",
+    "clstickmanstealingdiamond",
+    "clstickmerge",
+    "clstickminairship",
+    "clstickminbreakingbank",
+    "clstickminescapingprison",
+    "clstickminfleecomplex",
+    "clstickrpgcomplete",
+    "clstickslasher",
+    "clstickwar",
+    "clstickwar2",
+    "clstormthehouse",
+    "clstormthehouse2",
+    "clstormthehouse3",
+    "clstrangejournet",
+    "clstreangeropepolice",
+    "clStreetFighter1Arcade",
+    "clstreetfighter2",
+    "clStreetFighter2Arcade",
+    "clStreetFighter2CEArcade",
+    "clStreetFighter2HFArcade",
+    "clstreetfighter2turbo",
+    "clstreetfighteralpha3",
+    "clstreetfighterumuhsomething",
+    "clstreetofrage",
+    "clstreetofrage2",
+    "clstreetofrage3",
+    "clstrikeforceheroes",
+    "clstrikeforceheroes2",
+    "clstrikeforceheroes3",
+    "clstrikerdummies",
+    "clstylesavvy",
+    "clsubwaysurfersbarcelona",
+    "clsubwaysurfersbeijing",
+    "clsubwaysurfersberlin",
+    "clsubwaysurfersbuenosaires",
+    "clsubwaysurfershavana",
+    "clsubwaysurfershouston",
+    "clsubwaysurfersiceland",
+    "clsubwaysurferslondon",
+    "clsubwaysurfersmexico",
+    "clsubwaysurfersmiami",
+    "clsubwaysurfersmonaco",
+    "clsubwaysurfersneworeleans",
+    "clsubwaysurfersneworleans",
+    "clsubwaysurferssanfrancisco (1)",
+    "clsubwaysurferssanfrancisco(1)",
+    "clsubwaysurferssanfrancisco",
+    "clsubwaysurfersstpetersburg",
+    "clsubwaysurferswinterholiday",
+    "clsubwaysurferszurich",
+    "clsugarsugar",
+    "clsuika",
+    "clsuikapico",
+    "clsunandmoon",
+    "clsuperbomberman",
+    "clsuperbomberman2",
+    "clsuperbomberman3",
+    "clsuperbomberman4",
+    "clsuperbomberman5",
+    "clsuperc",
+    "clsupercarrush",
+    "clsupercastlevaniaVI",
+    "clsuperchibiknight",
+    "clsupercold",
+    "clsuperdarkdeception",
+    "clsuperdiagonalmario2",
+    "clsuperfallingfred",
+    "clsuperfighters",
+    "clsuperhot",
+    "clsuperhotlinemiami",
+    "clsuperhouseofdeadninjas",
+    "clsuperislandadventure",
+    "clsuperkidadventure",
+    "clsuperliquidsoccer",
+    "clsupermario",
+    "clsupermario63",
+    "clsupermario64",
+    "clsupermario64ds",
+    "clsupermarioallstars",
+    "clsupermariobros",
+    "clsupermariobros2",
+    "clsupermariobros2us",
+    "clsupermariobros3",
+    "clsupermariobros3real",
+    "clsupermariokart",
+    "clsupermarioland",
+    "clsupermarioland2",
+    "clsupermariomon",
+    "clsupermariorpg",
+    "clsupermarioworld",
+    "clsupermarioworld2",
+    "clSuperMarioWorldThe SecretOfThe7GoldenStatues",
+    "clsupermetroid",
+    "clsupermonkeyballjr",
+    "clsupernoahsark3D",
+    "clsuperoliverworld",
+    "clsuperpickleballadventure",
+    "clsuperpunchout",
+    "clsuperpuzzlefighter2turbo",
+    "clsuperpuzzlefighter2turboalt",
+    "clsuperscribblenauts",
+    "clsupersmashbros",
+    "clsupersmashflash",
+    "clsupersmashflash08",
+    "clsupersmashflash2",
+    "clsupersmashflash2butdifversion",
+    "clsupertiltbros",
+    "clsupitdept",
+    "clsupremeduelist",
+    "clsurvevio",
+    "clsurvivalracev2",
+    "clsushicat",
+    "clsushicat2",
+    "clsushiunroll",
+    "clswerve",
+    "clswitchblade",
+    "clswordandshieldultimateplus",
+    "clswordfight",
+    "clswordplay",
+    "clswordsandsandals",
+    "clswordsandsandals2",
+    "clswordsandsouls",
+    "clsydneyshark",
+    "cltabletanks",
+    "cltabletennisworldtour",
+    "cltag-",
+    "cltagc3",
+    "clTaikonoTatsujin",
+    "cltaisei",
+    "cltakeover",
+    "cltallio",
+    "cltallmanrun",
+    "cltankmayhem",
+    "cltankpixel",
+    "cltanukisunset",
+    "cltanukisunsetuhhhhhhhh",
+    "cltapper",
+    "cltaproad",
+    "cltastyplanet",
+    "cltboilambeternal",
+    "cltecmobowl",
+    "cltelephonetrouble",
+    "cltelocation",
+    "cltempest2000",
+    "cltempleofboom",
+    "cltemplerun2",
+    "cltempoverdose",
+    "clteod",
+    "clterra",
+    "clterritorialio",
+    "clterritorywar",
+    "cltetris",
+    "cltetrisattack",
+    "cltetrisgba",
+    "cltetrisgrandmaster2",
+    "clthanksforremindingmeihadtofixthis",
+    "cltheclassroom",
+    "cltheclassroom2",
+    "cltheclassroom3",
+    "clthedeadseat",
+    "clthedeepestsleep",
+    "clthedude",
+    "cltheenchantedcave2",
+    "cltheimpossiblegame",
+    "cltheincrediblemachine",
+    "clthelaststand",
+    "clthelaststandunioncity (1)",
+    "clthelaststandunioncity",
+    "clthemaninthewindow",
+    "clthemepark",
+    "clthepit",
+    "clthereisnofile",
+    "clthermomorph",
+    "clthesodorrace",
+    "cltheyarecoming",
+    "clthisistheonlylevel",
+    "clthisistheonlylevel2",
+    "clthisistheonlyleveltoo",
+    "clthreegoblets",
+    "clthrowapotato",
+    "clthrowapotatoagain",
+    "clthwack",
+    "cltiberiandawn",
+    "cltimeshooter2",
+    "cltimeshooter3",
+    "cltimewarriors",
+    "cltinyfishing",
+    "cltmnt",
+    "cltoastarling",
+    "cltoasterball",
+    "cltombofthemass",
+    "cltommorowandyesterday",
+    "cltomodachicollection",
+    "cltonyhawkskater2",
+    "cltonyhawkskater4",
+    "cltonyhawksunderground",
+    "cltoomanytypes",
+    "cltopspeedracing3d",
+    "cltosstheturtle",
+    "cltotm",
+    "cltouhou",
+    "cltouhou2",
+    "cltouhou3",
+    "cltouhou4",
+    "cltouhou5",
+    "cltowerblocks",
+    "cltowercrash3d",
+    "cltowerwizard",
+    "cltownscraper",
+    "cltrace",
+    "cltrafficjam3d",
+    "cltralalerotralalaescapetungtungtungsahur",
+    "cltrapthecat",
+    "cltrechoroustrials",
+    "cltrechoroustrialspart2",
+    "cltriachnid",
+    "cltripleplay2000",
+    "cltriviacrack",
+    "cltrollfacequest1",
+    "cltrollfacequest10",
+    "cltrollfacequest11",
+    "cltrollfacequest12",
+    "cltrollfacequest13",
+    "cltrollfacequest2",
+    "cltrollfacequest3",
+    "cltrollfacequest4",
+    "cltrollfacequest5",
+    "cltrollfacequest6",
+    "cltrollfacequest7",
+    "cltrollfacequest8",
+    "cltrollfacequest9",
+    "cltrucksim",
+    "cltubejumpers",
+    "cltungtungtungsahurobby",
+    "cltunnelrush",
+    "cltunnelrushbetter",
+    "clturbostars",
+    "clturokdinosaurhunter",
+    "cltwinshot (1)",
+    "cltwinshot(1)",
+    "cltwinshot",
+    "cltwistedmetal",
+    "cltwistedmetal2",
+    "cltwoball3d",
+    "clucds",
+    "cluckyblockobbyEUOPHRATESRIVER",
+    "clufoswampoddysey",
+    "clultimateassassian2",
+    "clultimateassassian3",
+    "clUltimatecardrivingsimulator",
+    "clultimatemortalkombat",
+    "clultimatemortalkombat3",
+    "clultrakill",
+    "clumjammerlammy",
+    "clumstickmangameidkiforgor",
+    "cluncannycatgolf",
+    "clunderneath",
+    "clundertaler",
+    "clundertaleyellow",
+    "clunfairmario",
+    "clunfairmarioworkquestionmark",
+    "clunfairundyne",
+    "clunicyclehero",
+    "clunitresdreams",
+    "cluno",
+    "clunonomercy",
+    "cluntime",
+    "clupgradecomplete",
+    "clupgradecomplete2",
+    "clupslash",
+    "cluwuclient",
+    "clUZG",
+    "clvampiresurvivors",
+    "clvanguard",
+    "clvaportrails",
+    "clvex",
+    "clvex2",
+    "clvex3",
+    "clvex3xmas",
+    "clvex4",
+    "clvex5",
+    "clvex6",
+    "clvex7",
+    "clvex8",
+    "clvexchallenges",
+    "clvexx3m",
+    "clvexx3m2",
+    "clvillager",
+    "clvincentmansionofthedead",
+    "clvisitor",
+    "clvolleyrandom",
+    "clvollyballchallenge",
+    "clvortex",
+    "clvsnonsense",
+    "clvvvvvv",
+    "clwaluigitacostand",
+    "clwarfare1944",
+    "clwarioland4",
+    "clwariowarediy",
+    "clwariowareinc",
+    "clwartheknight",
+    "clwaterpoolio",
+    "clwavedash",
+    "clwaverace64",
+    "clwaverun",
+    "clwebecomewhatwebehold",
+    "clwebfishing",
+    "clweltling",
+    "clwermhole",
+    "clwhackthetheif",
+    "clwhackyourboss",
+    "clwhackyourcomputer",
+    "clwheeliebike",
+    "clwheely",
+    "clwheely2",
+    "clwheely3",
+    "clwheely4",
+    "clwheely5",
+    "clwheely6",
+    "clwheely7",
+    "clwheely8",
+    "clwindowsdoors",
+    "clwinterfalling",
+    "clwipeout2097",
+    "clwipeout2097alt",
+    "clwitchcrafttd",
+    "clwolfenstein",
+    "clwolfenstein3d",
+    "clwoodworm",
+    "clwordle",
+    "clworldcup98",
+    "clworldshardestgame",
+    "clworldshardestgame2",
+    "clworldshardestgame3",
+    "clworldshardestgame4",
+    "clwrassling",
+    "clwrestlebros",
+    "clwurstclient",
+    "clXevious",
+    "clXMenChildrenOfTheAtomArcade",
+    "clXMenVSStreetFighter",
+    "clyanderesimulator",
+    "clyarsrevenge",
+    "clyellow",
+    "clyohohoio",
+    "clYoshisStrangeQuest",
+    "clyouarelucky",
+    "clyouvs100skibidi(1)",
+    "clyouvs100skibidi",
+    "clyumenikki",
+    "clzdoom",
+    "clzelda2thelegendoflink",
+    "clzeldaminishcap",
+    "clzenword",
+    "clZetaclient",
+    "clzoinkz",
+    "clzombieexploder",
+    "clzombieroad",
+    "clzombierush",
+    "clzombiesatemyneighboors",
+    "clzombopaclypse2",
+    "clzombotron",
+    "clzombotron2",
+    "clzombotronreboot",
+    "clzrist",
+    "clzuma",
+    "clzumashooter",
+    "cl oo",
+    "cl?",
+    "clEaglercraft-Beta-13-Offline",
+    "clEaglercraft-Indev-Offline (1)",
+    "clEaglercraft-Indev-Offline",
+    "clEaglercraftL_19_v0_7_0_Offline_Signed",
+    "clEaglercraftX-188",
+    "clEaglercraftZ_1112",
+    "clHelios-Offline (1)",
+    "clmarbleracer",
+    "clmariobuilder64",
+    "clMinceraft-I-NotMine_V6",
+    "clmortalkombat4",
+    "clNautilusOS",
+    "clpolytrackbutnotflagged",
+    "clrocketknight2",
+    "clsandstone",
+    "clsdf",
+    "clsnowbros",
+    "clsuperdromebugs",
+    "clTuff_Client_Offline_WASM",
+    "clundertale-gameboy",
+    "clvvvvvv",
+    "clwilywars",
+    "clbotwds",
+    "clChickenCS",
+    "cl100RoomsOfEnemies",
+    "cl13bones",
+    "cl3dpinballspacecadet",
+    "clA Walk in The Forest (v1.0)",
+    "clAcko_s Mach Bike Challenge (v1.0)",
+    "claflac",
+    "clAltered Beast",
+    "clanemonesfall",
+    "clantarttycoon",
+    "clapesvshelium",
+    "clasdutydemands",
+    "classessmentexamination",
+    "clAstrosDreamland",
+    "clastynax",
+    "claxbattler",
+    "clb3313v102",
+    "clballistic",
+    "clbanbuds",
+    "clbejeweledtwistds",
+    "clbejeweledtwistflash",
+    "clbendrowned",
+    "clblackout",
+    "clbobasimulator",
+    "clBonanza-Bros",
+    "clboxhead2playrooms",
+    "clbreadskate",
+    "clbunzobunny",
+    "clburgertime",
+    "clcallofbattle",
+    "clcamilla",
+    "clcandybox1",
+    "clcaptchaware",
+    "clcastaway",
+    "clCeliasStupidROMHack",
+    "clcheeseisthereason",
+    "clclashnslash",
+    "clclaymore",
+    "clclimbforbrainrots",
+    "clclover",
+    "clcodeorgbutoffline",
+    "clcoldpines",
+    "clconfrontingurself",
+    "clconfrontingyourself",
+    "clcookieclickermodmenu",
+    "clcrankit",
+    "clcrash2",
+    "clcrash3",
+    "clcrashbandicoot (1)",
+    "clcreepyinternetstories",
+    "clcreepynightfunkin",
+    "clcrimsonmadness",
+    "clcs6",
+    "clcurveball",
+    "clcustomersupport",
+    "clcuttherope",
+    "clcuttheropeholiday",
+    "clcuttheropetimetravel",
+    "cldadish",
+    "cldasharena",
+    "cldeadair",
+    "cldeadfrontieroutbreak",
+    "cldeadfrontieroutbreak2",
+    "cldeadseat",
+    "cldeathrun",
+    "cldemonblade",
+    "cldimensionalincident",
+    "cldinorun",
+    "cldinorunenterplanetd",
+    "cldinorunmarathonofdoom",
+    "cldkccompetitioncart",
+    "clDKNESCollection",
+    "cldomeromantik",
+    "cldontyoulectureme.html",
+    "cldoorscastle",
+    "cldoubledribble",
+    "cldouchebagworkout2",
+    "clDragonxclient",
+    "cldriftsimulator",
+    "cldriverussia",
+    "cldukenukem2",
+    "cldumbwaystodie",
+    "cldunebuggy",
+    "clEaglercraft-Alpha-126-Offline",
+    "clEaglercraft-Beta-13-Offline",
+    "clEaglercraft-Indev-Offline(1)",
+    "clEaglercraft-Indev-Offline",
+    "cleaglercraft152",
+    "clEaglercraftL_19_v0_7_0_Offline_Signed(1)",
+    "clEaglercraftL_19_v0_7_0_Offline_Signed",
+    "clEaglercraftX-188u29",
+    "clEaglercraftX188(u29)",
+    "clEaglercraftZ_1112(1)",
+    "clEaglercraftZ_1112",
+    "clearthwormgg",
+    "clearthwormjim (1)",
+    "clearthwormjim2 (1)",
+    "clelectricman2",
+    "clelytraflight",
+    "clendacopia",
+    "clescaperoadcity2",
+    "clescapeschoolduel",
+    "clfamidash1.2.8",
+    "clfamidashAlbum1.2.8",
+    "clfamidashBSides1.2.8",
+    "clfamidashCSides1.2.8",
+    "clfamidashDSides1.2.8",
+    "clfamilyguycorrupted",
+    "clfearassessment",
+    "clfeedthevoid",
+    "clffaf",
+    "clfinalfantasy2nes",
+    "clfinalfantasy3nes",
+    "clfinalfantasyIX",
+    "clfivenightsatepsteins",
+    "clfivenightsatshreks",
+    "clfnaf3remastered",
+    "clfnafshooter",
+    "clfnfcitytales",
+    "clfnfdocumic.txtv3",
+    "clfnfdsides",
+    "clfnfdusttale",
+    "clfnfflippedout",
+    "clfnffnatpt",
+    "clfnfgfmode",
+    "clfnfinfiniteirida",
+    "clfnfmaginagematches",
+    "clfnfporifera",
+    "clfnfretrospecter",
+    "clfnfrottensmoothie",
+    "clfnfstarlightmayhem",
+    "clfnfwaltenfiles",
+    "clfortzone",
+    "clfunkinmix",
+    "clfuschiax",
+    "clfused240",
+    "clGain Ground",
+    "clgarfcaughtinact",
+    "clggshinobi2",
+    "clgoldenaxe",
+    "clgoldenaxe2",
+    "clgoldenaxe3",
+    "clgorillatag",
+    "clgotobed",
+    "clgrannynightmare",
+    "clgreenergrassawaits",
+    "clgrowmi",
+    "clgtamods",
+    "clgunfighterjessejames",
+    "clgunstarheroes",
+    "clgyromite",
+    "clhanger",
+    "clhanger2",
+    "clharmonyofdissonance",
+    "clheartandsoul1.2.1",
+    "clherobrinereborn",
+    "clHighSpeed",
+    "clhorrormickeymouse",
+    "clhotdogbush",
+    "clhuggywuggypixel",
+    "clidlefootballmanager",
+    "clInkwell (v1.04)",
+    "clirori",
+    "cljamesbondjr",
+    "cljazzjackrabbit",
+    "cljazzjackrabbit2",
+    "cljojobaps1",
+    "cljoustarcade",
+    "cljumbomario",
+    "cljungledeerhunting",
+    "cljurassicpark",
+    "clkimjonguntilepuzzle",
+    "clkirby64crystalshards",
+    "clkirbycanvascurse",
+    "clknockknock",
+    "clks2teams",
+    "clLearnToFly3Debug",
+    "cllearntoflyidle",
+    "cllearntoflyidlehack",
+    "clLegacyOfGoku",
+    "clletitconsume",
+    "clletsgoeevee",
+    "clletsgopikachu",
+    "cllozphantomhourglass",
+    "clLSE",
+    "cllumberobby",
+    "clmadnesss2010",
+    "clmadnessstand",
+    "clmami",
+    "clmarbleracer",
+    "clMario Party Advance",
+    "clmariomakersnes",
+    "clMarvelVsCapcomPS1",
+    "clmegacd",
+    "clmegamanbattlechipchallenge",
+    "clmegamanbn5tc",
+    "clmegamanbn5tp",
+    "clmegamanbn6cf",
+    "clmegamanbn6cg",
+    "clmetroidprimehunters",
+    "clmicrolife",
+    "clmindwave",
+    "clminecraftcasesim",
+    "clminiflips",
+    "clmkmythologiesn64",
+    "clmmbn3b",
+    "clmmbn3w",
+    "clmmbn4bm",
+    "clmmbn4rs",
+    "clmmsf2zxn",
+    "clmmsf2zxs",
+    "clmmsf3ba",
+    "clmmsf3rj",
+    "clmmsfd",
+    "clmmsfl",
+    "clmmsfp",
+    "clMoemon Emerald Vanilla+ (v1.1.0)",
+    "clmomimsleeping",
+    "clmonsterswing",
+    "clmonstertruckcurfew",
+    "clmoonemeraldextremerandomizer",
+    "clmrmine",
+    "clmspacman",
+    "clmvpbaseball",
+    "clnightcatsurvival",
+    "clobby456",
+    "clobbycart",
+    "clobbyrainbowtower",
+    "clobbyyardsale",
+    "cloddbotout",
+    "clomegalayers",
+    "clomnipresent",
+    "clortalkombat4",
+    "clOutrunArcade",
+    "clOutrunGenesis",
+    "clpapermario",
+    "clPaperMarioDSE",
+    "clPaperMarioPracticeHack",
+    "clpapermariopromode",
+    "clpapermariottyd",
+    "clphantasystar",
+    "clphantasystar2",
+    "clphantasystar3",
+    "clphantasystar4",
+    "clpint",
+    "clpixelgun",
+    "clpkmnarutoans",
+    "clplantsvszombiesnds",
+    "clpokeacademylifeforever",
+    "clPokeAmbrosia",
+    "clpokecrystaladvanceredux",
+    "clPokeEmeraldRogueEX",
+    "clpokefrlgplus",
+    "clPokeFusion3",
+    "clpokegoldenshield",
+    "clPokeHeartgoldGenerations",
+    "clpokemonperfectemerald5.5",
+    "clpokemonsaiph",
+    "clpokemonsaiph2",
+    "clpokemonslgreen",
+    "clpokemonsmred",
+    "clpokemonsors",
+    "clpokemonsors2",
+    "clpokemonvolume1",
+    "clpokemonvolume2",
+    "clpokemonvolume3",
+    "clpokemonvolume4",
+    "clpokemoonemerald",
+    "clpokepasta",
+    "clpokerenegadeplat",
+    "clPok mon Emerald Rush Edition (2.0)",
+    "clPok mon Trade&_Stache (V1.1)",
+    "clPok mon TWO (v1.1)",
+    "clPou",
+    "clprismarine",
+    "clprocessortycoon",
+    "clprofessorlaytonandthecuriousvillage",
+    "clpumpkinrun",
+    "clraldiscrackhouse",
+    "clray1",
+    "clredvsbluewar",
+    "clrewrite2",
+    "clrh",
+    "clriddle",
+    "clrisehigher",
+    "clrocketgoalio",
+    "clrooftoprun",
+    "clrosegold",
+    "clroulettehero",
+    "clsaihatestation",
+    "clsayorisnotebook",
+    "clscalethedepths",
+    "clscarletandviolet",
+    "clscaryshawarma",
+    "clscratchoptions",
+    "clsd-thewar",
+    "clSegaSonicTheHedgehog",
+    "clsevendays",
+    "clshadowcourier",
+    "clshadowdancer",
+    "clshadowdancersecret",
+    "clshaggy (1)",
+    "clshapetransform",
+    "clshiftatmidnight",
+    "clshinobi",
+    "clshinobi3",
+    "clshinobirevenge",
+    "clshoppingcarthero",
+    "clsilkmelody",
+    "clsilver",
+    "clsimpsonsarcade",
+    "clSINGLEFILE",
+    "clskateordie",
+    "clskinwalker",
+    "clskywire",
+    "clslenderman",
+    "clslendytubbies",
+    "clsm64liminaldream",
+    "clsmbc",
+    "clsmbremastered",
+    "clsmc",
+    "clsnowboardobby",
+    "clSnowBrosGenesis",
+    "clsnowdrift",
+    "clsodasimulator",
+    "clsolstice",
+    "clsomari64",
+    "clSonic & Knuckles + Sonic The Hedgehog 3",
+    "clSonic1TheSuperChallenges",
+    "clsonicblast",
+    "clsoniccd",
+    "clsoniccdmobile",
+    "clsonicchaos",
+    "clSonicClassics",
+    "clsoniclabyrinth",
+    "clsonicmania",
+    "clsonicmaniaplus",
+    "clsonicmon",
+    "clsonicpocketadventure",
+    "clsortthecourt",
+    "clsoundboard",
+    "clsouthparkn64",
+    "clSovereignoftheskys",
+    "clspaceinvade95",
+    "clspecialmission",
+    "clspidermanps1",
+    "clspiritsofhell",
+    "clSportsHeadsIceHockey",
+    "clspyhunter",
+    "clsteepdescent",
+    "clstickwithit",
+    "clsummerrider",
+    "clsupermario3mix",
+    "clsupermarioland2dx",
+    "clsupermariolanddx",
+    "clsupermariostarroad",
+    "clsupermariostarroadretooled",
+    "clsuperonionboy2",
+    "clSuperPunchOutEN",
+    "clsupersantakicker",
+    "clsupersantakicker2",
+    "clsuperstreetfighter2turbojp",
+    "clSupremeDuelist2019",
+    "clsurvivorio",
+    "cltabi",
+    "cltacostand",
+    "cltagcm",
+    "cltailofthedragon",
+    "cltanktrouble",
+    "cltekken2ps1",
+    "clterritorywar2",
+    "clterritorywar3",
+    "clTheLoneRanger",
+    "clTheSunForTheVampire",
+    "cltmnt2arc",
+    "cltmntarc",
+    "cltoejam&earl",
+    "cltoejam&earlpof",
+    "cltrappedwithjester",
+    "clultima",
+    "clumstickmangameidkiforgor",
+    "clundertalelb",
+    "cluntitledgoosegame",
+    "clusterrush",
+    "clvsagore",
+    "clVSSMB",
+    "clvvvvvv(1)",
+    "clwaterworks",
+    "clwhatamarioworld",
+    "cldta6",
+    "clgeometrydashlite",
+    "cllime",
+    "cllucid",
+    "clMINECRAFTTOWERDEFENSE",
+    "clpeach",
+    "clPVZM",
+    "clredvbluefix",
+    "clriddleschool",
+    "clriddleschool3",
+    "clriddleuneversityfix",
+    "clshortlife",
+    "clSmash Hit Ripoff",
+    "clsnowwhite",
+    "cltinyfishing",
+    "clunownking",
+    "clwinterolympics",
+    "clwolfchild",
+  ];
+  function generateAllSections() {
+    try {
+      document.getElementById("lolbutton").remove();
+    } catch (e) {}
+    const allChars = [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H",
+      "I",
+      "J",
+      "K",
+      "L",
+      "M",
+      "N",
+      "O",
+      "P",
+      "Q",
+      "R",
+      "S",
+      "T",
+      "U",
+      "V",
+      "W",
+      "X",
+      "Y",
+      "Z",
+    ];
+  
+  const filesByChar = {};
+    allChars.forEach((char) => {
+      filesByChar[char] = [];
+    });
+  
+    files.forEach((file) => {
+      const lower = file.toLowerCase();
+      if (lower.startsWith("cl")) {
+        const aftercl = lower.substring(2);
+        if (aftercl.length > 0) {
+          const firstChar = aftercl[0].toUpperCase();
+          if (filesByChar[firstChar]) {
+            filesByChar[firstChar].push(file);
+          }
+        }
+      }
+    });
+  
+    const container = document.getElementById("sections-container");
+    allChars.forEach((char) => {
+      const section = document.createElement("div");
+      section.className = "letter-section";
+      section.id = `section-${char}`;
+  
+      const header = document.createElement("div");
+      header.className = "letter-header";
+      header.textContent = char;
+      section.appendChild(header);
+  
+      const buttonsContainer = document.createElement("div");
+      buttonsContainer.className = "buttons-container";
+  
+      if (filesByChar[char].length > 0) {
+        filesByChar[char].forEach((file) => {
+          const btn = document.createElement("input");
+          btn.type = "button";
+          btn.value = file;
+          btn.onclick = async () => {
+            function normalizeFileName(name) {
+              if (name.includes(".") && name.lastIndexOf(".") > 0) return name;
+              return name + ".html";
+            }
+  
+            const normalized = normalizeFileName(file);
+            const encoded = encodeURIComponent(normalized);
+  
+            try {
+              // Read the custom link from /title.txt
+              let customLink = "about:blank";
+              try {
+                const titleResponse = await fetch("/title.txt");
+                if (titleResponse.ok) {
+                  const titleText = await titleResponse.text();
+                  // Get the first line and strip any extra whitespace/carriage returns
+                  customLink = titleText.split("\n")[0].trim() || "about:blank";
+                }
+              } catch (err) {
+                console.warn("Could not load /title.txt, using fallback URL.", err);
+              }
+  
+              // Fetch game content
+              const fileResponse = await fetch(
+                `https://cdn.jsdelivr.net/gh/bubbls/ugs-singlefile/UGS-Files/${encoded}?t=${Date.now()}`
+              );
+              const text = await fileResponse.text();
+  
+              // Open the new window using the link retrieved from /title.txt
+              const newWin = window.open(customLink, "_blank");
+              if (newWin) {
+                newWin.document.open();
+                newWin.document.write(text);
+                newWin.document.close();
+              }
+            } catch (error) {
+              console.error("Error loading game content:", error);
+            }
+          };
+          btn.style.width = "100%";
+          btn.style.height = "100%";
+          buttonsContainer.appendChild(btn);
+        });
+      } else {
+        section.classList.add("empty");
+        const emptyMsg = document.createElement("div");
+        emptyMsg.className = "empty-message";
+        emptyMsg.textContent = "No files";
+        buttonsContainer.appendChild(emptyMsg);
+      }
+  
+      section.appendChild(buttonsContainer);
+      container.appendChild(section);
+    });
+  
+    generateSidebar(allChars, filesByChar);
+  }
+  
+  function generateSidebar(allChars, filesByChar) {
+    const sidebar = document.getElementById("sidebar");
+  
+    allChars.forEach((char) => {
+      const btn = document.createElement("button");
+      btn.className = "sidebar-btn";
+      btn.textContent = char;
+  
+      if (filesByChar[char].length === 0) {
+        btn.classList.add("empty");
+      } else {
+        btn.onclick = () => {
+          const section = document.getElementById(`section-${char}`);
+          if (section) {
+            section.scrollIntoView({
+              behavior: "smooth",
+              block: "start",
+            });
+          }
+        };
+      }
+  
+      sidebar.appendChild(btn);
+    });
+  }
+  generateAllSections();
+    </script>
+
+    <script>
+        let favorites = JSON.parse(localStorage.getItem('ugs_favorites')) || [];
+        let recentlyPlayed = JSON.parse(localStorage.getItem('ugs_recent')) || [];
+        let customLinks = JSON.parse(localStorage.getItem('ugs_custom_links')) || [];
+        let gameNicknames = JSON.parse(localStorage.getItem('ugs_nicknames')) || {};
+        let isGridView = localStorage.getItem('ugs_grid_view') === 'true';
+        
+        let cloakerTitle = localStorage.getItem('ugs_cloak_title') || '';
+        let cloakerIcon = localStorage.getItem('ugs_cloak_icon') || '';
+        let accentColor = localStorage.getItem('ugs_accent_color') || '#6366f1';
+
+        // Apply visual settings immediately
+        document.documentElement.style.setProperty('--accent-color', accentColor);
+        if (cloakerTitle) {
+            document.title = cloakerTitle;
+            const mainTitle = document.getElementById('main-title');
+            if(mainTitle) mainTitle.innerText = cloakerTitle;
+        }
+        if (cloakerIcon) {
+            let link = document.querySelector("link[rel*='icon']") || document.createElement('link');
+            link.type = 'image/x-icon';
+            link.rel = 'shortcut icon';
+            link.href = cloakerIcon;
+            document.getElementsByTagName('head')[0].appendChild(link);
+            const mainIcon = document.getElementById('main-icon');
+            if(mainIcon) mainIcon.src = cloakerIcon;
+        }
+
+        // Panic Key (Escape or Backtick)
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' || e.key === '`') {
+                window.location.href = 'https://classroom.google.com';
+            }
+        });
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        function openModal(title, bodyHTML, onConfirm) {
+            document.getElementById('modal-header').innerText = title;
+            document.getElementById('modal-body-content').innerHTML = bodyHTML;
+            const confirmBtn = document.getElementById('modal-confirm-btn');
+            confirmBtn.onclick = () => {
+                if (onConfirm()) closeModal();
+            };
+            document.getElementById('unified-modal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('unified-modal').classList.remove('active');
+        }
+
+        function openSettings() {
+            const html = `
+                <label>Accent Color</label>
+                <input type="color" id="set-color" value="${accentColor}">
+                <hr style="border: 0; border-top: 1px solid var(--border-glass); margin: 15px 0;">
+                <label>Cloaker: Tab Title (Leave blank for default)</label>
+                <input type="text" id="set-title" value="${cloakerTitle}" placeholder="e.g. Google Drive">
+                <label>Cloaker: Favicon (URL or Upload)</label>
+                <div style="display:flex; gap:10px; margin-bottom: 15px;">
+                    <input type="text" id="set-icon" value="${cloakerIcon}" placeholder="https://..." style="margin-bottom: 0;">
+                    <button type="button" class="tool-btn" style="margin-bottom: 0; padding: 0 15px; border-radius: 8px;" onclick="document.getElementById('favicon-upload').click()" title="Upload Image">📁</button>
+                    <input type="file" id="favicon-upload" accept="image/*" style="display:none" onchange="handleFaviconUpload(event)">
+                </div>
+                <hr style="border: 0; border-top: 1px solid var(--border-glass); margin: 15px 0;">
+                <div style="display:flex; gap:10px;">
+                    <button class="tool-btn" onclick="exportData()">⬇️ Export Config</button>
+                    <button class="tool-btn" onclick="document.getElementById('import-file').click()">⬆️ Import Config</button>
+                    <input type="file" id="import-file" style="display:none" onchange="importData(event)">
+                </div>
+            `;
+            openModal("Site Settings", html, () => {
+                const newColor = document.getElementById('set-color').value;
+                const newTitle = document.getElementById('set-title').value;
+                const newIcon = document.getElementById('set-icon').value;
+                
+                localStorage.setItem('ugs_accent_color', newColor);
+                localStorage.setItem('ugs_cloak_title', newTitle);
+                localStorage.setItem('ugs_cloak_icon', newIcon);
+                
+                showToast("Settings saved! Reloading...");
+                setTimeout(() => window.location.reload(), 1000);
+                return true;
+            });
+        }
+
+        function exportData() {
+            const data = { favorites, recentlyPlayed, customLinks, gameNicknames, cloakerTitle, cloakerIcon, accentColor };
+            const blob = new Blob([JSON.stringify(data)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = 'ugs_backup.json';
+            a.click(); URL.revokeObjectURL(url);
+            showToast("Exported backup file.");
+        }
+
+        function handleFaviconUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            // Limit to ~500KB to prevent localStorage from filling up
+            if (file.size > 500 * 1024) {
+                showToast("File too large! Please use an image under 500KB.");
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                document.getElementById('set-icon').value = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function importData(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    const data = JSON.parse(ev.target.result);
+                    if(data.favorites) localStorage.setItem('ugs_favorites', JSON.stringify(data.favorites));
+                    if(data.recentlyPlayed) localStorage.setItem('ugs_recent', JSON.stringify(data.recentlyPlayed));
+                    if(data.customLinks) localStorage.setItem('ugs_custom_links', JSON.stringify(data.customLinks));
+                    if(data.gameNicknames) localStorage.setItem('ugs_nicknames', JSON.stringify(data.gameNicknames));
+                    showToast("Import successful! Reloading...");
+                    setTimeout(() => window.location.reload(), 1000);
+                } catch (err) { showToast("Invalid backup file."); }
+            };
+            reader.readAsText(file);
+        }
+
+        function editNickname(id, currentOrigName) {
+            const currentNick = gameNicknames[id] || "";
+            const html = `
+                <label>Set nickname for: ${currentOrigName}</label>
+                <input type="text" id="nick-input" value="${currentNick}" placeholder="Custom name...">
+                <small style="color:var(--text-muted)">Clear input to remove nickname.</small>
+            `;
+            openModal("Edit Nickname", html, () => {
+                const val = document.getElementById('nick-input').value.trim();
+                if (val) {
+                    gameNicknames[id] = val;
+                } else {
+                    delete gameNicknames[id];
+                }
+                localStorage.setItem('ugs_nicknames', JSON.stringify(gameNicknames));
+                updateGameButtonText(id);
+                showToast("Nickname updated.");
+                return true;
+            });
+        }
+
+        function updateGameButtonText(id) {
+            document.querySelectorAll(`.game-item-row[data-id="${id}"] input[type="button"]`).forEach(btn => {
+                const orig = btn.getAttribute('data-origname');
+                if (orig) {
+                    btn.value = gameNicknames[id] ? `${orig} [${gameNicknames[id]}]` : orig;
+                }
+            });
+        }
+
+        function copyDirectLink(id) {
+            const url = window.location.origin + window.location.pathname + '?game=' + encodeURIComponent(id);
+            const tempInput = document.createElement('input');
+            tempInput.value = url;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast("Direct Link copied to clipboard!");
+        }
+
+        function addToRecent(id, name) {
+            recentlyPlayed = recentlyPlayed.filter(g => g.id !== id); // remove if exists
+            recentlyPlayed.unshift({ id, name }); // add to top
+            if (recentlyPlayed.length > 5) recentlyPlayed.pop(); // keep last 5
+            localStorage.setItem('ugs_recent', JSON.stringify(recentlyPlayed));
+            renderRecentSection();
+        }
+
+        function renderFavoritesSection() {
+            renderDynamicSection('favorites-section', '★ Favorites', favorites.map(id => ({ id })));
+        }
+
+        function renderRecentSection() {
+            renderDynamicSection('recent-section', '🕒 Recently Played', recentlyPlayed);
+        }
+
+        function renderCustomLinksSection() {
+            const container = document.getElementById('sections-container');
+            let section = document.getElementById('custom-links-section');
+            
+            if (customLinks.length === 0) {
+                if (section) section.remove();
+                return;
+            }
+
+            if (!section) {
+                section = document.createElement('div');
+                section.id = 'custom-links-section';
+                section.className = 'letter-section';
+                container.prepend(section);
+            }
+            
+            section.innerHTML = `
+                <div class="letter-header">🔗 My Links</div>
+                <div class="buttons-container" id="custom-links-buttons"></div>
+            `;
+            
+            const btnContainer = document.getElementById('custom-links-buttons');
+            customLinks.forEach(link => {
+                const row = document.createElement('div');
+                row.className = 'game-item-row';
+                row.innerHTML = `
+                    <input type="button" value="${link.name}" onclick="window.open('${link.url}', '_blank')">
+                    <div class="action-buttons">
+                        <button class="icon-btn edit-btn" onclick="deleteCustomLink('${link.id}')">🗑️</button>
+                    </div>
+                `;
+                btnContainer.appendChild(row);
+            });
+        }
+
+        function renderDynamicSection(sectionId, title, itemsList) {
+            const container = document.getElementById('sections-container');
+            let section = document.getElementById(sectionId);
+
+            if (itemsList.length === 0) {
+                if (section) section.remove();
+                return;
+            }
+
+            if (!section) {
+                section = document.createElement('div');
+                section.id = sectionId;
+                section.className = 'letter-section';
+                // Insert after Custom Links, before normal letters
+                const refNode = document.querySelector('.letter-section:not(#favorites-section):not(#recent-section):not(#custom-links-section)');
+                container.insertBefore(section, refNode);
+            }
+
+            section.innerHTML = `
+                <div class="letter-header">${title}</div>
+                <div class="buttons-container" id="${sectionId}-buttons"></div>
+            `;
+
+            const btnContainer = document.getElementById(`${sectionId}-buttons`);
+            itemsList.forEach(item => {
+                // Find original to clone
+                const originalRow = document.querySelector(`.letter-section:not(#favorites-section):not(#recent-section) .game-item-row[data-id="${item.id}"]`);
+                if (originalRow) {
+                    const clone = originalRow.cloneNode(true);
+                    
+                    // Re-attach listeners manually because cloneNode doesn't copy DOM properties
+                    const origBtn = originalRow.querySelector('input[type="button"]');
+                    const cloneBtn = clone.querySelector('input[type="button"]');
+                    if (origBtn && cloneBtn) {
+                        cloneBtn.onclick = (e) => {
+                            addToRecent(item.id, cloneBtn.getAttribute('data-origname'));
+                            origBtn.onclick(e);
+                        };
+                    }
+
+                    // Re-attach tool buttons
+                    clone.querySelector('.fav-btn').onclick = () => toggleFavorite(item.id);
+                    clone.querySelector('.link-btn').onclick = () => copyDirectLink(item.id);
+                    clone.querySelector('.edit-btn').onclick = () => editNickname(item.id, cloneBtn.getAttribute('data-origname'));
+
+                    btnContainer.appendChild(clone);
+                }
+            });
+        }
+
+        function deleteCustomLink(id) {
+            customLinks = customLinks.filter(l => l.id !== id);
+            localStorage.setItem('ugs_custom_links', JSON.stringify(customLinks));
+            renderCustomLinksSection();
+        }
+
+        function addCustomLinkModal() {
+            const html = `
+                <label>Link Title</label>
+                <input type="text" id="link-name" placeholder="e.g. My Favorite Wiki">
+                <label>URL</label>
+                <input type="text" id="link-url" placeholder="https://...">
+            `;
+            openModal("Add Custom Link", html, () => {
+                const name = document.getElementById('link-name').value.trim();
+                const url = document.getElementById('link-url').value.trim();
+                if (name && url) {
+                    customLinks.push({ id: 'custom-' + Date.now(), name, url });
+                    localStorage.setItem('ugs_custom_links', JSON.stringify(customLinks));
+                    renderCustomLinksSection();
+                    return true;
+                }
+                return false;
+            });
+        }
+
+        function setupGameMods() {
+            const allButtons = document.querySelectorAll('.letter-section input[type="button"]');
+            let moddedCount = 0;
+
+            allButtons.forEach((btn, index) => {
+                const parent = btn.parentElement;
+                if (parent.classList.contains('game-item-row')) return; // Already processed
+
+                const origName = btn.value;
+                const itemId = btn.getAttribute('onclick') ? btn.getAttribute('onclick').match(/['"](.*?)['"]/)?.[1] || `game-${index}` : `game-${index}`;
+                
+                // Store original name and categorize
+                btn.setAttribute('data-origname', origName);
+                btn.setAttribute('data-category', guessCategory(origName));
+                
+                const wrapper = document.createElement('div');
+                wrapper.className = 'game-item-row';
+                wrapper.setAttribute('data-id', itemId);
+
+                // Action buttons container
+                const actions = document.createElement('div');
+                actions.className = 'action-buttons';
+
+                // Edit/Nickname Button
+                const editBtn = document.createElement('button');
+                editBtn.className = 'icon-btn edit-btn';
+                editBtn.innerHTML = '✎';
+                editBtn.title = 'Set Nickname';
+                editBtn.onclick = (e) => { e.stopPropagation(); editNickname(itemId, origName); };
+
+                // Link Button
+                const linkBtn = document.createElement('button');
+                linkBtn.className = 'icon-btn link-btn';
+                linkBtn.innerHTML = '🔗';
+                linkBtn.title = 'Copy Direct Link';
+                linkBtn.onclick = (e) => { e.stopPropagation(); copyDirectLink(itemId); };
+
+                // Favorite Button
+                const favBtn = document.createElement('button');
+                favBtn.className = 'icon-btn fav-btn';
+                favBtn.innerHTML = favorites.includes(itemId) ? '★' : '☆';
+                if (favorites.includes(itemId)) favBtn.classList.add('active');
+                favBtn.onclick = (e) => { e.stopPropagation(); toggleFavorite(itemId, favBtn); };
+
+                actions.appendChild(editBtn);
+                actions.appendChild(linkBtn);
+                actions.appendChild(favBtn);
+
+                // Re-wire main button to track recent
+                const originalOnClick = btn.onclick;
+                btn.onclick = (e) => {
+                    addToRecent(itemId, origName);
+                    if (originalOnClick) originalOnClick.call(btn, e);
+                };
+
+                btn.parentNode.insertBefore(wrapper, btn);
+                wrapper.appendChild(btn);
+                wrapper.appendChild(actions);
+
+                // Apply any saved nickname immediately
+                if (gameNicknames[itemId]) {
+                    btn.value = `${origName} [${gameNicknames[itemId]}]`;
+                }
+
+                moddedCount++;
+            });
+
+            if (moddedCount > 0) {
+                renderFavoritesSection();
+                renderRecentSection();
+                renderCustomLinksSection();
+                updateViewMode();
+                checkDirectLinkExecution();
+            }
+        }
+
+        function guessCategory(name) {
+            name = name.toLowerCase();
+            if (name.match(/shoot|gun|strike|combat|ninja|smash|battle|fight/)) return 'action';
+            if (name.match(/car|drive|race|moto|drift/)) return 'driving';
+            if (name.match(/math|puzzle|block|2048|logic|word/)) return 'puzzle';
+            if (name.match(/basketball|soccer|football|golf|tennis/)) return 'sports';
+            return 'arcade'; // default fallback
+        }
+
+        function toggleFavorite(id, btnElement) {
+            const index = favorites.indexOf(id);
+            if (index === -1) {
+                favorites.push(id);
+            } else {
+                favorites.splice(index, 1);
+            }
+            localStorage.setItem('ugs_favorites', JSON.stringify(favorites));
+            
+            // Sync all visual states
+            document.querySelectorAll(`.game-item-row[data-id="${id}"] .fav-btn`).forEach(b => {
+                b.innerHTML = favorites.includes(id) ? '★' : '☆';
+                if(favorites.includes(id)) b.classList.add('active');
+                else b.classList.remove('active');
+            });
+            
+            renderFavoritesSection();
+        }
+
+        function toggleGridView() {
+            isGridView = !isGridView;
+            localStorage.setItem('ugs_grid_view', isGridView);
+            updateViewMode();
+        }
+
+        function updateViewMode() {
+            const container = document.getElementById('sections-container');
+            if (isGridView) container.classList.add('grid-mode');
+            else container.classList.remove('grid-mode');
+        }
+
+        function playRandomGame() {
+            const rows = document.querySelectorAll('.letter-section:not(#favorites-section):not(#recent-section):not(#custom-links-section) .game-item-row');
+            if (rows.length === 0) return;
+            const randomRow = rows[Math.floor(Math.random() * rows.length)];
+            const btn = randomRow.querySelector('input[type="button"]');
+            if (btn) btn.click();
+        }
+
+        function filterFiles() {
+            const query = document.getElementById('search-bar').value.toLowerCase().trim();
+            const sections = document.querySelectorAll('.letter-section');
+
+            sections.forEach(section => {
+                const rows = section.querySelectorAll('.game-item-row');
+                let hasVisibleRows = false;
+
+                rows.forEach(row => {
+                    const btn = row.querySelector('input[type="button"]');
+                    if (btn) {
+                        const originalName = (btn.getAttribute('data-origname') || '').toLowerCase();
+                        const currentVal = btn.value.toLowerCase();
+                        
+                        const matchesSearch = originalName.includes(query) || currentVal.includes(query);
+
+                        if (matchesSearch) {
+                            row.style.display = 'flex'; // handled by flex/grid implicitly
+                            hasVisibleRows = true;
+                        } else {
+                            row.style.display = 'none';
+                        }
+                    }
+                });
+
+                section.style.display = hasVisibleRows ? 'block' : 'none';
+            });
+        }
+
+        let hasExecutedDirectLink = false;
+        function checkDirectLinkExecution() {
+            if (hasExecutedDirectLink) return;
+            const urlParams = new URLSearchParams(window.location.search);
+            const gameToLoad = urlParams.get('game');
+            if (gameToLoad) {
+                const targetBtn = document.querySelector(`.letter-section:not(#favorites-section):not(#recent-section) .game-item-row[data-id="${gameToLoad}"] input[type="button"]`);
+                if (targetBtn) {
+                    hasExecutedDirectLink = true;
+                    showToast("Opening requested game...");
+                    setTimeout(() => targetBtn.click(), 500);
+                }
+            }
+        }
+
+        function forceLoadGames() {
+            const script = document.createElement('script');
+            script.src = 'games.js';
+            document.body.appendChild(script);
+        }
+
+        // Wait for games.js to populate the DOM, then modify it
+        const observer = new MutationObserver((mutations) => {
+            for (let mutation of mutations) {
+                if (mutation.addedNodes.length) {
+                    // Check if games have been added
+                    if (document.querySelector('.letter-section input[type="button"]')) {
+                        setTimeout(setupGameMods, 100);
+                        // Stop observing once processed to avoid infinite loops when we add our own sections
+                        if(document.querySelectorAll('.game-item-row').length > 10) observer.disconnect();
+                    }
+                }
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            observer.observe(document.getElementById('sections-container'), { childList: true, subtree: true });
+            // Fallback if observer misses it
+            setTimeout(setupGameMods, 500);
+            setTimeout(setupGameMods, 1500);
+        });
+    </script>
+</body>
+</html>
