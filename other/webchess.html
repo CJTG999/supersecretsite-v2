@@ -720,6 +720,21 @@
       animation: paneEnter 240ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
+    /* Low-time clock warning pulse */
+    @keyframes clockDangerPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 2px #f87171, 0 0 18px rgba(239, 68, 68, 0.52), 0 4px 12px rgba(0, 0, 0, 0.35);
+      }
+      50% {
+        box-shadow: 0 0 0 2px #fca5a5, 0 0 26px rgba(239, 68, 68, 0.78), 0 4px 14px rgba(0, 0, 0, 0.4);
+      }
+    }
+    .ro-pill-danger {
+      background: #fff1f2 !important;
+      color: #b91c1c !important;
+      animation: clockDangerPulse 0.9s ease-in-out infinite !important;
+    }
+
     /* Sliding glass pill inside Segmented Tab Bar */
     .ro-tab-bar {
       position: relative;
@@ -729,7 +744,7 @@
       top: 3px;
       bottom: 3px;
       left: 3px;
-      width: calc((100% - 6px) / 3);
+      width: calc((100% - 6px) / 4);
       border-radius: 9999px;
       background: linear-gradient(180deg, rgba(78, 84, 98, 0.98) 0%, rgba(58, 63, 75, 0.98) 100%);
       border: 1px solid rgba(255, 255, 255, 0.12);
@@ -853,6 +868,9 @@
           <span id="engineDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
           <span id="engineStatusText">Stockfish Ready</span>
         </span>
+        <button id="sfxHeaderBtn" type="button" class="px-2.5 py-1.5 rounded-full text-[11px] font-semibold ro-btn" aria-label="Toggle sound effects">
+          🔊 SFX
+        </button>
         <button id="themeToggleBtn" class="px-2.5 py-1.5 rounded-full text-[11px] font-semibold ro-btn">
           Board: RoChess
         </button>
@@ -869,15 +887,18 @@
     <aside class="arena-ui-panel ro-panel flex flex-col overflow-hidden">
       <!-- Top Segmented Tabs -->
       <div class="p-3 pb-2">
-        <div class="ro-tab-bar grid grid-cols-3 gap-1">
+        <div class="ro-tab-bar grid grid-cols-4 gap-0.5">
           <div id="leftTabIndicator" class="ro-tab-indicator" style="transform: translateX(0%);"></div>
-          <button id="leftTabInfo" type="button" class="ro-tab-btn active py-1.5 text-xs font-bold flex items-center justify-center gap-1">
+          <button id="leftTabInfo" type="button" class="ro-tab-btn active py-1.5 text-[11px] font-bold flex items-center justify-center gap-1">
             <span class="text-[#4f8df5]">ℹ</span> Info
           </button>
-          <button id="leftTabGame" type="button" class="ro-tab-btn py-1.5 text-xs font-bold text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1">
+          <button id="leftTabGame" type="button" class="ro-tab-btn py-1.5 text-[11px] font-bold text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1">
             <span>♟</span> Game
           </button>
-          <button id="leftTabSetup" type="button" class="ro-tab-btn py-1.5 text-xs font-bold text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1">
+          <button id="leftTabTimer" type="button" class="ro-tab-btn py-1.5 text-[11px] font-bold text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1">
+            <span>⏱</span> Timer
+          </button>
+          <button id="leftTabSetup" type="button" class="ro-tab-btn py-1.5 text-[11px] font-bold text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1">
             <span>⚙</span> Setup
           </button>
         </div>
@@ -1066,8 +1087,124 @@
           </div>
         </div>
 
+        <!-- TIMER TAB CONTENT (Presets, Custom Time Control & Live Clock Toggle) -->
+        <div id="leftPaneTimer" class="hidden space-y-2.5">
+          <!-- Enable / Status Card -->
+          <div class="ro-inset p-3 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-[#2c5bd4]/25 text-blue-300 flex items-center justify-center text-xs">⏱</span>
+                <div>
+                  <div class="text-[11.5px] font-bold text-white leading-tight">Chess Clock</div>
+                  <div id="timerStatusSubtitle" class="text-[10px] text-slate-400">Off — Unlimited time</div>
+                </div>
+              </div>
+              <button id="timerToggleBtn" type="button" class="px-3 py-1 rounded-full text-[10.5px] font-bold border transition bg-[#1b1d23] border-white/10 text-slate-300 hover:bg-[#252932]">
+                Off
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <div class="rounded-xl bg-[#181a20] border border-white/[0.06] px-2.5 py-2 flex items-center justify-between">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">White</span>
+                <span id="timerWhitePreview" class="font-mono text-xs font-extrabold text-white tabular-nums">--:--</span>
+              </div>
+              <div class="rounded-xl bg-[#181a20] border border-white/[0.06] px-2.5 py-2 flex items-center justify-between">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Black</span>
+                <span id="timerBlackPreview" class="font-mono text-xs font-extrabold text-white tabular-nums">--:--</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Presets Card -->
+          <div class="ro-inset p-3 space-y-2.5">
+            <div class="flex items-center justify-between px-0.5">
+              <span class="text-[11px] font-bold text-slate-100">Time Presets</span>
+              <span class="text-[9.5px] text-slate-400">min + inc</span>
+            </div>
+
+            <div class="space-y-2">
+              <div>
+                <div class="text-[9px] font-bold uppercase tracking-wider text-amber-300/90 mb-1">Bullet</div>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button type="button" data-min="1" data-inc="0" class="timer-preset-btn py-1.5 rounded-xl text-[11px] font-bold border transition bg-[#1b1d23] border-white/[0.08] text-slate-200 hover:bg-[#252932]">1 min</button>
+                  <button type="button" data-min="1" data-inc="1" class="timer-preset-btn py-1.5 rounded-xl text-[11px] font-bold border transition bg-[#1b1d23] border-white/[0.08] text-slate-200 hover:bg-[#252932]">1+1</button>
+                  <button type="button" data-min="2" data-inc="1" class="timer-preset-btn py-1.5 rounded-xl text-[11px] font-bold border transition bg-[#1b1d23] border-white/[0.08] text-slate-200 hover:bg-[#252932]">2+1</button>
+                </div>
+              </div>
+
+              <div>
+                <div class="text-[9px] font-bold uppercase tracking-wider text-sky-300/90 mb-1">Blitz</div>
+                <div class="grid grid-cols-4 gap-1.5">
+                  <button type="button" data-min="3" data-inc="0" class="timer-preset-btn py-1.5 rounded-xl text-[11px] font-bold border transition bg-[#1b1d23] border-white/[0.08] text-slate-200 hover:bg-[#252932]">3</button>
+                  <button type="button" data-min="3" data-inc="2" class="timer-preset-btn py-1.5 rounded-xl text-[11px] font-bold border transition bg-[#1b1d23] border-white/[0.08] text-slate-200 hover:bg-[#252932]">3+2</button>
+                  <button type="button" data-min="5" data-inc="0" class="timer-preset-btn py-1.5 rounded-xl text-[11px] font-bold border transition bg-[#1b1d23] border-white/[0.08] text-slate-200 hover:bg-[#252932]">5</button>
+                  <button type="button" data-min="5" data-inc="3" class="timer-preset-btn py-1.5 rounded-xl text-[11px] font-bold border transition bg-[#1b1d23] border-white/[0.08] text-slate-200 hover:bg-[#252932]">5+3</button>
+                </div>
+              </div>
+
+              <div>
+                <div class="text-[9px] font-bold uppercase tracking-wider text-emerald-300/90 mb-1">Rapid</div>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button type="button" data-min="10" data-inc="0" class="timer-preset-btn py-1.5 rounded-xl text-[11px] font-bold border transition bg-[#1b1d23] border-white/[0.08] text-slate-200 hover:bg-[#252932]">10</button>
+                  <button type="button" data-min="15" data-inc="10" class="timer-preset-btn py-1.5 rounded-xl text-[11px] font-bold border transition bg-[#1b1d23] border-white/[0.08] text-slate-200 hover:bg-[#252932]">15+10</button>
+                  <button type="button" data-min="30" data-inc="0" class="timer-preset-btn py-1.5 rounded-xl text-[11px] font-bold border transition bg-[#1b1d23] border-white/[0.08] text-slate-200 hover:bg-[#252932]">30</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Custom Time Control -->
+          <div class="ro-inset p-3 space-y-2">
+            <div class="text-[11px] font-bold text-slate-100">Custom Control</div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="customMinInput" class="block text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-1">Minutes</label>
+                <input id="customMinInput" type="number" min="1" max="180" value="5" class="w-full ro-input px-2.5 py-1.5 text-[11px] font-mono tabular-nums" />
+              </div>
+              <div>
+                <label for="customIncInput" class="block text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-1">Increment (s)</label>
+                <input id="customIncInput" type="number" min="0" max="60" value="0" class="w-full ro-input px-2.5 py-1.5 text-[11px] font-mono tabular-nums" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5 pt-0.5">
+              <button id="applyCustomTimerBtn" type="button" class="py-1.5 rounded-xl bg-[#2f6fe4] hover:bg-[#3b7bf0] text-white text-[11px] font-bold transition">
+                Apply
+              </button>
+              <button id="resetTimerBtn" type="button" class="py-1.5 rounded-xl ro-btn text-[11px] font-bold">
+                Reset Clocks
+              </button>
+            </div>
+          </div>
+        </div>
+
         <!-- SETUP TAB CONTENT (API Key, Model Override, Protocol Log) -->
         <div id="leftPaneSetup" class="hidden space-y-2.5">
+          <!-- Sound Effects (SFX) Card -->
+          <div class="ro-inset p-3 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-[#2c5bd4]/25 text-blue-300 flex items-center justify-center text-xs">🔊</span>
+                <div>
+                  <div class="text-[11px] font-bold text-slate-100 leading-tight">Sound Effects</div>
+                  <div id="sfxStatusText" class="text-[9.5px] text-slate-400">On · RoChess Pop</div>
+                </div>
+              </div>
+              <button id="sfxToggleBtn" type="button" class="px-3 py-1 rounded-full text-[10px] font-bold border transition bg-[#2c5bd4]/35 border-[#4f8df5]/70 text-blue-100">
+                On
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" data-sfx="rochess" class="sfx-preset-btn py-1.5 rounded-xl text-[10.5px] font-bold border transition bg-[#2c5bd4]/35 border-[#4f8df5]/70 text-blue-100">RoChess Pop</button>
+              <button type="button" data-sfx="wood" class="sfx-preset-btn py-1.5 rounded-xl text-[10.5px] font-bold border transition bg-[#1b1d23] border-white/[0.08] text-slate-300 hover:bg-[#252932]">Classic Wood</button>
+              <button type="button" data-sfx="modern" class="sfx-preset-btn py-1.5 rounded-xl text-[10.5px] font-bold border transition bg-[#1b1d23] border-white/[0.08] text-slate-300 hover:bg-[#252932]">Crisp Modern</button>
+              <button type="button" data-sfx="retro" class="sfx-preset-btn py-1.5 rounded-xl text-[10.5px] font-bold border transition bg-[#1b1d23] border-white/[0.08] text-slate-300 hover:bg-[#252932]">Retro 8-Bit</button>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+              <input id="sfxVolumeSlider" type="range" min="0" max="100" value="70" class="flex-1 accent-[#4f8df5] h-1.5 bg-[#17191e] rounded-full cursor-pointer" aria-label="SFX volume" />
+              <button id="sfxPreviewBtn" type="button" class="px-2.5 py-1 rounded-full ro-btn text-[10px] font-bold flex-shrink-0">Test</button>
+            </div>
+          </div>
           <!-- Gemini API Key Card -->
           <div class="ro-inset p-3 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
@@ -1238,11 +1375,10 @@
         <g fill="url(#wGrad)" stroke="#1b1e26" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <path d="M10.2 31.8 6.8 14.5l7.2 8.2 3.2-11.2 5.3 10.6 5.3-10.6 3.2 11.2 7.2-8.2-3.4 17.3z"/>
           <path d="M10.2 31.8c0 2.6 1.5 4.2 3.2 5.2v2.3h18.2V37c1.7-1 3.2-2.6 3.2-5.2-4.8-1.4-19.8-1.4-24.6 0z"/>
-          <circle cx="6.2" cy="12.2" r="2.3" fill="#ffffff"/>
-          <circle cx="16.5" cy="9.2" r="2.3" fill="#ffffff"/>
-          <circle cx="22.5" cy="7.5" r="2.5" fill="#ffffff"/>
-          <circle cx="28.5" cy="9.2" r="2.3" fill="#ffffff"/>
-          <circle cx="38.8" cy="12.2" r="2.3" fill="#ffffff"/>
+          <circle cx="6.8" cy="13.2" r="2.3" fill="#ffffff"/>
+          <circle cx="17.2" cy="10.4" r="2.3" fill="#ffffff"/>
+          <circle cx="27.8" cy="10.4" r="2.3" fill="#ffffff"/>
+          <circle cx="38.2" cy="13.2" r="2.3" fill="#ffffff"/>
         </g>
         <path d="M13 35.6c5.8-1.1 13.2-1.1 19 0" fill="none" stroke="#1b1e26" stroke-width="1.8" opacity="0.32"/>
       </svg>`,
@@ -1286,11 +1422,10 @@
         <g fill="url(#bGrad)" stroke="#14161c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <path d="M10.2 31.8 6.8 14.5l7.2 8.2 3.2-11.2 5.3 10.6 5.3-10.6 3.2 11.2 7.2-8.2-3.4 17.3z"/>
           <path d="M10.2 31.8c0 2.6 1.5 4.2 3.2 5.2v2.3h18.2V37c1.7-1 3.2-2.6 3.2-5.2-4.8-1.4-19.8-1.4-24.6 0z"/>
-          <circle cx="6.2" cy="12.2" r="2.3" fill="#585d68"/>
-          <circle cx="16.5" cy="9.2" r="2.3" fill="#585d68"/>
-          <circle cx="22.5" cy="7.5" r="2.5" fill="#585d68"/>
-          <circle cx="28.5" cy="9.2" r="2.3" fill="#585d68"/>
-          <circle cx="38.8" cy="12.2" r="2.3" fill="#585d68"/>
+          <circle cx="6.8" cy="13.2" r="2.3" fill="#585d68"/>
+          <circle cx="17.2" cy="10.4" r="2.3" fill="#585d68"/>
+          <circle cx="27.8" cy="10.4" r="2.3" fill="#585d68"/>
+          <circle cx="38.2" cy="13.2" r="2.3" fill="#585d68"/>
         </g>
         <path d="M13 35.6c5.8-1.1 13.2-1.1 19 0" fill="none" stroke="#cbd5e1" stroke-width="1.6" opacity="0.35"/>
       </svg>`,
@@ -1362,9 +1497,11 @@
     const thinkingTabAllEl = document.getElementById('thinkingTabAll');
     const leftTabInfoEl = document.getElementById('leftTabInfo');
     const leftTabGameEl = document.getElementById('leftTabGame');
+    const leftTabTimerEl = document.getElementById('leftTabTimer');
     const leftTabSetupEl = document.getElementById('leftTabSetup');
     const leftPaneInfoEl = document.getElementById('leftPaneInfo');
     const leftPaneGameEl = document.getElementById('leftPaneGame');
+    const leftPaneTimerEl = document.getElementById('leftPaneTimer');
     const leftPaneSetupEl = document.getElementById('leftPaneSetup');
     const topTurnPillEl = document.getElementById('topTurnPill');
     const bottomTurnPillEl = document.getElementById('bottomTurnPill');
@@ -1373,39 +1510,187 @@
 
     // Left sidebar tab switching (pure UI navigation, preserves all DOM elements & listeners)
     function switchLeftTab(tab) {
-      const isInfo = tab === 'info';
-      const isGame = tab === 'game';
-      const isSetup = tab === 'setup';
+      const tabs = [
+        { key: 'info', btn: leftTabInfoEl, pane: leftPaneInfoEl },
+        { key: 'game', btn: leftTabGameEl, pane: leftPaneGameEl },
+        { key: 'timer', btn: leftTabTimerEl, pane: leftPaneTimerEl },
+        { key: 'setup', btn: leftTabSetupEl, pane: leftPaneSetupEl }
+      ];
+      let activeIdx = 0;
+      tabs.forEach((t, i) => {
+        const active = t.key === tab;
+        if (active) activeIdx = i;
+        t.pane.classList.toggle('hidden', !active);
+        t.btn.classList.toggle('active', active);
+        t.btn.classList.toggle('text-slate-400', !active);
+        const icon = t.btn.querySelector('span');
+        if (icon) icon.classList.toggle('text-[#4f8df5]', active);
+        if (active) {
+          t.pane.classList.remove('pane-enter');
+          void t.pane.offsetWidth;
+          t.pane.classList.add('pane-enter');
+        }
+      });
 
-      const activePane = isInfo ? leftPaneInfoEl : isGame ? leftPaneGameEl : leftPaneSetupEl;
-      leftPaneInfoEl.classList.toggle('hidden', !isInfo);
-      leftPaneGameEl.classList.toggle('hidden', !isGame);
-      leftPaneSetupEl.classList.toggle('hidden', !isSetup);
-
-      // Restart smooth entrance transition on active pane
-      activePane.classList.remove('pane-enter');
-      void activePane.offsetWidth;
-      activePane.classList.add('pane-enter');
-
-      // Slide the segmented tab pill indicator smoothly
       const indicator = document.getElementById('leftTabIndicator');
       if (indicator) {
-        const idx = isInfo ? 0 : isGame ? 1 : 2;
-        indicator.style.transform = `translateX(${idx * 100}%)`;
+        indicator.style.transform = `translateX(${activeIdx * 100}%)`;
+      }
+    }
+    // =========================================================================
+    // 2B. CHESS CLOCK / TIMER ENGINE (Presets, Increment, Low-Time, Flagfall)
+    // =========================================================================
+    let timerEnabled = false;
+    let timerBaseMs = 5 * 60 * 1000;
+    let timerIncMs = 0;
+    let timerWhiteMs = timerBaseMs;
+    let timerBlackMs = timerBaseMs;
+    let timerRunning = false;
+    let timerFlagged = false;
+    let timerLastTick = null;
+    let timerIntervalId = null;
+
+    function formatClockMs(ms) {
+      const clamped = Math.max(0, ms);
+      const totalSec = clamped / 1000;
+      if (totalSec < 10) {
+        const s = Math.floor(totalSec);
+        const tenths = Math.floor((clamped % 1000) / 100);
+        return `0:0${s}.${tenths}`;
+      }
+      const whole = Math.ceil(totalSec);
+      const m = Math.floor(whole / 60);
+      const s = whole % 60;
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function stopClockTick() {
+      timerRunning = false;
+      timerLastTick = null;
+      if (timerIntervalId) {
+        clearInterval(timerIntervalId);
+        timerIntervalId = null;
+      }
+    }
+
+    function resetClocks() {
+      stopClockTick();
+      timerFlagged = false;
+      timerWhiteMs = timerBaseMs;
+      timerBlackMs = timerBaseMs;
+      updateTimerTabUI();
+      updatePlayerBars();
+    }
+
+    function startClockIfReady() {
+      if (!timerEnabled || timerFlagged || game.game_over()) return;
+      if (!timerRunning) {
+        timerRunning = true;
+        timerLastTick = performance.now();
+        timerIntervalId = setInterval(tickChessClock, 100);
+      }
+    }
+
+    function onMoveCompletedClock(movedColor) {
+      if (!timerEnabled || timerFlagged) return;
+      if (timerIncMs > 0 && timerRunning) {
+        if (movedColor === 'w') timerWhiteMs += timerIncMs;
+        else timerBlackMs += timerIncMs;
+      }
+      if (game.game_over()) {
+        stopClockTick();
+      } else {
+        startClockIfReady();
+        timerLastTick = performance.now();
+      }
+      updateTimerTabUI();
+      updatePlayerBars();
+    }
+
+    function tickChessClock() {
+      if (!timerEnabled || !timerRunning || timerFlagged || game.game_over()) {
+        stopClockTick();
+        return;
+      }
+      const now = performance.now();
+      const dt = Math.max(0, now - (timerLastTick || now));
+      timerLastTick = now;
+
+      if (game.turn() === 'w') {
+        timerWhiteMs = Math.max(0, timerWhiteMs - dt);
+        if (timerWhiteMs <= 0) return handleTimeOut('w');
+      } else {
+        timerBlackMs = Math.max(0, timerBlackMs - dt);
+        if (timerBlackMs <= 0) return handleTimeOut('b');
       }
 
-      leftTabInfoEl.classList.toggle('active', isInfo);
-      leftTabInfoEl.classList.toggle('text-slate-400', !isInfo);
-      leftTabInfoEl.querySelector('span').classList.toggle('text-[#4f8df5]', isInfo);
-
-      leftTabGameEl.classList.toggle('active', isGame);
-      leftTabGameEl.classList.toggle('text-slate-400', !isGame);
-      leftTabGameEl.querySelector('span').classList.toggle('text-[#4f8df5]', isGame);
-
-      leftTabSetupEl.classList.toggle('active', isSetup);
-      leftTabSetupEl.classList.toggle('text-slate-400', !isSetup);
-      leftTabSetupEl.querySelector('span').classList.toggle('text-[#4f8df5]', isSetup);
+      updateTimerTabUI();
+      updatePlayerBars();
     }
+
+    function handleTimeOut(flaggedColor) {
+      timerFlagged = true;
+      stopClockTick();
+      clearTimeout(arenaTimer);
+      isAiBusy = false;
+      const loser = flaggedColor === 'w' ? 'White' : 'Black';
+      const winner = flaggedColor === 'w' ? 'Black' : 'White';
+      gameStatusTextEl.textContent = `Time Out — ${winner} wins!`;
+      playSfx('gameover');
+      showGameOver('Time Out!', `${loser} ran out of time. ${winner} wins.`, '⏱');
+      updateTimerTabUI();
+      updatePlayerBars();
+    }
+
+    function applyTimeControl(minutes, incSec, autoEnable = true) {
+      const m = Math.max(1, Math.min(180, Number(minutes) || 5));
+      const inc = Math.max(0, Math.min(60, Number(incSec) || 0));
+      timerBaseMs = m * 60 * 1000;
+      timerIncMs = inc * 1000;
+      if (autoEnable) timerEnabled = true;
+      document.getElementById('customMinInput').value = m;
+      document.getElementById('customIncInput').value = inc;
+      resetClocks();
+      if (autoEnable) {
+        showToast(`Timer set: ${m}+${inc}`);
+        if (game.history().length > 0 && !game.game_over()) startClockIfReady();
+      }
+    }
+
+    function updateTimerTabUI() {
+      const toggleBtn = document.getElementById('timerToggleBtn');
+      const subtitle = document.getElementById('timerStatusSubtitle');
+      const wPrev = document.getElementById('timerWhitePreview');
+      const bPrev = document.getElementById('timerBlackPreview');
+      if (!toggleBtn) return;
+
+      const baseMin = Math.round(timerBaseMs / 60000);
+      const incSec = Math.round(timerIncMs / 1000);
+
+      if (timerEnabled) {
+        toggleBtn.textContent = 'On';
+        toggleBtn.className = 'px-3 py-1 rounded-full text-[10.5px] font-bold border transition bg-[#2c5bd4]/35 border-[#4f8df5]/70 text-blue-100';
+        subtitle.textContent = timerRunning ? `Active · ${baseMin}+${incSec}` : `Ready · ${baseMin}+${incSec}`;
+        wPrev.textContent = formatClockMs(timerWhiteMs);
+        bPrev.textContent = formatClockMs(timerBlackMs);
+      } else {
+        toggleBtn.textContent = 'Off';
+        toggleBtn.className = 'px-3 py-1 rounded-full text-[10.5px] font-bold border transition bg-[#1b1d23] border-white/10 text-slate-300 hover:bg-[#252932]';
+        subtitle.textContent = 'Off — Unlimited time';
+        wPrev.textContent = '--:--';
+        bPrev.textContent = '--:--';
+      }
+
+      document.querySelectorAll('.timer-preset-btn').forEach(btn => {
+        const match = timerEnabled &&
+          Number(btn.dataset.min) === baseMin &&
+          Number(btn.dataset.inc) === incSec;
+        btn.className = match
+          ? 'timer-preset-btn py-1.5 rounded-xl text-[11px] font-bold border transition bg-[#2c5bd4]/35 border-[#4f8df5]/70 text-blue-100'
+          : 'timer-preset-btn py-1.5 rounded-xl text-[11px] font-bold border transition bg-[#1b1d23] border-white/[0.08] text-slate-200 hover:bg-[#252932]';
+      });
+    }
+
 
     // =========================================================================
     // 3. STOCKFISH WEB WORKER + GRACEFUL BUILT-IN ALPHA-BETA FALLBACK
@@ -2085,12 +2370,12 @@ Choose the strongest legal move now.`;
     }
 
     function isHumanTurn() {
-      if (mode === 'arena') return false;
+      if (mode === 'arena' || timerFlagged) return false;
       return game.turn() === playerColor && !game.game_over() && !isAiBusy;
     }
 
     async function maybeTriggerAiTurn() {
-      if (game.game_over()) return;
+      if (game.game_over() || timerFlagged) return;
       clearTimeout(arenaTimer);
 
       const turn = game.turn();
@@ -2142,6 +2427,7 @@ Choose the strongest legal move now.`;
       isAiBusy = false;
       hintMove = null;
       hintBannerEl.classList.add('hidden');
+      if (appliedMove) { playMoveSfx(appliedMove); onMoveCompletedClock(appliedMove.color); }
       animateMoveTransition(appliedMove, () => {
         renderAll();
         refreshEvaluation();
@@ -2159,6 +2445,8 @@ Choose the strongest legal move now.`;
       legalTargets = [];
       hintMove = null;
       hintBannerEl.classList.add('hidden');
+      playMoveSfx(mv);
+      onMoveCompletedClock(mv.color);
       animateMoveTransition(mv, () => {
         renderAll();
         refreshEvaluation();
@@ -2461,6 +2749,8 @@ Choose the strongest legal move now.`;
             legalTargets = [];
             hintMove = null;
             hintBannerEl.classList.add('hidden');
+            playMoveSfx(mv);
+            onMoveCompletedClock(mv.color);
             renderAll();
             const destPiece = boardEl.querySelector(`[data-sq="${mv.to}"] .piece-svg`);
             if (destPiece) {
@@ -2609,12 +2899,24 @@ Choose the strongest legal move now.`;
         topThink.classList.toggle('hidden', !(isAiBusy && mode === 'arena' && game.turn() === 'w'));
       }
 
-      // RoChess-style glowing white active turn pill!
+      // RoChess-style glowing white active turn pill (shows live clock when Timer is enabled!)
       if (topTurnPillEl && bottomTurnPillEl) {
-        topTurnPillEl.className = `flex-1 rounded-xl px-3 py-2 flex items-center justify-between transition-all duration-200 ${isTopTurn ? 'ro-pill-active' : 'ro-pill-inactive'}`;
-        bottomTurnPillEl.className = `w-full rounded-xl px-3.5 py-2 flex items-center justify-between transition-all duration-200 ${isBotTurn ? 'ro-pill-active' : 'ro-pill-inactive'}`;
-        topTurnLabelEl.textContent = game.game_over() ? 'OVER' : (isTopTurn ? (isAiBusy ? 'THINKING' : 'TO MOVE') : 'WAIT');
-        bottomTurnLabelEl.textContent = game.game_over() ? 'OVER' : (isBotTurn ? (isAiBusy ? 'THINKING' : (mode === 'arena' ? 'TO MOVE' : 'YOUR TURN')) : 'WAIT');
+        const botColor = topColor === 'w' ? 'b' : 'w';
+        const topMs = topColor === 'w' ? timerWhiteMs : timerBlackMs;
+        const botMs = botColor === 'w' ? timerWhiteMs : timerBlackMs;
+        const topDanger = timerEnabled && isTopTurn && !timerFlagged && topMs < 20000;
+        const botDanger = timerEnabled && isBotTurn && !timerFlagged && botMs < 20000;
+
+        topTurnPillEl.className = `flex-1 rounded-xl px-3 py-2 flex items-center justify-between transition-all duration-200 ${topDanger ? 'ro-pill-danger' : (isTopTurn && !timerFlagged ? 'ro-pill-active' : 'ro-pill-inactive')}`;
+        bottomTurnPillEl.className = `w-full rounded-xl px-3.5 py-2 flex items-center justify-between transition-all duration-200 ${botDanger ? 'ro-pill-danger' : (isBotTurn && !timerFlagged ? 'ro-pill-active' : 'ro-pill-inactive')}`;
+
+        if (timerEnabled) {
+          topTurnLabelEl.textContent = formatClockMs(topMs);
+          bottomTurnLabelEl.textContent = formatClockMs(botMs);
+        } else {
+          topTurnLabelEl.textContent = (game.game_over() || timerFlagged) ? 'OVER' : (isTopTurn ? (isAiBusy ? 'THINKING' : 'TO MOVE') : 'WAIT');
+          bottomTurnLabelEl.textContent = (game.game_over() || timerFlagged) ? 'OVER' : (isBotTurn ? (isAiBusy ? 'THINKING' : (mode === 'arena' ? 'TO MOVE' : 'YOUR TURN')) : 'WAIT');
+        }
       }
     }
 
@@ -2709,6 +3011,7 @@ Choose the strongest legal move now.`;
         ? 'Arena mode started: Stockfish (White) vs Gemini (Black).'
         : 'New game started. Make your move or ask Stockfish for a hint.';
       boardOrientation = playerColor;
+      resetClocks();
       renderAll();
       updateEvalUI();
       if (mode === 'arena' || playerColor === 'b') {
@@ -2730,7 +3033,41 @@ Choose the strongest legal move now.`;
     // =========================================================================
     leftTabInfoEl.addEventListener('click', () => switchLeftTab('info'));
     leftTabGameEl.addEventListener('click', () => switchLeftTab('game'));
+    leftTabTimerEl.addEventListener('click', () => switchLeftTab('timer'));
     leftTabSetupEl.addEventListener('click', () => switchLeftTab('setup'));
+
+    // Timer tab controls
+    document.getElementById('timerToggleBtn').addEventListener('click', () => {
+      timerEnabled = !timerEnabled;
+      if (timerEnabled) {
+        resetClocks();
+        if (game.history().length > 0 && !game.game_over()) startClockIfReady();
+        showToast(`Timer enabled (${Math.round(timerBaseMs / 60000)}+${Math.round(timerIncMs / 1000)})`);
+      } else {
+        stopClockTick();
+        timerFlagged = false;
+        showToast('Timer disabled');
+      }
+      updateTimerTabUI();
+      updatePlayerBars();
+    });
+
+    document.querySelectorAll('.timer-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        applyTimeControl(btn.dataset.min, btn.dataset.inc, true);
+      });
+    });
+
+    document.getElementById('applyCustomTimerBtn').addEventListener('click', () => {
+      const m = document.getElementById('customMinInput').value;
+      const inc = document.getElementById('customIncInput').value;
+      applyTimeControl(m, inc, true);
+    });
+
+    document.getElementById('resetTimerBtn').addEventListener('click', () => {
+      resetClocks();
+      showToast('Clocks reset');
+    });
 
     document.getElementById('quickLogBtn').addEventListener('click', () => {
       switchLeftTab('setup');
@@ -2820,7 +3157,8 @@ Choose the strongest legal move now.`;
     });
 
     document.getElementById('resignBtn').addEventListener('click', () => {
-      if (game.game_over()) return;
+      if (game.game_over() || timerFlagged) return;
+      stopClockTick();
       clearTimeout(arenaTimer);
       const loser = mode === 'arena' ? (game.turn() === 'w' ? 'White' : 'Black') : (playerColor === 'w' ? 'White' : 'Black');
       const winner = loser === 'White' ? 'Black' : 'White';
@@ -2896,6 +3234,268 @@ Choose the strongest legal move now.`;
       showToast('Gemini API key removed.');
       addProtocolLog('🔑 API Key Cleared', 'Removed saved Gemini API key from localStorage.', 'info');
     });
+
+    // =========================================================================
+    // 7B. WEB AUDIO API SFX ENGINE (4 Presets, Volume, Mute & localStorage)
+    // =========================================================================
+    const SFX_STORAGE_KEY = 'webchess_sfx_prefs';
+    const SFX_LABELS = {
+      rochess: 'RoChess Pop',
+      wood: 'Classic Wood',
+      modern: 'Crisp Modern',
+      retro: 'Retro 8-Bit'
+    };
+
+    let sfxEnabled = true;
+    let sfxPreset = 'rochess';
+    let sfxVolume = 0.7;
+    let audioCtx = null;
+
+    function loadSfxPrefs() {
+      try {
+        const raw = localStorage.getItem(SFX_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (typeof parsed.enabled === 'boolean') sfxEnabled = parsed.enabled;
+        if (parsed.preset && SFX_LABELS[parsed.preset]) sfxPreset = parsed.preset;
+        if (typeof parsed.volume === 'number') sfxVolume = Math.max(0, Math.min(1, parsed.volume));
+      } catch (_) {}
+    }
+
+    function saveSfxPrefs() {
+      try {
+        localStorage.setItem(SFX_STORAGE_KEY, JSON.stringify({
+          enabled: sfxEnabled,
+          preset: sfxPreset,
+          volume: sfxVolume
+        }));
+      } catch (_) {}
+    }
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(ctx, { type = 'sine', freq = 440, endFreq = null, start = 0, dur = 0.09, gain = 0.25 }) {
+      const now = ctx.currentTime + start;
+      const osc = ctx.createOscillator();
+      const env = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (endFreq !== null) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + dur);
+      }
+      const vol = Math.max(0.0001, gain * sfxVolume);
+      env.gain.setValueAtTime(0.0001, now);
+      env.gain.linearRampToValueAtTime(vol, now + 0.006);
+      env.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(env);
+      env.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    }
+
+    function playNoiseBurst(ctx, { start = 0, dur = 0.05, freq = 1200, q = 1.4, gain = 0.14 }) {
+      const sampleRate = ctx.sampleRate;
+      const frameCount = Math.max(1, Math.floor(sampleRate * dur));
+      const buf = ctx.createBuffer(1, frameCount, sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < frameCount; i++) {
+        data[i] = (Math.random() * 2 - 1) * (1 - i / frameCount);
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = freq;
+      filter.Q.value = q;
+      const env = ctx.createGain();
+      const now = ctx.currentTime + start;
+      const vol = Math.max(0.0001, gain * sfxVolume);
+      env.gain.setValueAtTime(vol, now);
+      env.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      src.connect(filter);
+      filter.connect(env);
+      env.connect(ctx.destination);
+      src.start(now);
+      src.stop(now + dur + 0.01);
+    }
+
+    function playSfx(kind = 'move') {
+      if (!sfxEnabled || sfxVolume <= 0.001) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+
+      if (sfxPreset === 'rochess') {
+        if (kind === 'move') {
+          playTone(ctx, { type: 'sine', freq: 330, endFreq: 520, dur: 0.065, gain: 0.22 });
+          playNoiseBurst(ctx, { dur: 0.03, freq: 1800, q: 1.8, gain: 0.06 });
+        } else if (kind === 'capture') {
+          playTone(ctx, { type: 'triangle', freq: 420, endFreq: 165, dur: 0.11, gain: 0.28 });
+          playNoiseBurst(ctx, { dur: 0.065, freq: 950, q: 1.1, gain: 0.16 });
+        } else if (kind === 'castle') {
+          playTone(ctx, { type: 'sine', freq: 300, endFreq: 480, start: 0, dur: 0.06, gain: 0.2 });
+          playTone(ctx, { type: 'sine', freq: 390, endFreq: 620, start: 0.075, dur: 0.07, gain: 0.22 });
+        } else if (kind === 'check') {
+          playTone(ctx, { type: 'triangle', freq: 660, endFreq: 880, start: 0, dur: 0.09, gain: 0.24 });
+          playTone(ctx, { type: 'sine', freq: 990, start: 0.08, dur: 0.14, gain: 0.2 });
+        } else if (kind === 'promote') {
+          playTone(ctx, { type: 'sine', freq: 523, start: 0, dur: 0.09, gain: 0.2 });
+          playTone(ctx, { type: 'sine', freq: 659, start: 0.07, dur: 0.09, gain: 0.2 });
+          playTone(ctx, { type: 'sine', freq: 784, start: 0.14, dur: 0.16, gain: 0.22 });
+        } else if (kind === 'gameover') {
+          playTone(ctx, { type: 'triangle', freq: 523, start: 0, dur: 0.12, gain: 0.22 });
+          playTone(ctx, { type: 'triangle', freq: 659, start: 0.1, dur: 0.12, gain: 0.22 });
+          playTone(ctx, { type: 'triangle', freq: 784, start: 0.2, dur: 0.26, gain: 0.24 });
+        }
+      } else if (sfxPreset === 'wood') {
+        if (kind === 'move') {
+          playNoiseBurst(ctx, { dur: 0.045, freq: 720, q: 2.2, gain: 0.28 });
+          playTone(ctx, { type: 'triangle', freq: 195, endFreq: 95, dur: 0.05, gain: 0.2 });
+        } else if (kind === 'capture') {
+          playNoiseBurst(ctx, { dur: 0.075, freq: 520, q: 1.5, gain: 0.34 });
+          playTone(ctx, { type: 'triangle', freq: 155, endFreq: 70, dur: 0.08, gain: 0.26 });
+        } else if (kind === 'castle') {
+          playNoiseBurst(ctx, { start: 0, dur: 0.04, freq: 760, q: 2.1, gain: 0.25 });
+          playNoiseBurst(ctx, { start: 0.09, dur: 0.045, freq: 640, q: 2.1, gain: 0.26 });
+        } else if (kind === 'check') {
+          playNoiseBurst(ctx, { dur: 0.045, freq: 980, q: 2.4, gain: 0.26 });
+          playTone(ctx, { type: 'sine', freq: 580, start: 0.02, dur: 0.16, gain: 0.18 });
+        } else if (kind === 'promote') {
+          playTone(ctx, { type: 'triangle', freq: 440, start: 0, dur: 0.09, gain: 0.18 });
+          playTone(ctx, { type: 'triangle', freq: 554, start: 0.08, dur: 0.1, gain: 0.18 });
+          playTone(ctx, { type: 'triangle', freq: 659, start: 0.16, dur: 0.16, gain: 0.2 });
+        } else if (kind === 'gameover') {
+          playTone(ctx, { type: 'triangle', freq: 392, start: 0, dur: 0.16, gain: 0.2 });
+          playTone(ctx, { type: 'triangle', freq: 523, start: 0.14, dur: 0.32, gain: 0.22 });
+        }
+      } else if (sfxPreset === 'modern') {
+        if (kind === 'move') {
+          playTone(ctx, { type: 'sine', freq: 620, endFreq: 420, dur: 0.055, gain: 0.14 });
+        } else if (kind === 'capture') {
+          playTone(ctx, { type: 'sine', freq: 480, endFreq: 210, dur: 0.09, gain: 0.2 });
+          playNoiseBurst(ctx, { dur: 0.035, freq: 2400, q: 1.9, gain: 0.08 });
+        } else if (kind === 'castle') {
+          playTone(ctx, { type: 'sine', freq: 560, start: 0, dur: 0.05, gain: 0.13 });
+          playTone(ctx, { type: 'sine', freq: 720, start: 0.07, dur: 0.07, gain: 0.14 });
+        } else if (kind === 'check') {
+          playTone(ctx, { type: 'sine', freq: 880, start: 0, dur: 0.14, gain: 0.18 });
+        } else if (kind === 'promote') {
+          playTone(ctx, { type: 'sine', freq: 784, start: 0, dur: 0.08, gain: 0.16 });
+          playTone(ctx, { type: 'sine', freq: 1047, start: 0.07, dur: 0.16, gain: 0.18 });
+        } else if (kind === 'gameover') {
+          playTone(ctx, { type: 'sine', freq: 659, start: 0, dur: 0.12, gain: 0.16 });
+          playTone(ctx, { type: 'sine', freq: 988, start: 0.11, dur: 0.28, gain: 0.18 });
+        }
+      } else if (sfxPreset === 'retro') {
+        if (kind === 'move') {
+          playTone(ctx, { type: 'square', freq: 340, endFreq: 510, dur: 0.05, gain: 0.09 });
+        } else if (kind === 'capture') {
+          playTone(ctx, { type: 'sawtooth', freq: 280, endFreq: 110, dur: 0.1, gain: 0.12 });
+        } else if (kind === 'castle') {
+          playTone(ctx, { type: 'square', freq: 290, start: 0, dur: 0.045, gain: 0.09 });
+          playTone(ctx, { type: 'square', freq: 440, start: 0.06, dur: 0.06, gain: 0.09 });
+        } else if (kind === 'check') {
+          playTone(ctx, { type: 'square', freq: 740, start: 0, dur: 0.06, gain: 0.1 });
+          playTone(ctx, { type: 'square', freq: 980, start: 0.07, dur: 0.08, gain: 0.1 });
+        } else if (kind === 'promote') {
+          playTone(ctx, { type: 'square', freq: 523, start: 0, dur: 0.055, gain: 0.09 });
+          playTone(ctx, { type: 'square', freq: 659, start: 0.06, dur: 0.055, gain: 0.09 });
+          playTone(ctx, { type: 'square', freq: 1047, start: 0.12, dur: 0.12, gain: 0.1 });
+        } else if (kind === 'gameover') {
+          playTone(ctx, { type: 'square', freq: 392, start: 0, dur: 0.09, gain: 0.1 });
+          playTone(ctx, { type: 'square', freq: 523, start: 0.1, dur: 0.09, gain: 0.1 });
+          playTone(ctx, { type: 'square', freq: 659, start: 0.2, dur: 0.22, gain: 0.1 });
+        }
+      }
+    }
+
+    function playMoveSfx(mv) {
+      if (!mv) return;
+      if (game.in_checkmate()) {
+        playSfx('gameover');
+      } else if (game.in_check()) {
+        playSfx('check');
+      } else if (mv.promotion) {
+        playSfx('promote');
+      } else if (mv.flags && (mv.flags.includes('k') || mv.flags.includes('q'))) {
+        playSfx('castle');
+      } else if (mv.captured) {
+        playSfx('capture');
+      } else {
+        playSfx('move');
+      }
+    }
+
+    function updateSfxUI() {
+      const headerBtn = document.getElementById('sfxHeaderBtn');
+      const toggleBtn = document.getElementById('sfxToggleBtn');
+      const statusText = document.getElementById('sfxStatusText');
+      const slider = document.getElementById('sfxVolumeSlider');
+      if (headerBtn) headerBtn.textContent = sfxEnabled ? '🔊 SFX' : '🔇 Muted';
+      if (slider) slider.value = Math.round(sfxVolume * 100);
+      if (toggleBtn) {
+        toggleBtn.textContent = sfxEnabled ? 'On' : 'Off';
+        toggleBtn.className = sfxEnabled
+          ? 'px-3 py-1 rounded-full text-[10px] font-bold border transition bg-[#2c5bd4]/35 border-[#4f8df5]/70 text-blue-100'
+          : 'px-3 py-1 rounded-full text-[10px] font-bold border transition bg-[#1b1d23] border-white/10 text-slate-300 hover:bg-[#252932]';
+      }
+      if (statusText) {
+        statusText.textContent = sfxEnabled ? `On · ${SFX_LABELS[sfxPreset]}` : 'Disabled';
+      }
+      document.querySelectorAll('.sfx-preset-btn').forEach(btn => {
+        const active = sfxEnabled && btn.dataset.sfx === sfxPreset;
+        btn.className = active
+          ? 'sfx-preset-btn py-1.5 rounded-xl text-[10.5px] font-bold border transition bg-[#2c5bd4]/35 border-[#4f8df5]/70 text-blue-100'
+          : 'sfx-preset-btn py-1.5 rounded-xl text-[10.5px] font-bold border transition bg-[#1b1d23] border-white/[0.08] text-slate-300 hover:bg-[#252932]';
+      });
+    }
+
+    function initSfxControls() {
+      loadSfxPrefs();
+      updateSfxUI();
+
+      const toggleSfx = () => {
+        sfxEnabled = !sfxEnabled;
+        saveSfxPrefs();
+        updateSfxUI();
+        if (sfxEnabled) playSfx('move');
+        showToast(sfxEnabled ? `SFX On (${SFX_LABELS[sfxPreset]})` : 'SFX Disabled');
+      };
+
+      const headerBtn = document.getElementById('sfxHeaderBtn');
+      const toggleBtn = document.getElementById('sfxToggleBtn');
+      const slider = document.getElementById('sfxVolumeSlider');
+      const previewBtn = document.getElementById('sfxPreviewBtn');
+
+      if (headerBtn) headerBtn.addEventListener('click', toggleSfx);
+      if (toggleBtn) toggleBtn.addEventListener('click', toggleSfx);
+      if (slider) {
+        slider.addEventListener('input', (e) => {
+          sfxVolume = Number(e.target.value) / 100;
+          saveSfxPrefs();
+        });
+      }
+      if (previewBtn) previewBtn.addEventListener('click', () => playSfx('capture'));
+
+      document.querySelectorAll('.sfx-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sfxPreset = btn.dataset.sfx;
+          sfxEnabled = true;
+          saveSfxPrefs();
+          updateSfxUI();
+          playSfx('move');
+        });
+      });
+    }
 
     // =========================================================================
     // 8. WHOLE-PAGE AMBIENT EFFECTS (Smooth Cursor Spotlight & Parallax Stars)
@@ -3033,6 +3633,8 @@ Choose the strongest legal move now.`;
       renderGeminiThinkingBox();
       setGeminiThinkingState('idle');
       updateEvalUI();
+      updateTimerTabUI();
+      initSfxControls();
       initPageAmbientEffects();
     });
   </script>
