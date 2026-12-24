@@ -457,8 +457,8 @@
     </div>
   </header>
 
-  <!-- Main 3-Column RoChess! Arena -->
-  <main class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-5 py-4 lg:py-5 grid grid-cols-1 lg:grid-cols-[295px_minmax(0,1fr)_315px] gap-4 items-start">
+  <!-- Main 2-Column RoChess! Arena (Unified Left Info/Game/Setup Panel + Hero Board) -->
+  <main class="flex-1 max-w-[1320px] w-full mx-auto px-3 sm:px-5 py-4 lg:py-5 grid grid-cols-1 lg:grid-cols-[345px_minmax(0,1fr)] gap-5 items-start">
 
     <!-- =================================================================== -->
     <!-- LEFT SIDEBAR PANEL (RoChess Game / Setup / Thinking + Action Dock)  -->
@@ -466,11 +466,14 @@
     <aside class="ro-panel flex flex-col overflow-hidden lg:h-[calc(100vh-92px)] lg:min-h-[620px] lg:max-h-[780px]">
       <!-- Top Segmented Tabs -->
       <div class="p-3 pb-2">
-        <div class="ro-tab-bar grid grid-cols-2 gap-1">
-          <button id="leftTabGame" type="button" class="ro-tab-btn active py-1.5 text-xs font-bold flex items-center justify-center gap-1.5">
-            <span class="text-[#4f8df5]">♟</span> Game
+        <div class="ro-tab-bar grid grid-cols-3 gap-1">
+          <button id="leftTabInfo" type="button" class="ro-tab-btn active py-1.5 text-xs font-bold flex items-center justify-center gap-1">
+            <span class="text-[#4f8df5]">ℹ</span> Info
           </button>
-          <button id="leftTabSetup" type="button" class="ro-tab-btn py-1.5 text-xs font-bold text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1.5">
+          <button id="leftTabGame" type="button" class="ro-tab-btn py-1.5 text-xs font-bold text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1">
+            <span>♟</span> Game
+          </button>
+          <button id="leftTabSetup" type="button" class="ro-tab-btn py-1.5 text-xs font-bold text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1">
             <span>⚙</span> Setup
           </button>
         </div>
@@ -488,8 +491,77 @@
       <!-- Scrollable Inner Content -->
       <div class="flex-1 overflow-y-auto custom-scroll px-3 pb-3 space-y-2.5">
 
+        <!-- INFO TAB CONTENT (Players, Live Turn Pills & PGN Move History) -->
+        <div id="leftPaneInfo" class="flex flex-col gap-2.5 h-full">
+          <!-- Top Turn Pill + Mini Eval -->
+          <div class="flex items-center gap-2 flex-shrink-0">
+            <div class="ro-inset px-3 py-2 flex items-center justify-center gap-1.5 text-[11px] font-bold text-slate-200 flex-shrink-0">
+              <span class="opacity-75">Eval</span>
+              <span id="topEvalMini" class="font-mono text-white">0.0</span>
+            </div>
+            <div id="topTurnPill" class="flex-1 rounded-xl px-3 py-2 flex items-center justify-between ro-pill-inactive transition-all duration-200">
+              <span class="text-[10px] font-bold uppercase tracking-wider opacity-75">Top</span>
+              <span id="topTurnLabel" class="font-mono text-xs font-extrabold tracking-tight">WAIT</span>
+            </div>
+          </div>
+
+          <!-- Unified Players + PGN Card -->
+          <div class="ro-inset flex-1 flex flex-col overflow-hidden p-3 gap-2.5 min-h-[300px]">
+            <!-- Top Player Row -->
+            <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-white/[0.07] flex-shrink-0">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div id="topAvatar" class="w-10 h-10 rounded-xl bg-[#2c5bd4]/25 border border-[#4f8df5]/35 flex items-center justify-center text-base shadow-inner flex-shrink-0">🤖</div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span id="topPlayerName" class="text-xs font-bold text-white truncate">Gemini 3.5 Flash Lite</span>
+                    <span id="topThinking" class="hidden text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-[#2c5bd4]/35 text-blue-200 animate-pulse-soft flex-shrink-0">Thinking…</span>
+                  </div>
+                  <div id="topCaptured" class="flex items-center gap-0.5 text-xs min-h-[16px] text-slate-300 mt-0.5"></div>
+                </div>
+              </div>
+              <div id="topMaterialBadge" class="text-xs font-mono font-extrabold text-emerald-400 flex-shrink-0"></div>
+            </div>
+
+            <!-- Move History (PGN) -->
+            <div class="flex-1 flex flex-col min-h-0">
+              <div class="flex items-center justify-between mb-1.5 px-0.5 flex-shrink-0">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Moves (PGN)</span>
+                <button id="copyPgnBtn" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ro-btn">
+                  Copy PGN
+                </button>
+              </div>
+              <div id="moveHistory" class="custom-scroll overflow-y-auto flex-1 pr-1 text-[12px] font-mono space-y-1">
+                <div class="text-slate-500 text-[11px] italic py-8 text-center">No moves played yet.</div>
+              </div>
+            </div>
+
+            <!-- Bottom Player Row -->
+            <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-white/[0.07] flex-shrink-0">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div id="bottomAvatar" class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/35 flex items-center justify-center text-base shadow-inner flex-shrink-0">👤</div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span id="bottomPlayerName" class="text-xs font-bold text-white truncate">You (White)</span>
+                    <span id="bottomThinking" class="hidden text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-emerald-500/25 text-emerald-200 animate-pulse-soft flex-shrink-0">Thinking…</span>
+                  </div>
+                  <div id="bottomCaptured" class="flex items-center gap-0.5 text-xs min-h-[16px] text-slate-300 mt-0.5"></div>
+                </div>
+              </div>
+              <div id="bottomMaterialBadge" class="text-xs font-mono font-extrabold text-emerald-400 flex-shrink-0"></div>
+            </div>
+          </div>
+
+          <!-- Bottom Turn Pill -->
+          <div class="flex-shrink-0">
+            <div id="bottomTurnPill" class="w-full rounded-xl px-3.5 py-2 flex items-center justify-between ro-pill-active transition-all duration-200">
+              <span class="text-[10px] font-bold uppercase tracking-wider opacity-75">Bottom</span>
+              <span id="bottomTurnLabel" class="font-mono text-xs font-extrabold tracking-tight">YOUR TURN</span>
+            </div>
+          </div>
+        </div>
+
         <!-- GAME TAB CONTENT -->
-        <div id="leftPaneGame" class="space-y-2.5">
+        <div id="leftPaneGame" class="hidden space-y-2.5">
           <!-- Opponent Mode Cards (styled like RoChess task rows) -->
           <div class="ro-inset p-2.5 space-y-2">
             <div class="flex items-center justify-between px-0.5">
@@ -681,7 +753,7 @@
     <!-- CENTER COLUMN: Hero RoChess! Board + Sleek Eval Bar                 -->
     <!-- =================================================================== -->
     <section class="w-full flex items-center justify-center lg:pt-1">
-      <div class="w-full max-w-[630px] flex items-stretch gap-2.5">
+      <div class="w-full max-w-[680px] flex items-stretch gap-2.5">
 
         <!-- Vertical Stockfish Evaluation Bar -->
         <div class="w-4 sm:w-5 rounded-full overflow-hidden bg-[#1b1d23] border border-white/[0.1] flex flex-col relative shadow-inner flex-shrink-0" title="Stockfish Evaluation (White's perspective)">
@@ -720,78 +792,6 @@
       </div>
     </section>
 
-    <!-- =================================================================== -->
-    <!-- RIGHT SIDEBAR PANEL (RoChess Players + Live Turn Pills + Moves PGN) -->
-    <!-- =================================================================== -->
-    <aside class="flex flex-col gap-2.5 lg:h-[calc(100vh-92px)] lg:min-h-[620px] lg:max-h-[780px]">
-
-      <!-- Top Bar Row: Status Pill + Glowing Top Player Turn Badge (matches RoChess!) -->
-      <div class="flex items-center gap-2">
-        <div class="ro-panel px-3.5 py-2.5 flex items-center justify-center gap-1.5 text-xs font-bold text-slate-200 rounded-2xl flex-shrink-0">
-          <span class="text-[11px] opacity-80">Eval</span>
-          <span id="topEvalMini" class="font-mono text-white">0.0</span>
-        </div>
-        <div id="topTurnPill" class="flex-1 rounded-2xl px-4 py-2.5 flex items-center justify-between ro-pill-inactive transition-all duration-200">
-          <span class="text-[11px] font-bold uppercase tracking-wider opacity-75">Top</span>
-          <span id="topTurnLabel" class="font-mono text-sm font-extrabold tracking-tight">WAIT</span>
-        </div>
-      </div>
-
-      <!-- Main Right Card: Top Player | Move History | Bottom Player -->
-      <div class="ro-panel flex-1 flex flex-col overflow-hidden p-3 gap-2.5 min-h-[340px]">
-
-        <!-- Top Player Row (matches RoChess avatar + name + subtitle) -->
-        <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-white/[0.07]">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div id="topAvatar" class="w-11 h-11 rounded-xl bg-[#2c5bd4]/25 border border-[#4f8df5]/35 flex items-center justify-center text-lg shadow-inner flex-shrink-0">🤖</div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5">
-                <span id="topPlayerName" class="text-xs sm:text-[13px] font-bold text-white truncate">Gemini 3.5 Flash Lite</span>
-                <span id="topThinking" class="hidden text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-[#2c5bd4]/35 text-blue-200 animate-pulse-soft flex-shrink-0">Thinking…</span>
-              </div>
-              <div id="topCaptured" class="flex items-center gap-0.5 text-xs min-h-[16px] text-slate-300 mt-0.5"></div>
-            </div>
-          </div>
-          <div id="topMaterialBadge" class="text-xs font-mono font-extrabold text-emerald-400 flex-shrink-0"></div>
-        </div>
-
-        <!-- Move History (PGN) — Styled like RoChess middle move list with highlighted last move pill! -->
-        <div class="flex-1 flex flex-col min-h-0">
-          <div class="flex items-center justify-between mb-1.5 px-1">
-            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Moves (PGN)</span>
-            <button id="copyPgnBtn" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ro-btn">
-              Copy PGN
-            </button>
-          </div>
-          <div id="moveHistory" class="custom-scroll overflow-y-auto flex-1 pr-1 text-[12px] font-mono space-y-1">
-            <div class="text-slate-500 text-[11px] italic py-8 text-center">No moves played yet.</div>
-          </div>
-        </div>
-
-        <!-- Bottom Player Row -->
-        <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-white/[0.07]">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div id="bottomAvatar" class="w-11 h-11 rounded-xl bg-emerald-500/20 border border-emerald-400/35 flex items-center justify-center text-lg shadow-inner flex-shrink-0">👤</div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5">
-                <span id="bottomPlayerName" class="text-xs sm:text-[13px] font-bold text-white truncate">You (White)</span>
-                <span id="bottomThinking" class="hidden text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-emerald-500/25 text-emerald-200 animate-pulse-soft flex-shrink-0">Thinking…</span>
-              </div>
-              <div id="bottomCaptured" class="flex items-center gap-0.5 text-xs min-h-[16px] text-slate-300 mt-0.5"></div>
-            </div>
-          </div>
-          <div id="bottomMaterialBadge" class="text-xs font-mono font-extrabold text-emerald-400 flex-shrink-0"></div>
-        </div>
-      </div>
-
-      <!-- Bottom Glowing Turn Pill (matches RoChess lower timer pill) -->
-      <div class="flex justify-end">
-        <div id="bottomTurnPill" class="w-full sm:w-2/3 rounded-2xl px-4 py-2.5 flex items-center justify-between ro-pill-active transition-all duration-200">
-          <span class="text-[11px] font-bold uppercase tracking-wider opacity-75">Bottom</span>
-          <span id="bottomTurnLabel" class="font-mono text-sm font-extrabold tracking-tight">YOUR TURN</span>
-        </div>
-      </div>
-    </aside>
   </main>
 
   <!-- Inline Toast Message Box (replaces alert()) -->
@@ -955,8 +955,10 @@
     const thinkingHistoryCountEl = document.getElementById('thinkingHistoryCount');
     const thinkingTabLatestEl = document.getElementById('thinkingTabLatest');
     const thinkingTabAllEl = document.getElementById('thinkingTabAll');
+    const leftTabInfoEl = document.getElementById('leftTabInfo');
     const leftTabGameEl = document.getElementById('leftTabGame');
     const leftTabSetupEl = document.getElementById('leftTabSetup');
+    const leftPaneInfoEl = document.getElementById('leftPaneInfo');
     const leftPaneGameEl = document.getElementById('leftPaneGame');
     const leftPaneSetupEl = document.getElementById('leftPaneSetup');
     const topTurnPillEl = document.getElementById('topTurnPill');
@@ -966,13 +968,25 @@
 
     // Left sidebar tab switching (pure UI navigation, preserves all DOM elements & listeners)
     function switchLeftTab(tab) {
+      const isInfo = tab === 'info';
       const isGame = tab === 'game';
+      const isSetup = tab === 'setup';
+
+      leftPaneInfoEl.classList.toggle('hidden', !isInfo);
       leftPaneGameEl.classList.toggle('hidden', !isGame);
-      leftPaneSetupEl.classList.toggle('hidden', isGame);
+      leftPaneSetupEl.classList.toggle('hidden', !isSetup);
+
+      leftTabInfoEl.classList.toggle('active', isInfo);
+      leftTabInfoEl.classList.toggle('text-slate-400', !isInfo);
+      leftTabInfoEl.querySelector('span').classList.toggle('text-[#4f8df5]', isInfo);
+
       leftTabGameEl.classList.toggle('active', isGame);
       leftTabGameEl.classList.toggle('text-slate-400', !isGame);
-      leftTabSetupEl.classList.toggle('active', !isGame);
-      leftTabSetupEl.classList.toggle('text-slate-400', isGame);
+      leftTabGameEl.querySelector('span').classList.toggle('text-[#4f8df5]', isGame);
+
+      leftTabSetupEl.classList.toggle('active', isSetup);
+      leftTabSetupEl.classList.toggle('text-slate-400', !isSetup);
+      leftTabSetupEl.querySelector('span').classList.toggle('text-[#4f8df5]', isSetup);
     }
 
     // =========================================================================
@@ -2045,8 +2059,8 @@ Choose the strongest legal move now.`;
 
       // RoChess-style glowing white active turn pill!
       if (topTurnPillEl && bottomTurnPillEl) {
-        topTurnPillEl.className = `flex-1 rounded-2xl px-4 py-2.5 flex items-center justify-between transition-all duration-200 ${isTopTurn ? 'ro-pill-active' : 'ro-pill-inactive'}`;
-        bottomTurnPillEl.className = `w-full sm:w-2/3 rounded-2xl px-4 py-2.5 flex items-center justify-between transition-all duration-200 ${isBotTurn ? 'ro-pill-active' : 'ro-pill-inactive'}`;
+        topTurnPillEl.className = `flex-1 rounded-xl px-3 py-2 flex items-center justify-between transition-all duration-200 ${isTopTurn ? 'ro-pill-active' : 'ro-pill-inactive'}`;
+        bottomTurnPillEl.className = `w-full rounded-xl px-3.5 py-2 flex items-center justify-between transition-all duration-200 ${isBotTurn ? 'ro-pill-active' : 'ro-pill-inactive'}`;
         topTurnLabelEl.textContent = game.game_over() ? 'OVER' : (isTopTurn ? (isAiBusy ? 'THINKING' : 'TO MOVE') : 'WAIT');
         bottomTurnLabelEl.textContent = game.game_over() ? 'OVER' : (isBotTurn ? (isAiBusy ? 'THINKING' : (mode === 'arena' ? 'TO MOVE' : 'YOUR TURN')) : 'WAIT');
       }
@@ -2162,6 +2176,7 @@ Choose the strongest legal move now.`;
     // =========================================================================
     // 7. EVENT LISTENERS
     // =========================================================================
+    leftTabInfoEl.addEventListener('click', () => switchLeftTab('info'));
     leftTabGameEl.addEventListener('click', () => switchLeftTab('game'));
     leftTabSetupEl.addEventListener('click', () => switchLeftTab('setup'));
 
