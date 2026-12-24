@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WebChess! — Gemini &amp; Stockfish Arena</title>
+  <title>Gemini & Stockfish Chess Arena</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Plus Jakarta Sans (clean rounded geometric style matching RoChess!) & JetBrains Mono -->
+  <!-- Inter & JetBrains Mono Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <!-- chess.js for full legal move validation, FEN, PGN, checkmate, stalemate, en passant, castling -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
   <script>
@@ -18,19 +18,14 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
           },
           colors: {
-            roBg: '#121317',
-            roPanel: '#1f2126',
-            roCard: '#292c33',
-            roCardHover: '#32363f',
-            roBorder: 'rgba(255, 255, 255, 0.08)',
-            roBlue: '#3b82f6',
-            roAccent: '#4f8df5',
-            roLavender: '#b4a2f8',
-            roLavenderDark: '#927de0',
+            boardLight: '#eeeed2',
+            boardDark: '#769656',
+            boardLightWood: '#f0d9b5',
+            boardDarkWood: '#b58863',
           }
         }
       }
@@ -38,426 +33,42 @@
   </script>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    body { background: #0f172a; color: #f8fafc; font-family: 'Inter', system-ui, sans-serif; }
+    /* Custom scrollbar for move list and logs */
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); border-radius: 9999px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.5); border-radius: 9999px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.7); }
 
-    body {
-      background-color: #111216;
-      background-image:
-        radial-gradient(circle at 50% 38%, rgba(56, 78, 122, 0.24) 0%, rgba(25, 32, 48, 0.14) 36%, rgba(17, 18, 22, 0) 70%),
-        radial-gradient(circle at 18% 20%, rgba(79, 70, 165, 0.10) 0%, rgba(17, 18, 22, 0) 45%),
-        radial-gradient(circle at 82% 75%, rgba(45, 76, 130, 0.10) 0%, rgba(17, 18, 22, 0) 50%);
-      color: #f3f5f8;
-      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-      min-height: 100vh;
-    }
-
-    /* Subtle star/dust ambient texture */
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      background-image:
-        radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px),
-        radial-gradient(rgba(160,185,255,0.04) 1px, transparent 1px);
-      background-size: 90px 90px, 140px 140px;
-      background-position: 0 0, 45px 60px;
-      opacity: 0.45;
-      z-index: 0;
-    }
-
-    /* Full-page ambient particle canvas & smooth cursor spotlight */
-    #bgParticles {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 0;
-    }
-    #cursorGlow {
-      position: fixed;
-      width: 560px;
-      height: 560px;
-      border-radius: 9999px;
-      pointer-events: none;
-      z-index: 0;
-      transform: translate(-50%, -50%);
-      background: radial-gradient(circle, rgba(79, 141, 245, 0.11) 0%, rgba(124, 98, 240, 0.05) 38%, rgba(17, 18, 22, 0) 70%);
-      will-change: left, top, opacity;
-      opacity: 0;
-      transition: opacity 400ms ease;
-    }
-
-    /* Slow breathing cosmic background shift */
-    @keyframes nebulaDrift {
-      0%, 100% { background-position: 50% 38%, 18% 20%, 82% 75%; }
-      50% { background-position: 53% 42%, 24% 16%, 76% 79%; }
-    }
-    body {
-      background-size: 130% 130%, 120% 120%, 120% 120%;
-      animation: nebulaDrift 18s ease-in-out infinite;
-    }
-
-    /* Staggered smooth entrance for the whole layout */
-    @keyframes pageReveal {
-      0% { opacity: 0; transform: translateY(10px) scale(0.99); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    header { animation: pageReveal 480ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-    main > aside { animation: pageReveal 560ms cubic-bezier(0.22, 1, 0.36, 1) 70ms both; }
-    main > section { animation: pageReveal 620ms cubic-bezier(0.22, 1, 0.36, 1) 130ms both; }
-
-    /* Smooth glass hover sheen & subtle elevation on panels/cards */
-    .ro-panel {
-      transition: border-color 280ms ease, box-shadow 360ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .ro-panel:hover {
-      border-color: rgba(255, 255, 255, 0.13);
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    }
-    .ro-inset {
-      transition: border-color 240ms ease, background-color 240ms ease, box-shadow 260ms ease;
-    }
-    .ro-inset:hover {
-      border-color: rgba(255, 255, 255, 0.11);
-      background: rgba(46, 50, 59, 0.92);
-    }
-
-    /* Tactile interpolated lift on buttons & strip icons */
-    .ro-btn, .ro-icon-btn, .ro-strip-btn {
-      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 200ms ease;
-    }
-    .ro-btn:hover:not(:disabled), .ro-icon-btn:hover:not(:disabled) {
-      transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-    }
-    .ro-strip-btn:hover {
-      transform: translateY(-1px) scale(1.06);
-    }
-
-    /* Smooth tactile button ripple & glass sheen */
-    button {
-      -webkit-tap-highlight-color: transparent;
-      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-                  background-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
-                  border-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
-                  color 180ms ease,
-                  box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
-                  filter 180ms ease;
-    }
-    button:not(:disabled):active {
-      transform: scale(0.95) translateY(0px) !important;
-      transition-duration: 90ms;
-    }
-    button:focus-visible {
-      outline: none;
-      box-shadow: 0 0 0 2px rgba(94, 160, 255, 0.72), 0 0 14px rgba(79, 141, 245, 0.32);
-    }
-
-    /* Subtle glass light-sweep on hover for pill & mode buttons (non-tooltip) */
-    .ro-btn:not([data-tooltip]),
-    .mode-btn,
-    #saveApiKeyBtn,
-    #overlayNewGameBtn {
-      position: relative;
-      overflow: hidden;
-    }
-    .ro-btn:not([data-tooltip])::after,
-    .mode-btn::after,
-    #saveApiKeyBtn::after,
-    #overlayNewGameBtn::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.14) 48%, transparent 76%);
-      transform: translateX(-120%);
-      transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
-      pointer-events: none;
-    }
-    .ro-btn:not([data-tooltip]):hover::after,
-    .mode-btn:hover::after,
-    #saveApiKeyBtn:hover::after,
-    #overlayNewGameBtn:hover::after {
-      transform: translateX(120%);
-    }
-
-    /* Expanding smooth click ripple */
-    .btn-ripple-host {
-      position: relative;
-      overflow: hidden;
-    }
-    .btn-ripple {
-      position: absolute;
-      border-radius: 9999px;
-      pointer-events: none;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.36) 0%, rgba(120, 172, 255, 0.18) 55%, rgba(255, 255, 255, 0) 100%);
-      transform: translate(-50%, -50%) scale(0);
-      animation: btnRippleAnim 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-      z-index: 2;
-    }
-    @keyframes btnRippleAnim {
-      0% { transform: translate(-50%, -50%) scale(0); opacity: 0.9; }
-      100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
-    }
-
-    /* Smooth magnetic hover glow on icon strip & circular dock buttons */
-    .ro-strip-btn:hover,
-    .ro-icon-btn:hover:not(:disabled) {
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.34), 0 0 12px rgba(79, 141, 245, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-    }
-
-    /* Smooth glossy top header shimmer */
-    header {
-      transition: background-color 280ms ease, border-color 280ms ease, box-shadow 280ms ease;
-    }
-    header:hover {
-      border-bottom-color: rgba(255, 255, 255, 0.1);
-    }
-
-    /* Subtle hover highlight on move history rows */
-    #moveHistory > div {
-      transition: background-color 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    #moveHistory > div:hover {
-      transform: translateX(2px);
-    }
-
-    header, main, #toast { position: relative; z-index: 1; }
-
-    /* RoChess Glass Panels */
-    .ro-panel {
-      background: rgba(31, 33, 39, 0.94);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-      border-radius: 18px;
-      backdrop-filter: blur(10px);
-    }
-
-    .ro-inset {
-      background: rgba(42, 45, 53, 0.88);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 12px;
-    }
-
-    .ro-pill-active {
-      background: #f5f7fb;
-      color: #14161b;
-      box-shadow: 0 0 0 2px #5ea0ff, 0 0 18px rgba(79, 141, 245, 0.48), 0 4px 12px rgba(0, 0, 0, 0.35);
-    }
-
-    .ro-pill-inactive {
-      background: rgba(42, 45, 53, 0.92);
-      color: rgba(235, 240, 248, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-    }
-
-    .ro-btn {
-      background: rgba(49, 53, 62, 0.95);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      color: #e8ecf4;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
-      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
-    }
-    .ro-btn:hover:not(:disabled) {
-      background: rgba(64, 69, 81, 0.98);
-      border-color: rgba(255, 255, 255, 0.14);
-    }
-    .ro-btn:active:not(:disabled) {
-      transform: scale(0.96);
-    }
-
-    .ro-icon-btn {
-      background: rgba(54, 58, 67, 0.95);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      color: #e5e9f0;
-      border-radius: 9999px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms ease, color 150ms ease;
-    }
-    .ro-icon-btn:hover:not(:disabled) {
-      background: rgba(74, 80, 94, 0.98);
-      color: #ffffff;
-    }
-    .ro-icon-btn:active:not(:disabled) {
-      transform: scale(0.94);
-    }
-
-    /* Custom RoChess-style instant hover tooltips */
-    [data-tooltip] {
-      position: relative;
-    }
-    [data-tooltip]::before,
-    [data-tooltip]::after {
-      position: absolute;
-      left: 50%;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 60;
-    }
-    [data-tooltip]::before {
-      content: attr(data-tooltip);
-      white-space: nowrap;
-      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      color: #f4f6fa;
-      background: rgba(24, 27, 33, 0.96);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      padding: 5px 10px;
-      border-radius: 9px;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(8px);
-    }
-    [data-tooltip]::after {
-      content: '';
-      border: 5px solid transparent;
-    }
-
-    /* Bottom placement (default for top header bar buttons) */
-    [data-tooltip][data-tooltip-pos="bottom"]::before {
-      top: calc(100% + 10px);
-      transform: translate(-50%, -4px) scale(0.96);
-    }
-    [data-tooltip][data-tooltip-pos="bottom"]::after {
-      top: calc(100% + 1px);
-      border-bottom-color: rgba(24, 27, 33, 0.96);
-      transform: translate(-50%, -4px);
-    }
-    [data-tooltip][data-tooltip-pos="bottom"]:hover::before,
-    [data-tooltip][data-tooltip-pos="bottom"]:focus-visible::before {
-      opacity: 1;
-      transform: translate(-50%, 0) scale(1);
-    }
-    [data-tooltip][data-tooltip-pos="bottom"]:hover::after,
-    [data-tooltip][data-tooltip-pos="bottom"]:focus-visible::after {
-      opacity: 1;
-      transform: translate(-50%, 0);
-    }
-
-    /* Top placement (for bottom action dock buttons) */
-    [data-tooltip][data-tooltip-pos="top"]::before {
-      bottom: calc(100% + 10px);
-      transform: translate(-50%, 4px) scale(0.96);
-    }
-    [data-tooltip][data-tooltip-pos="top"]::after {
-      bottom: calc(100% + 1px);
-      border-top-color: rgba(24, 27, 33, 0.96);
-      transform: translate(-50%, 4px);
-    }
-    [data-tooltip][data-tooltip-pos="top"]:hover::before,
-    [data-tooltip][data-tooltip-pos="top"]:focus-visible::before {
-      opacity: 1;
-      transform: translate(-50%, 0) scale(1);
-    }
-    [data-tooltip][data-tooltip-pos="top"]:hover::after,
-    [data-tooltip][data-tooltip-pos="top"]:focus-visible::after {
-      opacity: 1;
-      transform: translate(-50%, 0);
-    }
-
-    /* Top center icon pill strip */
-    .ro-top-strip {
-      background: rgba(34, 36, 42, 0.92);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 9999px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
-    }
-    .ro-strip-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 9999px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: rgba(226, 232, 240, 0.65);
-      transition: background-color 150ms ease, color 150ms ease, transform 140ms ease;
-    }
-    .ro-strip-btn:hover {
-      color: #ffffff;
-      background: rgba(255, 255, 255, 0.08);
-    }
-    .ro-strip-btn.active {
-      background: rgba(255, 255, 255, 0.16);
-      color: #ffffff;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
-    }
-
-    /* Custom scrollbar */
-    .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
-    .custom-scroll::-webkit-scrollbar-track { background: rgba(15, 17, 22, 0.35); border-radius: 9999px; }
-    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.32); border-radius: 9999px; }
-    .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.55); }
-
-    /* Board Container & Squares */
-    .ro-board-frame {
-      border-radius: 14px;
-      border: 2px solid rgba(255, 255, 255, 0.12);
-      box-shadow:
-        0 20px 55px rgba(0, 0, 0, 0.6),
-        0 0 0 1px rgba(0, 0, 0, 0.5),
-        0 0 70px rgba(72, 108, 168, 0.14);
-      overflow: hidden;
-      background: #23262e;
-    }
-
+    /* Board square styles */
     .square {
       position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
       aspect-ratio: 1 / 1;
-      transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1), transform 150ms ease;
+      transition: background-color 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms ease;
     }
-    .square:hover { z-index: 5; }
-
-    /* Chunky bold RoChess vector pieces */
+    .square:hover {
+      z-index: 5;
+    }
     .piece-svg {
-      width: 86%;
-      height: 86%;
+      width: 84%;
+      height: 84%;
       cursor: grab;
-      transition: transform 170ms cubic-bezier(0.22, 1, 0.36, 1), filter 170ms ease;
-      filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.38));
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), filter 180ms ease;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
       z-index: 10;
       will-change: transform;
     }
     .piece-svg:hover {
-      transform: translateY(-2.5px) scale(1.05);
-      filter: drop-shadow(0 7px 6px rgba(0, 0, 0, 0.44));
+      transform: translateY(-2px) scale(1.04);
+      filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.38));
     }
     .piece-svg:active {
       cursor: grabbing;
-      transform: scale(1.13) translateY(-4px);
-      filter: drop-shadow(0 11px 10px rgba(0, 0, 0, 0.5));
-    }
-
-    .drag-piece-float {
-      position: fixed;
-      pointer-events: none;
-      z-index: 9999;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: transparent !important;
-      will-change: left, top, transform;
-      transform: translate(-50%, -50%) scale(1.14);
-      filter: drop-shadow(0 12px 12px rgba(0, 0, 0, 0.48));
-    }
-    .drag-piece-float svg {
-      width: 86%;
-      height: 86%;
-      display: block;
-      background: transparent !important;
-    }
-    [data-piece-draggable="true"] {
-      touch-action: none;
-      cursor: grab;
-    }
-    [data-piece-draggable="true"]:active {
-      cursor: grabbing;
+      transform: scale(1.12) translateY(-3px);
+      filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.45));
     }
     .piece-ghost {
       position: absolute;
@@ -467,7 +78,7 @@
       align-items: center;
       justify-content: center;
       will-change: transform, opacity;
-      transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
     }
     .piece-capture-fade {
       position: absolute;
@@ -476,222 +87,100 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      animation: captureFadeOut 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: captureFadeOut 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     @keyframes captureFadeOut {
       0% { opacity: 1; transform: scale(1); }
-      100% { opacity: 0; transform: scale(0.68); }
+      100% { opacity: 0; transform: scale(0.72); }
     }
     @keyframes pieceSettle {
-      0% { transform: scale(1.12); }
-      55% { transform: scale(0.95); }
+      0% { transform: scale(1.1); }
+      55% { transform: scale(0.96); }
       100% { transform: scale(1); }
     }
     .piece-settle {
-      animation: pieceSettle 210ms cubic-bezier(0.22, 1, 0.36, 1);
+      animation: pieceSettle 220ms cubic-bezier(0.22, 1, 0.36, 1);
     }
-
-    /* Legal move indicators matching RoChess clean style */
     .legal-dot {
       position: absolute;
       width: 28%;
       height: 28%;
       border-radius: 9999px;
-      background: rgba(20, 24, 34, 0.32);
-      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      background: rgba(15, 23, 42, 0.28);
       pointer-events: none;
       z-index: 20;
-      animation: indicatorPop 150ms cubic-bezier(0.22, 1, 0.36, 1);
+      animation: indicatorPop 160ms cubic-bezier(0.22, 1, 0.36, 1);
     }
     .legal-ring {
       position: absolute;
       width: 88%;
       height: 88%;
       border-radius: 9999px;
-      border: 5px solid rgba(20, 24, 34, 0.32);
-      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+      border: 5px solid rgba(15, 23, 42, 0.28);
       pointer-events: none;
       z-index: 20;
-      animation: indicatorPop 170ms cubic-bezier(0.22, 1, 0.36, 1);
+      animation: indicatorPop 180ms cubic-bezier(0.22, 1, 0.36, 1);
     }
     @keyframes indicatorPop {
-      0% { opacity: 0; transform: scale(0.6); }
+      0% { opacity: 0; transform: scale(0.65); }
       100% { opacity: 1; transform: scale(1); }
     }
-
     @keyframes checkPulse {
       0%, 100% { box-shadow: inset 0 0 0 0 rgba(239, 68, 68, 0.9), inset 0 0 18px rgba(239, 68, 68, 0.45); }
-      50% { box-shadow: inset 0 0 0 3px rgba(254, 202, 202, 0.9), inset 0 0 28px rgba(239, 68, 68, 0.8); }
+      50% { box-shadow: inset 0 0 0 3px rgba(254, 202, 202, 0.85), inset 0 0 26px rgba(239, 68, 68, 0.75); }
     }
-    .square-check { animation: checkPulse 1.25s ease-in-out infinite; }
-
+    .square-check {
+      animation: checkPulse 1.3s ease-in-out infinite;
+    }
     .eval-bar-fill {
-      transition: height 520ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition: height 550ms cubic-bezier(0.22, 1, 0.36, 1);
       will-change: height;
     }
-
     @keyframes fadeSlideIn {
-      0% { opacity: 0; transform: translateY(7px); }
+      0% { opacity: 0; transform: translateY(8px); }
       100% { opacity: 1; transform: translateY(0); }
     }
     .animate-fade-slide-in {
-      animation: fadeSlideIn 240ms cubic-bezier(0.22, 1, 0.36, 1);
+      animation: fadeSlideIn 260ms cubic-bezier(0.22, 1, 0.36, 1);
     }
-
     @keyframes modalPopIn {
       0% { opacity: 0; transform: scale(0.92); }
       100% { opacity: 1; transform: scale(1); }
     }
     .modal-pop-in {
-      animation: modalPopIn 210ms cubic-bezier(0.22, 1, 0.36, 1);
+      animation: modalPopIn 220ms cubic-bezier(0.22, 1, 0.36, 1);
     }
-
     @keyframes toastIn {
       0% { opacity: 0; transform: translateY(10px) scale(0.96); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
     .toast-animate {
-      animation: toastIn 200ms cubic-bezier(0.22, 1, 0.36, 1);
+      animation: toastIn 220ms cubic-bezier(0.22, 1, 0.36, 1);
     }
-
     details[open] > *:not(summary) {
-      animation: fadeSlideIn 200ms cubic-bezier(0.22, 1, 0.36, 1);
+      animation: fadeSlideIn 220ms cubic-bezier(0.22, 1, 0.36, 1);
     }
-
+    button:not(:disabled) {
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+    }
+    button:not(:disabled):active {
+      transform: scale(0.97);
+    }
     .coord-label {
       position: absolute;
-      font-size: 0.63rem;
-      font-weight: 800;
+      font-size: 0.62rem;
+      font-weight: 700;
       line-height: 1;
       pointer-events: none;
-      opacity: 0.85;
-      letter-spacing: -0.02em;
+      opacity: 0.75;
     }
     .coord-rank { top: 4px; left: 5px; }
-    .coord-file { bottom: 3px; right: 5px; }
-
+    .coord-file { bottom: 4px; right: 5px; }
     @keyframes pulseSoft {
       0%, 100% { opacity: 1; }
       50% { opacity: 0.45; }
     }
-    .animate-pulse-soft { animation: pulseSoft 1.35s ease-in-out infinite; }
-
-    .ro-input {
-      background: #17191e;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: #f1f5f9;
-      border-radius: 10px;
-      transition: border-color 150ms ease, box-shadow 150ms ease;
-    }
-    .ro-input:focus {
-      outline: none;
-      border-color: #4f8df5;
-      box-shadow: 0 0 0 2px rgba(79, 141, 245, 0.22);
-    }
-
-    /* Ambient board aura that smoothly interpolates tint based on eval/turn */
-    .ro-board-aura {
-      position: relative;
-      border-radius: 18px;
-      padding: 2px;
-      transition: box-shadow 700ms cubic-bezier(0.22, 1, 0.36, 1);
-      box-shadow: 0 0 80px rgba(79, 141, 245, 0.12);
-    }
-
-    /* Smooth hover sheen on playable squares */
-    .square::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background: rgba(255, 255, 255, 0);
-      transition: background-color 160ms ease, box-shadow 160ms ease;
-      z-index: 4;
-    }
-    .square:hover::after {
-      background: rgba(255, 255, 255, 0.08);
-    }
-    .square.drag-over::after {
-      background: rgba(180, 162, 248, 0.24);
-      box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.72);
-    }
-
-    /* Active turn pill subtle breathing glow */
-    @keyframes activePillGlow {
-      0%, 100% {
-        box-shadow: 0 0 0 2px #5ea0ff, 0 0 16px rgba(79, 141, 245, 0.42), 0 4px 12px rgba(0, 0, 0, 0.32);
-      }
-      50% {
-        box-shadow: 0 0 0 2px #84b8ff, 0 0 24px rgba(96, 165, 250, 0.62), 0 4px 14px rgba(0, 0, 0, 0.36);
-      }
-    }
-    .ro-pill-active {
-      animation: activePillGlow 2.4s ease-in-out infinite;
-    }
-
-    /* Smooth pane fade-slide transition */
-    @keyframes paneEnter {
-      0% { opacity: 0; transform: translateY(6px) scale(0.992); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    .pane-enter {
-      animation: paneEnter 240ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    /* Sliding glass pill inside Segmented Tab Bar */
-    .ro-tab-bar {
-      position: relative;
-    }
-    .ro-tab-indicator {
-      position: absolute;
-      top: 3px;
-      bottom: 3px;
-      left: 3px;
-      width: calc((100% - 6px) / 3);
-      border-radius: 9999px;
-      background: linear-gradient(180deg, rgba(78, 84, 98, 0.98) 0%, rgba(58, 63, 75, 0.98) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.16);
-      transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
-      pointer-events: none;
-      z-index: 0;
-    }
-    .ro-tab-btn {
-      position: relative;
-      z-index: 1;
-    }
-    .ro-tab-btn.active {
-      background: transparent !important;
-      box-shadow: none !important;
-    }
-
-    /* Spring-interpolated floating dragged SVG piece */
-    .drag-piece-float {
-      will-change: transform;
-      transform-origin: center center;
-      transition: none;
-    }
-    .drag-piece-float.snap-back {
-      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
-    }
-
-    /* Segmented tab styling inside left panel */
-    .ro-tab-bar {
-      background: rgba(17, 19, 24, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.05);
-      border-radius: 9999px;
-      padding: 3px;
-    }
-    .ro-tab-btn {
-      border-radius: 9999px;
-      transition: background-color 160ms ease, color 160ms ease;
-    }
-    .ro-tab-btn.active {
-      background: rgba(65, 70, 82, 0.96);
-      color: #ffffff;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.28);
-    }
-
+    .animate-pulse-soft { animation: pulseSoft 1.4s ease-in-out infinite; }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -701,525 +190,340 @@
     }
   </style>
 </head>
-<body class="flex flex-col">
-  <!-- Whole-page ambient cosmic particles & smooth cursor spotlight -->
-  <canvas id="bgParticles" aria-hidden="true"></canvas>
-  <div id="cursorGlow" aria-hidden="true"></div>
-  <!-- Shared piece shading gradients (always present even if pawns are captured) -->
-  <svg width="0" height="0" class="absolute pointer-events-none" aria-hidden="true">
-    <defs>
-      <linearGradient id="wGrad" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#ffffff"/>
-        <stop offset="68%" stop-color="#edf1f7"/>
-        <stop offset="100%" stop-color="#cfd8e6"/>
-      </linearGradient>
-      <linearGradient id="bGrad" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#585d68"/>
-        <stop offset="55%" stop-color="#3c404a"/>
-        <stop offset="100%" stop-color="#282b33"/>
-      </linearGradient>
-    </defs>
-  </svg>
+<body class="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
 
-  <!-- Top RoChess!-Style Navigation Bar -->
-  <header class="w-full sticky top-0 z-30 bg-[#121318]/90 backdrop-blur-md border-b border-white/[0.06]">
-    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
-
-      <!-- Left: WebChess! Brand Pill -->
-      <div class="flex items-center gap-2.5 flex-shrink-0">
-        <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-[#20232a] border border-white/[0.08] shadow-md">
-          <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-[#2d6ae5] to-[#1d4cb8] flex items-center justify-center shadow-inner">
-            <!-- Crisp white Rook badge icon matching RoChess! -->
-            <svg viewBox="0 0 24 24" class="w-4 h-4 fill-white" aria-hidden="true">
-              <path d="M5 4h3v2h2V4h4v2h2V4h3v4l-2 2v8l2 2v1H5v-1l2-2v-8L5 8V4z"/>
-            </svg>
-          </div>
-          <h1 class="text-sm sm:text-[15px] font-extrabold tracking-tight text-white leading-none pr-0.5">
-            WebChess<span class="text-[#4f8df5]">!</span>
+  <!-- Top Navigation Header -->
+  <header class="w-full border-b border-slate-800/80 bg-slate-900/70 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-lg shadow-emerald-900/30 text-lg font-bold">
+          ♞
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold tracking-tight text-white flex items-center gap-2">
+            Chess Arena
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+              Gemini + Stockfish
+            </span>
           </h1>
+          <p class="text-[11px] text-slate-400">Live Stockfish Evaluation &amp; Structured AI Move Protocol</p>
         </div>
       </div>
 
-      <!-- Center: Floating Icon Tool Strip (matching RoChess top pill bar) -->
-      <nav class="hidden md:flex items-center gap-1 px-2 py-1 ro-top-strip" aria-label="Quick tools">
-        <button type="button" id="stripTabGame" class="ro-strip-btn active" data-tooltip="Open Game Panel" data-tooltip-pos="bottom" aria-label="Open Game Panel">
-          <svg viewBox="0 0 24 24" class="w-4 h-4 fill-current"><path d="M12 2a3 3 0 0 0-3 3c0 1.2.7 2.2 1.7 2.7C9.1 8.8 8 10.6 8 12.6c0 1.6.7 3 1.8 3.9L7 21h10l-2.8-4.5c1.1-.9 1.8-2.3 1.8-3.9 0-2-1.1-3.8-2.7-4.9 1-.5 1.7-1.5 1.7-2.7a3 3 0 0 0-3-3z"/></svg>
-        </button>
-        <button type="button" id="stripFlipBtn" class="ro-strip-btn" data-tooltip="Flip Board" data-tooltip-pos="bottom" aria-label="Flip Board">
-          <svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg>
-        </button>
-        <button type="button" id="stripHintBtn" class="ro-strip-btn" data-tooltip="Get Stockfish Hint" data-tooltip-pos="bottom" aria-label="Get Stockfish Hint">
-          <svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2h6c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/></svg>
-        </button>
-        <button type="button" id="stripThemeBtn" class="ro-strip-btn" data-tooltip="Cycle Board Theme" data-tooltip-pos="bottom" aria-label="Cycle Board Theme">
-          <svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
-        </button>
-        <button type="button" id="stripThinkingBtn" class="ro-strip-btn" data-tooltip="View Gemini's Thinking" data-tooltip-pos="bottom" aria-label="View Gemini's Thinking">
-          <svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3z"/></svg>
-        </button>
-        <button type="button" id="stripLogBtn" class="ro-strip-btn" data-tooltip="Open Protocol Log" data-tooltip-pos="bottom" aria-label="Open Protocol Log">
-          <svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
-        </button>
-        <button type="button" id="stripSetupBtn" class="ro-strip-btn" data-tooltip="API Key & Model Settings" data-tooltip-pos="bottom" aria-label="API Key & Model Settings">
-          <svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09c-.658.003-1.25.396-1.51 1z"/></svg>
-        </button>
-      </nav>
-
-      <!-- Right: Engine Status & Theme Toggle -->
-      <div class="flex items-center gap-2 flex-shrink-0">
-        <span id="engineBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-semibold bg-[#22252c] border border-white/[0.08] text-slate-200">
+      <!-- Status & Theme Controls -->
+      <div class="flex items-center gap-2">
+        <span id="engineBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-800 border border-slate-700 text-slate-300">
           <span id="engineDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
           <span id="engineStatusText">Stockfish Ready</span>
         </span>
-        <button id="themeToggleBtn" class="px-2.5 py-1.5 rounded-full text-[11px] font-semibold ro-btn">
-          Board: RoChess
+        <button id="themeToggleBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
+          Board: Emerald
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Main 2-Column RoChess! Arena (Unified Left Info/Game/Setup Panel + Hero Board) -->
-  <main class="flex-1 max-w-[1320px] w-full mx-auto px-3 sm:px-5 py-4 lg:py-5 grid grid-cols-1 lg:grid-cols-[345px_minmax(0,1fr)] gap-5 items-start">
+  <!-- Main Responsive Arena -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col lg:flex-row gap-5 items-start justify-center">
 
-    <!-- =================================================================== -->
-    <!-- LEFT SIDEBAR PANEL (RoChess Game / Setup / Thinking + Action Dock)  -->
-    <!-- =================================================================== -->
-    <aside class="ro-panel flex flex-col overflow-hidden lg:h-[calc(100vh-92px)] lg:min-h-[620px] lg:max-h-[780px]">
-      <!-- Top Segmented Tabs -->
-      <div class="p-3 pb-2">
-        <div class="ro-tab-bar grid grid-cols-3 gap-1">
-          <div id="leftTabIndicator" class="ro-tab-indicator" style="transform: translateX(0%);"></div>
-          <button id="leftTabInfo" type="button" class="ro-tab-btn active py-1.5 text-xs font-bold flex items-center justify-center gap-1">
-            <span class="text-[#4f8df5]">ℹ</span> Info
-          </button>
-          <button id="leftTabGame" type="button" class="ro-tab-btn py-1.5 text-xs font-bold text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1">
-            <span>♟</span> Game
-          </button>
-          <button id="leftTabSetup" type="button" class="ro-tab-btn py-1.5 text-xs font-bold text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1">
-            <span>⚙</span> Setup
-          </button>
-        </div>
-
-        <!-- Subtle status subtitle line (matches "Amar Opening" in RoChess) -->
-        <div class="mt-2.5 px-1 flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2 min-w-0">
-            <span id="turnIndicatorDot" class="w-2.5 h-2.5 rounded-full bg-white border border-slate-500 flex-shrink-0"></span>
-            <span id="gameStatusText" class="text-[12px] font-semibold text-slate-300 truncate">White to move</span>
+    <!-- Left Column: Eval Bar + Chessboard + Player Bars -->
+    <section class="w-full lg:w-auto flex flex-col items-center gap-2.5 flex-shrink-0">
+      <!-- Top Player Bar -->
+      <div class="w-full max-w-[560px] flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900 border border-slate-800">
+        <div class="flex items-center gap-2.5">
+          <div id="topAvatar" class="w-8 h-8 rounded-lg bg-indigo-600/25 border border-indigo-500/40 flex items-center justify-center text-sm">🤖</div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="topPlayerName" class="text-xs sm:text-sm font-semibold text-white">Gemini 3.5 Flash Lite</span>
+              <span id="topThinking" class="hidden text-[10px] font-semibold px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 animate-pulse-soft">Thinking…</span>
+            </div>
+            <div id="topCaptured" class="flex items-center gap-0.5 text-xs min-h-[16px] text-slate-300"></div>
           </div>
-          <span id="evalDepthBadge" class="text-[10px] font-mono text-slate-400 flex-shrink-0">depth —</span>
         </div>
+        <div id="topMaterialBadge" class="text-[11px] font-mono font-semibold text-emerald-400"></div>
       </div>
 
-      <!-- Scrollable Inner Content -->
-      <div class="flex-1 overflow-y-auto custom-scroll px-3 pb-3 space-y-2.5">
-
-        <!-- INFO TAB CONTENT (Players, Live Turn Pills & PGN Move History) -->
-        <div id="leftPaneInfo" class="flex flex-col gap-2.5 h-full">
-          <!-- Top Turn Pill + Mini Eval -->
-          <div class="flex items-center gap-2 flex-shrink-0">
-            <div class="ro-inset px-3 py-2 flex items-center justify-center gap-1.5 text-[11px] font-bold text-slate-200 flex-shrink-0">
-              <span class="opacity-75">Eval</span>
-              <span id="topEvalMini" class="font-mono text-white">0.0</span>
-            </div>
-            <div id="topTurnPill" class="flex-1 rounded-xl px-3 py-2 flex items-center justify-between ro-pill-inactive transition-all duration-200">
-              <span class="text-[10px] font-bold uppercase tracking-wider opacity-75">Top</span>
-              <span id="topTurnLabel" class="font-mono text-xs font-extrabold tracking-tight">WAIT</span>
-            </div>
-          </div>
-
-          <!-- Unified Players + PGN Card -->
-          <div class="ro-inset flex-1 flex flex-col overflow-hidden p-3 gap-2.5 min-h-[300px]">
-            <!-- Top Player Row -->
-            <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-white/[0.07] flex-shrink-0">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <div id="topAvatar" class="w-10 h-10 rounded-xl bg-[#2c5bd4]/25 border border-[#4f8df5]/35 flex items-center justify-center text-base shadow-inner flex-shrink-0">🤖</div>
-                <div class="min-w-0">
-                  <div class="flex items-center gap-1.5">
-                    <span id="topPlayerName" class="text-xs font-bold text-white truncate">Gemini 3.5 Flash Lite</span>
-                    <span id="topThinking" class="hidden text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-[#2c5bd4]/35 text-blue-200 animate-pulse-soft flex-shrink-0">Thinking…</span>
-                  </div>
-                  <div id="topCaptured" class="flex items-center gap-0.5 text-xs min-h-[16px] text-slate-300 mt-0.5"></div>
-                </div>
-              </div>
-              <div id="topMaterialBadge" class="text-xs font-mono font-extrabold text-emerald-400 flex-shrink-0"></div>
-            </div>
-
-            <!-- Move History (PGN) -->
-            <div class="flex-1 flex flex-col min-h-0">
-              <div class="flex items-center justify-between mb-1.5 px-0.5 flex-shrink-0">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Moves (PGN)</span>
-                <button id="copyPgnBtn" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ro-btn">
-                  Copy PGN
-                </button>
-              </div>
-              <div id="moveHistory" class="custom-scroll overflow-y-auto flex-1 pr-1 text-[12px] font-mono space-y-1">
-                <div class="text-slate-500 text-[11px] italic py-8 text-center">No moves played yet.</div>
-              </div>
-            </div>
-
-            <!-- Bottom Player Row -->
-            <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-white/[0.07] flex-shrink-0">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <div id="bottomAvatar" class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/35 flex items-center justify-center text-base shadow-inner flex-shrink-0">👤</div>
-                <div class="min-w-0">
-                  <div class="flex items-center gap-1.5">
-                    <span id="bottomPlayerName" class="text-xs font-bold text-white truncate">You (White)</span>
-                    <span id="bottomThinking" class="hidden text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-emerald-500/25 text-emerald-200 animate-pulse-soft flex-shrink-0">Thinking…</span>
-                  </div>
-                  <div id="bottomCaptured" class="flex items-center gap-0.5 text-xs min-h-[16px] text-slate-300 mt-0.5"></div>
-                </div>
-              </div>
-              <div id="bottomMaterialBadge" class="text-xs font-mono font-extrabold text-emerald-400 flex-shrink-0"></div>
-            </div>
-          </div>
-
-          <!-- Bottom Turn Pill -->
-          <div class="flex-shrink-0">
-            <div id="bottomTurnPill" class="w-full rounded-xl px-3.5 py-2 flex items-center justify-between ro-pill-active transition-all duration-200">
-              <span class="text-[10px] font-bold uppercase tracking-wider opacity-75">Bottom</span>
-              <span id="bottomTurnLabel" class="font-mono text-xs font-extrabold tracking-tight">YOUR TURN</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- GAME TAB CONTENT -->
-        <div id="leftPaneGame" class="hidden space-y-2.5">
-          <!-- Opponent Mode Cards (styled like RoChess task rows) -->
-          <div class="ro-inset p-2.5 space-y-2">
-            <div class="flex items-center justify-between px-0.5">
-              <span class="text-[11px] font-bold text-slate-200">Match Mode</span>
-              <span class="text-[10px] text-slate-400">Select opponent</span>
-            </div>
-            <div class="grid grid-cols-3 gap-1.5">
-              <button data-mode="gemini" class="mode-btn px-1.5 py-2 rounded-xl text-[11px] font-bold border transition bg-[#2c5bd4]/30 border-[#4f8df5]/70 text-blue-100">
-                vs Gemini
-              </button>
-              <button data-mode="stockfish" class="mode-btn px-1.5 py-2 rounded-xl text-[11px] font-bold border transition bg-[#1b1d23] border-white/[0.08] text-slate-300 hover:bg-[#242730]">
-                vs Stockfish
-              </button>
-              <button data-mode="arena" class="mode-btn px-1.5 py-2 rounded-xl text-[11px] font-bold border transition bg-[#1b1d23] border-white/[0.08] text-slate-300 hover:bg-[#242730]">
-                SF vs Gemini
-              </button>
-            </div>
-            <div class="grid grid-cols-2 gap-2 pt-0.5">
-              <div>
-                <label class="block text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-1">Your Color</label>
-                <select id="playerColorSelect" class="w-full ro-input px-2 py-1.5 text-[11px] font-semibold">
-                  <option value="w">Play as White</option>
-                  <option value="b">Play as Black</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-1">Stockfish Depth</label>
-                <select id="stockfishDepthSelect" class="w-full ro-input px-2 py-1.5 text-[11px] font-semibold">
-                  <option value="1">Depth 1 (Beginner)</option>
-                  <option value="2">Depth 2 (Casual)</option>
-                  <option value="3" selected>Depth 3 (Club)</option>
-                  <option value="6">Depth 6 (Strong)</option>
-                  <option value="10">Depth 10 (Master)</option>
-                </select>
-              </div>
-            </div>
-          </div>
-
-          <!-- AI Commentary & Hint Banner (styled like RoChess task row) -->
-          <div class="ro-inset p-3 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold text-slate-100 flex items-center gap-1.5">
-                <span class="w-5 h-5 rounded-md bg-blue-500/20 text-[#60a5fa] flex items-center justify-center text-[11px]">✨</span>
-                Commentary
-              </span>
-              <span id="evalReadoutPill" class="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#1a1c22] border border-white/[0.08] text-slate-200">
-                Eval: 0.00
-              </span>
-            </div>
-            <p id="aiThoughtText" class="text-[11.5px] text-slate-300 leading-relaxed min-h-[32px]">
-              Make your first move or ask Stockfish for a hint. When Gemini plays, its brief tactical thought appears here.
-            </p>
-            <div id="hintBanner" class="hidden pt-2 border-t border-white/[0.07] flex items-center justify-between text-[11px]">
-              <span class="text-amber-300 font-semibold">💡 Best: <strong id="hintMoveText" class="font-mono"></strong></span>
-              <button id="clearHintBtn" class="text-[10px] text-slate-400 hover:text-white font-semibold">Dismiss</button>
-            </div>
-          </div>
-
-          <!-- Dedicated Gemini's Thinking & Ideas Box -->
-          <div id="thinkingCardAnchor" class="ro-inset p-3 border border-[#4f8df5]/25 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-bold text-blue-100 flex items-center gap-1.5">
-                <span class="w-5 h-5 rounded-md bg-[#2c5bd4]/30 text-blue-300 flex items-center justify-center text-[10px]">🧠</span>
-                Gemini's Thinking
-              </span>
-              <span id="geminiThinkingBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-[#1a1c22] border border-white/[0.08] text-slate-300">
-                <span id="geminiThinkingDot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-                <span id="geminiThinkingStatus">Idle</span>
-              </span>
-            </div>
-
-            <div class="flex items-center justify-between gap-2">
-              <div class="inline-flex rounded-full bg-[#17191e] border border-white/[0.07] p-0.5">
-                <button id="thinkingTabLatest" type="button" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#2c5bd4]/35 text-blue-100 border border-[#4f8df5]/50 transition">
-                  Latest
-                </button>
-                <button id="thinkingTabAll" type="button" class="px-2 py-0.5 rounded-full text-[10px] font-bold text-slate-400 hover:text-slate-200 border border-transparent transition">
-                  History (<span id="thinkingHistoryCount">0</span>)
-                </button>
-              </div>
-              <button id="clearThinkingBtn" type="button" class="text-[10px] font-semibold text-slate-400 hover:text-rose-300 transition">Clear</button>
-            </div>
-
-            <!-- Live Analyzing Indicator -->
-            <div id="geminiAnalyzingState" class="hidden rounded-xl bg-blue-950/45 border border-[#4f8df5]/35 p-2.5">
-              <div class="flex items-center gap-2 text-[11px] font-medium text-blue-100">
-                <span class="w-2 h-2 rounded-full bg-[#60a5fa] animate-pulse-soft flex-shrink-0"></span>
-                <span>Gemini is studying the board… evaluating candidate moves and plans.</span>
-              </div>
-            </div>
-
-            <!-- Thoughts Display Area -->
-            <div id="geminiThinkingContent" class="custom-scroll max-h-56 overflow-y-auto space-y-2">
-              <div class="rounded-xl bg-[#181a20] border border-white/[0.06] p-2.5 text-[11px] text-slate-400 leading-relaxed">
-                Gemini's conversational thoughts, candidate moves, key ideas, and next plan will appear here during and after every move.
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- SETUP TAB CONTENT (API Key, Model Override, Protocol Log) -->
-        <div id="leftPaneSetup" class="hidden space-y-2.5">
-          <!-- Gemini API Key Card -->
-          <div class="ro-inset p-3 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <label for="geminiApiKeyInput" class="text-[11px] font-bold text-slate-100">Gemini API Key</label>
-              <span id="apiKeyStatusBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-amber-500/15 border border-amber-500/30 text-amber-300">
-                <span id="apiKeyStatusDot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-                <span id="apiKeyStatusText">No Key — Set Key</span>
-              </span>
-            </div>
-            <div class="relative">
-              <input id="geminiApiKeyInput" type="password" placeholder="Paste Gemini API key (AIza...)" autocomplete="off" class="w-full ro-input pl-2.5 pr-8 py-1.5 text-[11px] font-mono placeholder-slate-500" />
-              <button id="toggleApiKeyBtn" type="button" title="Show/Hide API key" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs transition" aria-label="Toggle API key visibility">
-                👁
-              </button>
-            </div>
-            <div class="grid grid-cols-2 gap-1.5">
-              <button id="saveApiKeyBtn" type="button" class="py-1.5 rounded-xl bg-[#2f6fe4] hover:bg-[#3b7bf0] text-white text-[11px] font-bold transition">
-                Save Key
-              </button>
-              <button id="clearApiKeyBtn" type="button" class="py-1.5 rounded-xl ro-btn text-[11px] font-bold">
-                Clear
-              </button>
-            </div>
-            <p class="text-[10px] text-slate-400 leading-snug">
-              Stored locally in your browser (<code class="text-slate-300">localStorage</code>) only — never sent anywhere except Google's Gemini API.
-            </p>
-          </div>
-
-          <!-- Collapsible Gemini Model Override -->
-          <details class="ro-inset p-3 group" open>
-            <summary class="text-[11px] font-bold text-slate-200 cursor-pointer select-none flex items-center justify-between">
-              <span>Gemini Model Settings</span>
-              <span class="text-[10px] text-slate-400 group-open:rotate-180 transition-transform">▼</span>
-            </summary>
-            <div class="mt-2.5 pt-2.5 border-t border-white/[0.07] space-y-1.5">
-              <label class="block text-[10px] font-semibold text-slate-400">Target Model Name (optional override)</label>
-              <input id="geminiModelInput" type="text" value="gemini-3-flash-preview" class="w-full ro-input px-2.5 py-1.5 text-[11px] font-mono" />
-              <p class="text-[10px] text-slate-400 leading-snug">UI configured for Gemini 3.5 Flash Lite protocol. Uses <code class="text-slate-300">gemini-3-flash-preview</code> by default in Canvas runtime for compatibility.</p>
-            </div>
-          </details>
-
-          <!-- Collapsible AI Debug & Protocol Log -->
-          <details id="protocolDrawer" class="ro-inset overflow-hidden group">
-            <summary class="px-3 py-2.5 cursor-pointer select-none flex items-center justify-between hover:bg-white/[0.04] transition">
-              <span class="text-[11px] font-bold text-slate-200 flex items-center gap-1.5">
-                <span>⌘</span> Protocol Log
-                <span id="logCountBadge" class="text-[10px] px-1.5 py-0.2 rounded-full bg-[#17191e] text-slate-300 font-mono">0</span>
-              </span>
-              <span class="text-[10px] text-slate-400 group-open:rotate-180 transition-transform">▼</span>
-            </summary>
-            <div class="border-t border-white/[0.07] p-2.5 bg-[#16181d]">
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-[9.5px] text-slate-400">FEN, legal moves &amp; JSON</span>
-                <button id="clearLogBtn" class="text-[10px] font-semibold text-slate-400 hover:text-rose-300 transition">Clear</button>
-              </div>
-              <div id="protocolLog" class="custom-scroll max-h-48 overflow-y-auto space-y-2 text-[10px] font-mono">
-                <div class="text-slate-500 italic">Waiting for first AI turn…</div>
-              </div>
-            </div>
-          </details>
-        </div>
-      </div>
-
-      <!-- Bottom Action Dock (exact RoChess bottom row vibe!) -->
-      <div class="p-3 pt-2 border-t border-white/[0.06] bg-[#1b1d22]/85 space-y-2">
-        <!-- Row of circular icon buttons -->
-        <div class="grid grid-cols-5 gap-1.5">
-          <button id="undoBtn" class="ro-icon-btn h-9 w-full text-sm font-bold" data-tooltip="Undo Move" data-tooltip-pos="top" aria-label="Undo Move">↶</button>
-          <button id="flipBtn" class="ro-icon-btn h-9 w-full text-sm font-bold" data-tooltip="Flip Board" data-tooltip-pos="top" aria-label="Flip Board">⇅</button>
-          <button id="hintBtn" class="ro-icon-btn h-9 w-full text-sm" data-tooltip="Stockfish Hint" data-tooltip-pos="top" aria-label="Stockfish Hint">💡</button>
-          <button id="quickLogBtn" type="button" class="ro-icon-btn h-9 w-full text-xs font-mono font-bold" data-tooltip="Protocol Log" data-tooltip-pos="top" aria-label="Protocol Log">&gt;_</button>
-          <button id="quickSetupBtn" type="button" class="ro-icon-btn h-9 w-full text-sm" data-tooltip="API Key & Setup" data-tooltip-pos="top" aria-label="API Key & Setup">🔑</button>
-        </div>
-        <!-- Two wide pill buttons matching RoChess "Draw" and "Resign" -->
-        <div class="grid grid-cols-2 gap-2">
-          <button id="newGameBtn" class="ro-btn rounded-full py-2 px-3 text-xs font-bold flex items-center justify-center gap-1.5">
-            <span>＋</span> New Game
-          </button>
-          <button id="resignBtn" class="ro-btn rounded-full py-2 px-3 text-xs font-bold flex items-center justify-center gap-1.5 hover:!bg-rose-500/20 hover:!border-rose-400/40 hover:!text-rose-200">
-            <span>⚐</span> Resign
-          </button>
-        </div>
-      </div>
-    </aside>
-
-    <!-- =================================================================== -->
-    <!-- CENTER COLUMN: Hero RoChess! Board + Sleek Eval Bar                 -->
-    <!-- =================================================================== -->
-    <section class="w-full flex items-center justify-center lg:pt-1">
-      <div class="w-full max-w-[680px] flex items-stretch gap-2.5">
-
-        <!-- Vertical Stockfish Evaluation Bar -->
-        <div class="w-4 sm:w-5 rounded-full overflow-hidden bg-[#1b1d23] border border-white/[0.1] flex flex-col relative shadow-inner flex-shrink-0" title="Stockfish Evaluation (White's perspective)">
-          <div id="evalTopBlack" class="w-full bg-[#17191f] flex-1 transition-all duration-300"></div>
-          <div id="evalBottomWhite" class="w-full bg-[#eef2f7] eval-bar-fill" style="height: 50%;"></div>
-          <div id="evalBarLabel" class="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center font-mono text-[8px] font-extrabold py-0.5 bg-[#0f1116]/85 text-white pointer-events-none leading-tight">
+      <!-- Eval Bar + Interactive Chessboard -->
+      <div class="w-full max-w-[560px] flex items-stretch gap-2 sm:gap-3">
+        <!-- Vertical Evaluation Bar (White's perspective) -->
+        <div class="w-6 sm:w-7 rounded-xl overflow-hidden bg-slate-800 border border-slate-700 flex flex-col relative shadow-inner flex-shrink-0" title="Stockfish Evaluation (White's perspective)">
+          <div id="evalTopBlack" class="w-full bg-slate-900 flex-1 transition-all duration-300"></div>
+          <div id="evalBottomWhite" class="w-full bg-slate-100 eval-bar-fill" style="height: 50%;"></div>
+          <div id="evalBarLabel" class="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center font-mono text-[9px] font-bold px-0.5 py-0.5 rounded bg-slate-950/75 text-white pointer-events-none">
             0.0
           </div>
         </div>
 
-        <!-- Chessboard Container with ambient aura -->
-        <div id="boardAura" class="flex-1 ro-board-aura"><div class="w-full ro-board-frame relative">
+        <!-- Chessboard Container -->
+        <div class="flex-1 rounded-2xl overflow-hidden shadow-2xl shadow-black/50 border-2 border-slate-700/80 bg-slate-800 relative">
           <div id="board" class="grid grid-cols-8 w-full aspect-square"></div>
 
-          <!-- Game Over Overlay -->
-          <div id="gameOverOverlay" class="hidden absolute inset-0 bg-[#0f1117]/75 backdrop-blur-sm flex items-center justify-center p-4 z-30">
-            <div class="ro-panel p-6 max-w-xs w-full text-center modal-pop-in border-white/15">
+          <!-- Game Over / Status Banner Overlay (non-blocking dismissible) -->
+          <div id="gameOverOverlay" class="hidden absolute inset-0 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 z-30">
+            <div class="bg-slate-900 border border-slate-700 rounded-2xl p-5 max-w-xs w-full text-center shadow-2xl modal-pop-in">
               <div id="gameOverIcon" class="text-4xl mb-2">🏆</div>
-              <h2 id="gameOverTitle" class="text-lg font-extrabold text-white tracking-tight">Game Over</h2>
-              <p id="gameOverReason" class="text-xs text-slate-300 mt-1 mb-5">Checkmate</p>
+              <h2 id="gameOverTitle" class="text-lg font-bold text-white">Game Over</h2>
+              <p id="gameOverReason" class="text-xs text-slate-300 mt-1 mb-4">Checkmate</p>
               <div class="flex gap-2 justify-center">
-                <button id="overlayNewGameBtn" class="px-4 py-2 rounded-full bg-[#2f6fe4] hover:bg-[#3b7bf0] text-white text-xs font-bold shadow-lg shadow-blue-900/40 transition">New Game</button>
-                <button id="overlayCloseBtn" class="px-4 py-2 rounded-full ro-btn text-xs font-bold">View Board</button>
+                <button id="overlayNewGameBtn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">New Game</button>
+                <button id="overlayCloseBtn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition">View Board</button>
               </div>
             </div>
           </div>
 
           <!-- Pawn Promotion Modal -->
-          <div id="promotionModal" class="hidden absolute inset-0 bg-[#0f1117]/72 backdrop-blur-sm flex items-center justify-center z-40">
-            <div class="ro-panel p-4 modal-pop-in border-white/15">
-              <p class="text-xs font-bold text-slate-200 text-center mb-3">Choose promotion piece</p>
+          <div id="promotionModal" class="hidden absolute inset-0 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center z-40">
+            <div class="bg-slate-900 border border-slate-700 rounded-2xl p-4 shadow-2xl modal-pop-in">
+              <p class="text-xs font-semibold text-slate-300 text-center mb-3">Choose promotion piece</p>
               <div id="promotionChoices" class="flex items-center gap-2"></div>
             </div>
           </div>
         </div>
+      </div>
+
+      <!-- Bottom Player Bar -->
+      <div class="w-full max-w-[560px] flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900 border border-slate-800">
+        <div class="flex items-center gap-2.5">
+          <div id="bottomAvatar" class="w-8 h-8 rounded-lg bg-emerald-600/25 border border-emerald-500/40 flex items-center justify-center text-sm">👤</div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="bottomPlayerName" class="text-xs sm:text-sm font-semibold text-white">You (White)</span>
+              <span id="bottomThinking" class="hidden text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 animate-pulse-soft">Thinking…</span>
+            </div>
+            <div id="bottomCaptured" class="flex items-center gap-0.5 text-xs min-h-[16px] text-slate-300"></div>
+          </div>
         </div>
+        <div id="bottomMaterialBadge" class="text-[11px] font-mono font-semibold text-emerald-400"></div>
+      </div>
+
+      <!-- Action Buttons Row -->
+      <div class="w-full max-w-[560px] grid grid-cols-5 gap-1.5 sm:gap-2">
+        <button id="newGameBtn" class="px-2 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white text-xs font-semibold shadow-sm transition flex items-center justify-center gap-1">
+          <span>＋</span><span class="hidden sm:inline">New</span>
+        </button>
+        <button id="undoBtn" class="px-2 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition flex items-center justify-center gap-1">
+          <span>↶</span><span class="hidden sm:inline">Undo</span>
+        </button>
+        <button id="flipBtn" class="px-2 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition flex items-center justify-center gap-1">
+          <span>⇅</span><span class="hidden sm:inline">Flip</span>
+        </button>
+        <button id="hintBtn" class="px-2 py-2.5 rounded-xl bg-amber-600/20 hover:bg-amber-600/30 border border-amber-500/40 text-amber-300 text-xs font-semibold transition flex items-center justify-center gap-1">
+          <span>💡</span><span class="hidden sm:inline">Hint</span>
+        </button>
+        <button id="resignBtn" class="px-2 py-2.5 rounded-xl bg-rose-600/15 hover:bg-rose-600/25 border border-rose-500/30 text-rose-300 text-xs font-semibold transition flex items-center justify-center gap-1">
+          <span>⚐</span><span class="hidden sm:inline">Resign</span>
+        </button>
       </div>
     </section>
 
+    <!-- Right Column: Controls, Analysis, Gemini Commentary, Move History & Protocol Log -->
+    <aside class="w-full lg:w-[400px] xl:w-[430px] flex flex-col gap-3">
+
+      <!-- Status & Match Setup Card -->
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 shadow-lg">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span id="turnIndicatorDot" class="w-2.5 h-2.5 rounded-full bg-white border border-slate-500"></span>
+            <span id="gameStatusText" class="text-sm font-bold text-white">White to move</span>
+          </div>
+          <span id="evalReadoutPill" class="font-mono text-xs font-semibold px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-slate-200">
+            Eval: 0.00
+          </span>
+        </div>
+
+        <!-- Opponent Selector -->
+        <div class="grid grid-cols-3 gap-1.5 mb-3">
+          <button data-mode="gemini" class="mode-btn px-2 py-2 rounded-xl text-[11px] font-semibold border transition bg-indigo-600/25 border-indigo-500/60 text-indigo-200">
+            vs Gemini
+          </button>
+          <button data-mode="stockfish" class="mode-btn px-2 py-2 rounded-xl text-[11px] font-semibold border transition bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700">
+            vs Stockfish
+          </button>
+          <button data-mode="arena" class="mode-btn px-2 py-2 rounded-xl text-[11px] font-semibold border transition bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700">
+            SF vs Gemini
+          </button>
+        </div>
+
+        <!-- Color & Strength Settings -->
+        <div class="grid grid-cols-2 gap-2.5 mb-2">
+          <div>
+            <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Your Color</label>
+            <select id="playerColorSelect" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+              <option value="w">Play as White</option>
+              <option value="b">Play as Black</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Stockfish Depth</label>
+            <select id="stockfishDepthSelect" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+              <option value="1">Depth 1 (Beginner)</option>
+              <option value="2">Depth 2 (Casual)</option>
+              <option value="3" selected>Depth 3 (Club)</option>
+              <option value="6">Depth 6 (Strong)</option>
+              <option value="10">Depth 10 (Master)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Dedicated Gemini API Key Panel -->
+        <div class="mt-3 pt-3 border-t border-slate-800 space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="geminiApiKeyInput" class="text-[10px] font-semibold uppercase tracking-wider text-slate-300">Gemini API Key</label>
+            <span id="apiKeyStatusBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-500/15 border border-amber-500/30 text-amber-300">
+              <span id="apiKeyStatusDot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+              <span id="apiKeyStatusText">No Key — Set Key</span>
+            </span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <div class="relative flex-1">
+              <input id="geminiApiKeyInput" type="password" placeholder="Paste your Gemini API key (AIza...)" autocomplete="off" class="w-full bg-slate-950 border border-slate-700 rounded-xl pl-2.5 pr-8 py-1.5 text-xs font-mono text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+              <button id="toggleApiKeyBtn" type="button" title="Show/Hide API key" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 text-xs transition" aria-label="Toggle API key visibility">
+                👁
+              </button>
+            </div>
+            <button id="saveApiKeyBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-semibold transition flex-shrink-0">
+              Save
+            </button>
+            <button id="clearApiKeyBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-[11px] font-semibold transition flex-shrink-0">
+              Clear
+            </button>
+          </div>
+          <p class="text-[10px] text-slate-500 leading-snug">
+            Stored locally in your browser (<code class="text-slate-400">localStorage</code>) only — never sent anywhere except Google's Gemini API.
+          </p>
+        </div>
+
+        <!-- Collapsible Gemini Model Override -->
+        <details class="mt-2 group">
+          <summary class="text-[11px] font-medium text-slate-400 hover:text-slate-200 cursor-pointer select-none flex items-center justify-between">
+            <span>Gemini Model Settings (3.5 Flash Lite)</span>
+            <span class="text-[10px] text-slate-500 group-open:rotate-180 transition-transform">▼</span>
+          </summary>
+          <div class="mt-2 pt-2 border-t border-slate-800 space-y-2">
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-1">Target Model Name (optional override)</label>
+              <input id="geminiModelInput" type="text" value="gemini-3-flash-preview" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-[11px] font-mono text-slate-200 focus:outline-none focus:border-indigo-500" />
+              <p class="text-[10px] text-slate-500 mt-1">UI configured for Gemini 3.5 Flash Lite protocol. Uses <code class="text-slate-400">gemini-3-flash-preview</code> by default in Canvas runtime for compatibility.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Gemini Thought & Hint Banner -->
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-3.5">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-indigo-300 flex items-center gap-1.5">
+            <span>✨</span> AI Commentary &amp; Analysis
+          </span>
+          <span id="evalDepthBadge" class="text-[10px] font-mono text-slate-400">depth —</span>
+        </div>
+        <p id="aiThoughtText" class="text-xs text-slate-300 leading-relaxed min-h-[34px]">
+          Make your first move or ask Stockfish for a hint. When Gemini plays, its brief tactical thought appears here.
+        </p>
+        <div id="hintBanner" class="hidden mt-2 pt-2 border-t border-slate-800 flex items-center justify-between text-xs">
+          <span class="text-amber-300 font-medium">💡 Stockfish Best Move: <strong id="hintMoveText" class="font-mono"></strong></span>
+          <button id="clearHintBtn" class="text-[10px] text-slate-400 hover:text-slate-200">Dismiss</button>
+        </div>
+      </div>
+
+      <!-- Dedicated Gemini's Thinking Box -->
+      <div class="rounded-2xl bg-slate-900 border border-indigo-500/40 p-3.5 shadow-lg shadow-indigo-950/30">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-xs">✨</span>
+            <h2 class="text-[11px] font-bold uppercase tracking-wider text-indigo-200">Gemini's Thinking &amp; Ideas</h2>
+          </div>
+          <span id="geminiThinkingBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 border border-slate-700 text-slate-300">
+            <span id="geminiThinkingDot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+            <span id="geminiThinkingStatus">Idle</span>
+          </span>
+        </div>
+
+        <!-- View Toggle & Clear -->
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="inline-flex rounded-lg bg-slate-950 border border-slate-800 p-0.5">
+            <button id="thinkingTabLatest" type="button" class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-600/30 text-indigo-200 border border-indigo-500/40 transition">
+              Latest
+            </button>
+            <button id="thinkingTabAll" type="button" class="px-2 py-0.5 rounded-md text-[10px] font-semibold text-slate-400 hover:text-slate-200 border border-transparent transition">
+              History (<span id="thinkingHistoryCount">0</span>)
+            </button>
+          </div>
+          <button id="clearThinkingBtn" type="button" class="text-[10px] text-slate-400 hover:text-rose-300 transition">Clear</button>
+        </div>
+
+        <!-- Live Analyzing Indicator (DURING move) -->
+        <div id="geminiAnalyzingState" class="hidden rounded-xl bg-indigo-950/50 border border-indigo-500/40 p-3 mb-2">
+          <div class="flex items-center gap-2 text-xs font-medium text-indigo-200">
+            <span class="w-2.5 h-2.5 rounded-full bg-indigo-400 animate-pulse-soft flex-shrink-0"></span>
+            <span>Gemini is studying the board… evaluating candidate moves, threats, and plans.</span>
+          </div>
+        </div>
+
+        <!-- Thoughts Display Area (AFTER move) -->
+        <div id="geminiThinkingContent" class="custom-scroll max-h-72 overflow-y-auto space-y-2.5">
+          <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-3 text-xs text-slate-400 leading-relaxed">
+            Gemini's conversational thoughts, candidate moves, key ideas, and next plan will appear here during and after every move.
+          </div>
+        </div>
+      </div>
+
+      <!-- Move History (PGN) -->
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-3.5 flex flex-col max-h-[220px]">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Move History (PGN)</span>
+          <button id="copyPgnBtn" class="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 transition">
+            Copy PGN
+          </button>
+        </div>
+        <div id="moveHistory" class="custom-scroll overflow-y-auto flex-1 pr-1 text-xs font-mono space-y-1">
+          <div class="text-slate-500 text-[11px] italic py-4 text-center">No moves played yet.</div>
+        </div>
+      </div>
+
+      <!-- Collapsible AI Debug & Protocol Log -->
+      <details id="protocolDrawer" class="rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden group">
+        <summary class="px-3.5 py-2.5 cursor-pointer select-none flex items-center justify-between hover:bg-slate-800/60 transition">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+            <span>⌘</span> AI Debug &amp; Protocol Log
+            <span id="logCountBadge" class="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-800 text-slate-400 font-mono">0</span>
+          </span>
+          <span class="text-[10px] text-slate-500 group-open:rotate-180 transition-transform">▼</span>
+        </summary>
+        <div class="border-t border-slate-800 p-3 bg-slate-950/60">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[10px] text-slate-400">Shows FEN, legal moves sent &amp; parsed JSON</span>
+            <button id="clearLogBtn" class="text-[10px] text-slate-400 hover:text-rose-300 transition">Clear</button>
+          </div>
+          <div id="protocolLog" class="custom-scroll max-h-48 overflow-y-auto space-y-2 text-[10px] font-mono">
+            <div class="text-slate-500 italic">Waiting for first AI turn…</div>
+          </div>
+        </div>
+      </details>
+
+    </aside>
   </main>
 
   <!-- Inline Toast Message Box (replaces alert()) -->
-  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden px-4 py-2.5 rounded-full bg-[#24272f] border border-white/15 text-xs font-bold text-white shadow-2xl"></div>
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-medium text-white shadow-xl"></div>
 
   <script>
     // =========================================================================
-    // 1. PIECE SVGs (Chunky bold RoChess-inspired cartoon-3D vector pieces)
+    // 1. PIECE SVGs (High-contrast, crisp vector chess pieces)
     // =========================================================================
     const PIECE_SVGS = {
-      wP: `<svg class="piece-svg" viewBox="0 0 45 45">
-        <path d="M22.5 8.5c-3.1 0-5.4 2.3-5.4 5.2 0 1.4.6 2.7 1.5 3.6-2.4 1.3-3.9 3.6-3.9 6.3 0 2 .9 3.8 2.4 5.1-3.4 1.3-7.6 4.7-7.6 10.6h26c0-5.9-4.2-9.3-7.6-10.6 1.5-1.3 2.4-3.1 2.4-5.1 0-2.7-1.5-5-3.9-6.3.9-.9 1.5-2.2 1.5-3.6 0-2.9-2.3-5.2-5.4-5.2z" fill="url(#wGrad)" stroke="#1b1e26" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round"/>
-        <path d="M13 35.5h19" stroke="#1b1e26" stroke-width="2" stroke-linecap="round" opacity="0.22"/>
-      </svg>`,
-      wR: `<svg class="piece-svg" viewBox="0 0 45 45">
-        <g fill="url(#wGrad)" stroke="#1b1e26" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M10.5 14V8.5h4.8v2.5h4.8V8.5h4.8v2.5h4.8V8.5h4.8V14l-3.2 3.2v12.2l2.7 3.1v3H11v-3l2.7-3.1V17.2z"/>
-          <path d="M8.5 39.3h28v-3.8h-28z"/>
-        </g>
-        <path d="M13.8 17.2h17.4M13.8 29.4h17.4" stroke="#1b1e26" stroke-width="1.8" stroke-linecap="round" opacity="0.35"/>
-      </svg>`,
-      wN: `<svg class="piece-svg" viewBox="0 0 45 45">
-        <g stroke="#1b1e26" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M11 39.3h24.5c1-12-1.5-23.5-10.2-27.8-.4-2-.5-3.6-2.4-4.2-1.2 1.1-2.2 2.4-2.8 3.6-1.8-.3-3.5.3-4.8 1.5l-4.5 5.4c-1.8 2.2-1.8 5.2.6 6.2 1.4.6 3.1.2 4.3-.7 1.3-1 2.7-2.2 4-3.1-.5 3.6-4.5 6.8-7.4 10.6-1.1 1.5-1.5 3.3-1.5 5.2v3.3z" fill="url(#wGrad)"/>
-          <path d="M10 39.3h26v-3.3H10z" fill="#e2e8f0"/>
-          <circle cx="17.8" cy="16.5" r="1.4" fill="#1b1e26" stroke="none"/>
-          <path d="M23.5 14c3.8 2.6 6.2 8.2 6.8 17" fill="none" stroke="#1b1e26" stroke-width="1.7" opacity="0.28"/>
-        </g>
-      </svg>`,
-      wB: `<svg class="piece-svg" viewBox="0 0 45 45">
-        <g stroke="#1b1e26" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="22.5" cy="8.2" r="2.8" fill="#ffffff"/>
-          <path d="M22.5 11.2c-5.8 3.5-9.2 9.4-7.4 15.6.9 2.9 2.7 4.7 3.6 6.4h7.6c.9-1.7 2.7-3.5 3.6-6.4 1.8-6.2-1.6-12.1-7.4-15.6z" fill="url(#wGrad)"/>
-          <path d="M10 38.8c3.6-1.6 8.2-1.6 12.5-.2 4.3-1.4 8.9-1.4 12.5.2l1.8-2.4c-3.9-2.2-9.2-2.2-14.3-1-5.1-1.2-10.4-1.2-14.3 1z" fill="#e2e8f0"/>
-          <path d="M22.5 16.2v6M19.5 19.2h6" stroke="#1b1e26" stroke-width="2.2"/>
-        </g>
-      </svg>`,
-      wQ: `<svg class="piece-svg" viewBox="0 0 45 45">
-        <g fill="url(#wGrad)" stroke="#1b1e26" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M10.2 31.8 6.8 14.5l7.2 8.2 3.2-11.2 5.3 10.6 5.3-10.6 3.2 11.2 7.2-8.2-3.4 17.3z"/>
-          <path d="M10.2 31.8c0 2.6 1.5 4.2 3.2 5.2v2.3h18.2V37c1.7-1 3.2-2.6 3.2-5.2-4.8-1.4-19.8-1.4-24.6 0z"/>
-          <circle cx="6.2" cy="12.2" r="2.3" fill="#ffffff"/>
-          <circle cx="16.5" cy="9.2" r="2.3" fill="#ffffff"/>
-          <circle cx="22.5" cy="7.5" r="2.5" fill="#ffffff"/>
-          <circle cx="28.5" cy="9.2" r="2.3" fill="#ffffff"/>
-          <circle cx="38.8" cy="12.2" r="2.3" fill="#ffffff"/>
-        </g>
-        <path d="M13 35.6c5.8-1.1 13.2-1.1 19 0" fill="none" stroke="#1b1e26" stroke-width="1.8" opacity="0.32"/>
-      </svg>`,
-      wK: `<svg class="piece-svg" viewBox="0 0 45 45">
-        <g stroke="#1b1e26" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M22.5 12V5.5M19 8.2h7" stroke-width="2.8"/>
-          <path d="M22.5 22.8c3.6-5.2 2.8-9.8 0-10.8-2.8 1-3.6 5.6 0 10.8z" fill="#ffffff"/>
-          <path d="M11 36.2c0-4.2-4.5-6.2-4.5-10.8 0-4.5 4.2-7.5 8.8-5.5 2.7 1.2 5.2 3.5 7.2 6.8 2-3.3 4.5-5.6 7.2-6.8 4.6-2 8.8 1 8.8 5.5 0 4.6-4.5 6.6-4.5 10.8v3.1H11z" fill="url(#wGrad)"/>
-          <path d="M12.5 34.8c5.8-1.4 14.2-1.4 20 0" fill="none" stroke="#1b1e26" stroke-width="1.8" opacity="0.3"/>
-        </g>
-      </svg>`,
-
-      bP: `<svg class="piece-svg" viewBox="0 0 45 45">
-        <path d="M22.5 8.5c-3.1 0-5.4 2.3-5.4 5.2 0 1.4.6 2.7 1.5 3.6-2.4 1.3-3.9 3.6-3.9 6.3 0 2 .9 3.8 2.4 5.1-3.4 1.3-7.6 4.7-7.6 10.6h26c0-5.9-4.2-9.3-7.6-10.6 1.5-1.3 2.4-3.1 2.4-5.1 0-2.7-1.5-5-3.9-6.3.9-.9 1.5-2.2 1.5-3.6 0-2.9-2.3-5.2-5.4-5.2z" fill="url(#bGrad)" stroke="#14161c" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round"/>
-        <path d="M13 35.5h19" stroke="#cbd5e1" stroke-width="1.6" stroke-linecap="round" opacity="0.28"/>
-      </svg>`,
-      bR: `<svg class="piece-svg" viewBox="0 0 45 45">
-        <g fill="url(#bGrad)" stroke="#14161c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M10.5 14V8.5h4.8v2.5h4.8V8.5h4.8v2.5h4.8V8.5h4.8V14l-3.2 3.2v12.2l2.7 3.1v3H11v-3l2.7-3.1V17.2z"/>
-          <path d="M8.5 39.3h28v-3.8h-28z"/>
-        </g>
-        <path d="M13.8 17.2h17.4M13.8 29.4h17.4" stroke="#cbd5e1" stroke-width="1.5" stroke-linecap="round" opacity="0.32"/>
-      </svg>`,
-      bN: `<svg class="piece-svg" viewBox="0 0 45 45">
-        <g stroke="#14161c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M11 39.3h24.5c1-12-1.5-23.5-10.2-27.8-.4-2-.5-3.6-2.4-4.2-1.2 1.1-2.2 2.4-2.8 3.6-1.8-.3-3.5.3-4.8 1.5l-4.5 5.4c-1.8 2.2-1.8 5.2.6 6.2 1.4.6 3.1.2 4.3-.7 1.3-1 2.7-2.2 4-3.1-.5 3.6-4.5 6.8-7.4 10.6-1.1 1.5-1.5 3.3-1.5 5.2v3.3z" fill="url(#bGrad)"/>
-          <path d="M10 39.3h26v-3.3H10z" fill="#2b2f38"/>
-          <circle cx="17.8" cy="16.5" r="1.45" fill="#e2e8f0" stroke="none"/>
-          <path d="M23.5 14c3.8 2.6 6.2 8.2 6.8 17" fill="none" stroke="#cbd5e1" stroke-width="1.6" opacity="0.3"/>
-        </g>
-      </svg>`,
-      bB: `<svg class="piece-svg" viewBox="0 0 45 45">
-        <g stroke="#14161c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="22.5" cy="8.2" r="2.8" fill="#585d68"/>
-          <path d="M22.5 11.2c-5.8 3.5-9.2 9.4-7.4 15.6.9 2.9 2.7 4.7 3.6 6.4h7.6c.9-1.7 2.7-3.5 3.6-6.4 1.8-6.2-1.6-12.1-7.4-15.6z" fill="url(#bGrad)"/>
-          <path d="M10 38.8c3.6-1.6 8.2-1.6 12.5-.2 4.3-1.4 8.9-1.4 12.5.2l1.8-2.4c-3.9-2.2-9.2-2.2-14.3-1-5.1-1.2-10.4-1.2-14.3 1z" fill="#2b2f38"/>
-          <path d="M22.5 16.2v6M19.5 19.2h6" stroke="#cbd5e1" stroke-width="2" opacity="0.72"/>
-        </g>
-      </svg>`,
-      bQ: `<svg class="piece-svg" viewBox="0 0 45 45">
-        <g fill="url(#bGrad)" stroke="#14161c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M10.2 31.8 6.8 14.5l7.2 8.2 3.2-11.2 5.3 10.6 5.3-10.6 3.2 11.2 7.2-8.2-3.4 17.3z"/>
-          <path d="M10.2 31.8c0 2.6 1.5 4.2 3.2 5.2v2.3h18.2V37c1.7-1 3.2-2.6 3.2-5.2-4.8-1.4-19.8-1.4-24.6 0z"/>
-          <circle cx="6.2" cy="12.2" r="2.3" fill="#585d68"/>
-          <circle cx="16.5" cy="9.2" r="2.3" fill="#585d68"/>
-          <circle cx="22.5" cy="7.5" r="2.5" fill="#585d68"/>
-          <circle cx="28.5" cy="9.2" r="2.3" fill="#585d68"/>
-          <circle cx="38.8" cy="12.2" r="2.3" fill="#585d68"/>
-        </g>
-        <path d="M13 35.6c5.8-1.1 13.2-1.1 19 0" fill="none" stroke="#cbd5e1" stroke-width="1.6" opacity="0.35"/>
-      </svg>`,
-      bK: `<svg class="piece-svg" viewBox="0 0 45 45">
-        <g stroke="#14161c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M22.5 12V5.5M19 8.2h7" stroke-width="2.8"/>
-          <path d="M22.5 22.8c3.6-5.2 2.8-9.8 0-10.8-2.8 1-3.6 5.6 0 10.8z" fill="#585d68"/>
-          <path d="M11 36.2c0-4.2-4.5-6.2-4.5-10.8 0-4.5 4.2-7.5 8.8-5.5 2.7 1.2 5.2 3.5 7.2 6.8 2-3.3 4.5-5.6 7.2-6.8 4.6-2 8.8 1 8.8 5.5 0 4.6-4.5 6.6-4.5 10.8v3.1H11z" fill="url(#bGrad)"/>
-          <path d="M12.5 34.8c5.8-1.4 14.2-1.4 20 0" fill="none" stroke="#cbd5e1" stroke-width="1.6" opacity="0.32"/>
-        </g>
-      </svg>`
+      wP: `<svg class="piece-svg" viewBox="0 0 45 45"><path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z" fill="#fff" stroke="#1e293b" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+      wR: `<svg class="piece-svg" viewBox="0 0 45 45"><g fill="#fff" stroke="#1e293b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 39h27v-3H9v3zM12 36v-4h21v4H12zM11 14V9h4v2h5V9h5v2h5V9h4v5"/><path d="M34 14l-3 3H14l-3-3"/><path d="M31 17v12.5H14V17"/><path d="M31 29.5l1.5 2.5h-20l1.5-2.5"/><path d="M11 14h23" fill="none"/></g></svg>`,
+      wN: `<svg class="piece-svg" viewBox="0 0 45 45"><g fill="none" stroke="#1e293b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21" fill="#fff"/><path d="M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.042-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4.003 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-.994-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-1.992 2.5-3c1 0 1 3 1 3" fill="#fff"/><path d="M9.5 25.5a.5.5 0 1 1-1 0 .5.5 0 1 1 1 0z" fill="#1e293b"/><path d="M14.933 15.75a.5 1.5 30 1 1-.866-.5.5 1.5 30 1 1 .866.5z" fill="#1e293b"/></g></svg>`,
+      wB: `<svg class="piece-svg" viewBox="0 0 45 45"><g fill="none" stroke="#1e293b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g fill="#fff"><path d="M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.354.49-2.323.47-3-.5 1.354-1.94 3-2 3-2z"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/><path d="M25 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0z"/></g><path d="M17.5 26h10M15 30h15m-7.5-14.5v5M20 18h5"/></g></svg>`,
+      wQ: `<svg class="piece-svg" viewBox="0 0 45 45"><g fill="#fff" stroke="#1e293b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM24.5 7.5a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM41 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM16 8.5a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM33 9a2 2 0 1 1-4 0 2 2 0 1 1 4 0z"/><path d="M9 26c8.5-1.5 21-1.5 27 0l2-12-7 11V11l-5.5 13.5-3-15-3 15-5.5-14V25L7 14l2 12z"/><path d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z"/><path d="M11.5 30c3.5-1 18.5-1 22 0M12 33.5c6-1 15-1 21 0" fill="none"/></g></svg>`,
+      wK: `<svg class="piece-svg" viewBox="0 0 45 45"><g fill="none" stroke="#1e293b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 11.63V6M20 8h5"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5" fill="#fff"/><path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z" fill="#fff"/><path d="M11.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0"/></g></svg>`,
+      bP: `<svg class="piece-svg" viewBox="0 0 45 45"><path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z" fill="#1e293b" stroke="#0f172a" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+      bR: `<svg class="piece-svg" viewBox="0 0 45 45"><g fill="#1e293b" stroke="#0f172a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 39h27v-3H9v3zM12.5 32l1.5-2.5h17l1.5 2.5h-20zM12 36v-4h21v4H12z"/><path d="M14 29.5v-13h17v13H14z"/><path d="M14 16.5L11 14h23l-3 2.5H14zM11 14V9h4v2h5V9h5v2h5V9h4v5H11z"/><path d="M12 35.5h21m-20-4h19m-18-2h17m-17-13h17M11 14h23" fill="none" stroke="#94a3b8" stroke-width="1"/></g></svg>`,
+      bN: `<svg class="piece-svg" viewBox="0 0 45 45"><g fill="none" stroke="#0f172a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21" fill="#1e293b"/><path d="M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.042-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4.003 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-.994-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-1.992 2.5-3c1 0 1 3 1 3" fill="#1e293b"/><path d="M9.5 25.5a.5.5 0 1 1-1 0 .5.5 0 1 1 1 0z" fill="#e2e8f0" stroke="#e2e8f0"/><path d="M14.933 15.75a.5 1.5 30 1 1-.866-.5.5 1.5 30 1 1 .866.5z" fill="#e2e8f0" stroke="#e2e8f0"/><path d="M24.55 10.4l-.45 1.45.5.15c3.15 1 5.65 2.49 7.9 6.75S35.75 29.06 35.25 39l-.05.5h2.25l.05-.5c.5-10.06-.88-16.85-3.25-21.34-2.37-4.49-5.79-6.64-9.19-7.16l-.51-.1z" fill="#94a3b8" stroke="none"/></g></svg>`,
+      bB: `<svg class="piece-svg" viewBox="0 0 45 45"><g fill="none" stroke="#0f172a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g fill="#1e293b"><path d="M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.354.49-2.323.47-3-.5 1.354-1.94 3-2 3-2z"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/><path d="M25 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0z"/></g><path d="M17.5 26h10M15 30h15m-7.5-14.5v5M20 18h5" stroke="#cbd5e1" stroke-width="1.2"/></g></svg>`,
+      bQ: `<svg class="piece-svg" viewBox="0 0 45 45"><g fill="#1e293b" stroke="#0f172a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 26c8.5-1.5 21-1.5 27 0l2.5-12.5L31 25l-.3-14.1-5.2 13.6-3-14.5-3 14.5-5.2-13.6L14 25 6.5 13.5 9 26z"/><path d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z"/><path d="M11 38.5a35 35 1 0 0 23 0" fill="none" stroke="#94a3b8"/><path d="M11 29a35 35 1 0 1 23 0m-21.5 2.5h20m-21 3a35 35 1 0 0 22 0" fill="none" stroke="#cbd5e1" stroke-width="1"/><circle cx="6" cy="12" r="2"/><circle cx="14" cy="9" r="2"/><circle cx="22.5" cy="8" r="2"/><circle cx="31" cy="9" r="2"/><circle cx="39" cy="12" r="2"/></g></svg>`,
+      bK: `<svg class="piece-svg" viewBox="0 0 45 45"><g fill="none" stroke="#0f172a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 11.63V6M20 8h5"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5" fill="#1e293b"/><path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z" fill="#1e293b"/><path d="M11.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0" stroke="#cbd5e1" stroke-width="1.1"/></g></svg>`
     };
 
     const PIECE_VALUES = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
@@ -1235,7 +539,7 @@
     let mode = 'gemini';          // 'gemini' | 'stockfish' | 'arena'
     let playerColor = 'w';        // 'w' | 'b'
     let boardOrientation = 'w';   // 'w' | 'b'
-    let boardTheme = 'rochess';   // 'rochess' | 'emerald' | 'wood'
+    let boardTheme = 'emerald';   // 'emerald' | 'wood'
     let selectedSquare = null;
     let legalTargets = [];
     let lastMove = null;          // { from, to }
@@ -1255,7 +559,6 @@
     const evalBottomWhiteEl = document.getElementById('evalBottomWhite');
     const evalBarLabelEl = document.getElementById('evalBarLabel');
     const evalReadoutPillEl = document.getElementById('evalReadoutPill');
-    const topEvalMiniEl = document.getElementById('topEvalMini');
     const evalDepthBadgeEl = document.getElementById('evalDepthBadge');
     const gameStatusTextEl = document.getElementById('gameStatusText');
     const turnIndicatorDotEl = document.getElementById('turnIndicatorDot');
@@ -1278,52 +581,6 @@
     const thinkingHistoryCountEl = document.getElementById('thinkingHistoryCount');
     const thinkingTabLatestEl = document.getElementById('thinkingTabLatest');
     const thinkingTabAllEl = document.getElementById('thinkingTabAll');
-    const leftTabInfoEl = document.getElementById('leftTabInfo');
-    const leftTabGameEl = document.getElementById('leftTabGame');
-    const leftTabSetupEl = document.getElementById('leftTabSetup');
-    const leftPaneInfoEl = document.getElementById('leftPaneInfo');
-    const leftPaneGameEl = document.getElementById('leftPaneGame');
-    const leftPaneSetupEl = document.getElementById('leftPaneSetup');
-    const topTurnPillEl = document.getElementById('topTurnPill');
-    const bottomTurnPillEl = document.getElementById('bottomTurnPill');
-    const topTurnLabelEl = document.getElementById('topTurnLabel');
-    const bottomTurnLabelEl = document.getElementById('bottomTurnLabel');
-
-    // Left sidebar tab switching (pure UI navigation, preserves all DOM elements & listeners)
-    function switchLeftTab(tab) {
-      const isInfo = tab === 'info';
-      const isGame = tab === 'game';
-      const isSetup = tab === 'setup';
-
-      const activePane = isInfo ? leftPaneInfoEl : isGame ? leftPaneGameEl : leftPaneSetupEl;
-      leftPaneInfoEl.classList.toggle('hidden', !isInfo);
-      leftPaneGameEl.classList.toggle('hidden', !isGame);
-      leftPaneSetupEl.classList.toggle('hidden', !isSetup);
-
-      // Restart smooth entrance transition on active pane
-      activePane.classList.remove('pane-enter');
-      void activePane.offsetWidth;
-      activePane.classList.add('pane-enter');
-
-      // Slide the segmented tab pill indicator smoothly
-      const indicator = document.getElementById('leftTabIndicator');
-      if (indicator) {
-        const idx = isInfo ? 0 : isGame ? 1 : 2;
-        indicator.style.transform = `translateX(${idx * 100}%)`;
-      }
-
-      leftTabInfoEl.classList.toggle('active', isInfo);
-      leftTabInfoEl.classList.toggle('text-slate-400', !isInfo);
-      leftTabInfoEl.querySelector('span').classList.toggle('text-[#4f8df5]', isInfo);
-
-      leftTabGameEl.classList.toggle('active', isGame);
-      leftTabGameEl.classList.toggle('text-slate-400', !isGame);
-      leftTabGameEl.querySelector('span').classList.toggle('text-[#4f8df5]', isGame);
-
-      leftTabSetupEl.classList.toggle('active', isSetup);
-      leftTabSetupEl.classList.toggle('text-slate-400', !isSetup);
-      leftTabSetupEl.querySelector('span').classList.toggle('text-[#4f8df5]', isSetup);
-    }
 
     // =========================================================================
     // 3. STOCKFISH WEB WORKER + GRACEFUL BUILT-IN ALPHA-BETA FALLBACK
@@ -1333,6 +590,7 @@
     let sfPendingResolve = null;
 
     function initStockfish() {
+      // Attempt loading stockfish.js from cdnjs via Blob Worker to avoid cross-origin worker restrictions
       try {
         const workerCode = `importScripts('https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js');`;
         const blob = new Blob([workerCode], { type: 'application/javascript' });
@@ -1375,6 +633,7 @@
 
         stockfishWorker.postMessage('uci');
 
+        // Timeout fallback if CDN is blocked
         setTimeout(() => {
           if (!stockfishReady) enableFallbackEngine();
         }, 3500);
@@ -1393,6 +652,7 @@
       engineStatusTextEl.textContent = 'Local Engine (Fallback)';
     }
 
+    // Simple piece-square tables & material evaluation for fallback alpha-beta engine
     const PST = {
       p: [0,0,0,0,0,0,0,0, 50,50,50,50,50,50,50,50, 10,10,20,30,30,20,10,10, 5,5,10,25,25,10,5,5, 0,0,0,20,20,0,0,0, 5,-5,-10,0,0,-10,-5,5, 5,10,10,-20,-20,10,10,5, 0,0,0,0,0,0,0,0],
       n: [-50,-40,-30,-30,-30,-30,-40,-50, -40,-20,0,0,0,0,-20,-40, -30,0,10,15,15,10,0,-30, -30,5,15,20,20,15,5,-30, -30,0,15,20,20,15,0,-30, -30,5,10,15,15,10,5,-30, -40,-20,0,5,5,0,-20,-40, -50,-40,-30,-30,-30,-30,-40,-50],
@@ -1427,6 +687,7 @@
         return evaluateBoardStatic(chessObj);
       }
       const moves = chessObj.moves({ verbose: true });
+      // Order captures first for better alpha-beta pruning
       moves.sort((a, b) => (b.captured ? 1 : 0) - (a.captured ? 1 : 0));
 
       if (maximizing) {
@@ -1483,6 +744,7 @@
           stockfishWorker.postMessage('stop');
           stockfishWorker.postMessage('position fen ' + fen);
           stockfishWorker.postMessage('go depth ' + Math.min(depth, 12));
+          // Safety timeout
           setTimeout(() => {
             if (sfPendingResolve === resolve) {
               sfPendingResolve = null;
@@ -1538,46 +800,9 @@
       }
 
       evalBottomWhiteEl.style.height = `${pct}%`;
+      evalBarLabelEl.textContent = label;
+      evalReadoutPillEl.textContent = pill;
       evalDepthBadgeEl.textContent = lastEvalDepth ? `depth ${lastEvalDepth}` : 'depth —';
-
-      // Smoothly interpolate numeric eval text when not a mate score
-      if (lastEvalMate !== null) {
-        cancelAnimationFrame(window._evalTweenRaf);
-        evalBarLabelEl.textContent = label;
-        evalReadoutPillEl.textContent = pill;
-        if (topEvalMiniEl) topEvalMiniEl.textContent = label;
-      } else {
-        const target = lastEvalCp / 100;
-        const from = typeof window._evalDisplayVal === 'number' ? window._evalDisplayVal : target;
-        const startTime = performance.now();
-        const duration = 360;
-        cancelAnimationFrame(window._evalTweenRaf);
-        const step = (now) => {
-          const t = Math.min(1, (now - startTime) / duration);
-          const eased = 1 - Math.pow(1 - t, 3); // easeOutCubic
-          const cur = from + (target - from) * eased;
-          window._evalDisplayVal = cur;
-          const s1 = (cur >= 0 ? '+' : '') + cur.toFixed(1);
-          const s2 = `Eval: ${(cur >= 0 ? '+' : '') + cur.toFixed(2)}`;
-          evalBarLabelEl.textContent = s1;
-          evalReadoutPillEl.textContent = s2;
-          if (topEvalMiniEl) topEvalMiniEl.textContent = s1;
-          if (t < 1) window._evalTweenRaf = requestAnimationFrame(step);
-        };
-        window._evalTweenRaf = requestAnimationFrame(step);
-      }
-
-      // Subtle ambient aura tint around chessboard based on position balance
-      const auraEl = document.getElementById('boardAura');
-      if (auraEl) {
-        if (lastEvalCp >= 180) {
-          auraEl.style.boxShadow = '0 0 90px rgba(226, 232, 240, 0.16), 0 0 42px rgba(79, 141, 245, 0.16)';
-        } else if (lastEvalCp <= -180) {
-          auraEl.style.boxShadow = '0 0 90px rgba(139, 92, 246, 0.22), 0 0 42px rgba(59, 130, 246, 0.12)';
-        } else {
-          auraEl.style.boxShadow = '0 0 80px rgba(79, 141, 245, 0.14)';
-        }
-      }
     }
 
     // =========================================================================
@@ -1605,11 +830,11 @@
       }
 
       if (savedKey) {
-        badgeEl.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-emerald-500/15 border border-emerald-500/30 text-emerald-300';
+        badgeEl.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/15 border border-emerald-500/30 text-emerald-300';
         dotEl.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
         textEl.textContent = 'Key Active';
       } else {
-        badgeEl.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-amber-500/15 border border-amber-500/30 text-amber-300';
+        badgeEl.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-500/15 border border-amber-500/30 text-amber-300';
         dotEl.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
         textEl.textContent = 'No Key — Set Key';
       }
@@ -1622,10 +847,10 @@
       logCountBadgeEl.textContent = logEntries.length;
 
       const colorMap = {
-        info: 'border-white/10 text-slate-300 bg-[#1e2027]',
-        send: 'border-[#4f8df5]/40 text-blue-200 bg-blue-950/35',
-        ok: 'border-emerald-500/40 text-emerald-200 bg-emerald-950/35',
-        err: 'border-rose-500/40 text-rose-200 bg-rose-950/35',
+        info: 'border-slate-700 text-slate-300 bg-slate-900',
+        send: 'border-indigo-500/40 text-indigo-200 bg-indigo-950/40',
+        ok: 'border-emerald-500/40 text-emerald-200 bg-emerald-950/40',
+        err: 'border-rose-500/40 text-rose-200 bg-rose-950/40',
       };
 
       protocolLogEl.innerHTML = logEntries.map(e => `
@@ -1645,22 +870,22 @@
 
     function setGeminiThinkingState(state) {
       if (state === 'thinking') {
-        geminiThinkingBadgeEl.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-[#2c5bd4]/30 border border-[#4f8df5]/50 text-blue-100 animate-pulse-soft';
-        geminiThinkingDotEl.className = 'w-1.5 h-1.5 rounded-full bg-[#60a5fa]';
+        geminiThinkingBadgeEl.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-500/20 border border-indigo-500/40 text-indigo-200 animate-pulse-soft';
+        geminiThinkingDotEl.className = 'w-1.5 h-1.5 rounded-full bg-indigo-400';
         geminiThinkingStatusEl.textContent = 'Thinking...';
         geminiAnalyzingStateEl.classList.remove('hidden');
       } else if (state === 'chosen') {
-        geminiThinkingBadgeEl.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-emerald-500/15 border border-emerald-500/30 text-emerald-300';
+        geminiThinkingBadgeEl.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 border border-emerald-500/30 text-emerald-300';
         geminiThinkingDotEl.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
         geminiThinkingStatusEl.textContent = 'Move Chosen';
         geminiAnalyzingStateEl.classList.add('hidden');
       } else if (state === 'error') {
-        geminiThinkingBadgeEl.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-rose-500/15 border border-rose-500/30 text-rose-300';
+        geminiThinkingBadgeEl.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/15 border border-rose-500/30 text-rose-300';
         geminiThinkingDotEl.className = 'w-1.5 h-1.5 rounded-full bg-rose-400';
         geminiThinkingStatusEl.textContent = 'Error';
         geminiAnalyzingStateEl.classList.add('hidden');
       } else {
-        geminiThinkingBadgeEl.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-[#1a1c22] border border-white/[0.08] text-slate-300';
+        geminiThinkingBadgeEl.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 border border-slate-700 text-slate-300';
         geminiThinkingDotEl.className = 'w-1.5 h-1.5 rounded-full bg-slate-400';
         geminiThinkingStatusEl.textContent = 'Idle';
         geminiAnalyzingStateEl.classList.add('hidden');
@@ -1671,16 +896,16 @@
       thinkingHistoryCountEl.textContent = geminiThoughtHistory.length;
 
       thinkingTabLatestEl.className = thinkingViewMode === 'latest'
-        ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#2c5bd4]/35 text-blue-100 border border-[#4f8df5]/50 transition'
-        : 'px-2 py-0.5 rounded-full text-[10px] font-bold text-slate-400 hover:text-slate-200 border border-transparent transition';
+        ? 'px-2 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-600/30 text-indigo-200 border border-indigo-500/40 transition'
+        : 'px-2 py-0.5 rounded-md text-[10px] font-semibold text-slate-400 hover:text-slate-200 border border-transparent transition';
 
       thinkingTabAllEl.className = thinkingViewMode === 'all'
-        ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#2c5bd4]/35 text-blue-100 border border-[#4f8df5]/50 transition'
-        : 'px-2 py-0.5 rounded-full text-[10px] font-bold text-slate-400 hover:text-slate-200 border border-transparent transition';
+        ? 'px-2 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-600/30 text-indigo-200 border border-indigo-500/40 transition'
+        : 'px-2 py-0.5 rounded-md text-[10px] font-semibold text-slate-400 hover:text-slate-200 border border-transparent transition';
 
       if (!geminiThoughtHistory.length) {
         geminiThinkingContentEl.innerHTML = `
-          <div class="rounded-xl bg-[#181a20] border border-white/[0.06] p-2.5 text-[11px] text-slate-400 leading-relaxed">
+          <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-3 text-xs text-slate-400 leading-relaxed">
             Gemini's conversational thoughts, candidate moves, key ideas, and next plan will appear here during and after every move.
           </div>
         `;
@@ -1694,22 +919,22 @@
         const ideas = Array.isArray(entry.ideas) ? entry.ideas : [];
         const plan = entry.plan || '';
         return `
-        <div class="rounded-xl bg-[#181a20] border ${idx === 0 ? 'border-[#4f8df5]/40 animate-fade-slide-in' : 'border-white/[0.07]'} p-2.5 space-y-2">
+        <div class="rounded-xl bg-slate-950/80 border ${idx === 0 ? 'border-indigo-500/35 animate-fade-slide-in' : 'border-slate-800'} p-3 space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#2c5bd4]/30 border border-[#4f8df5]/45 text-blue-100 font-mono text-[10.5px] font-bold">
+            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-indigo-500/20 border border-indigo-500/40 text-indigo-200 font-mono text-[11px] font-bold">
               ${escapeHtml(moveLabel)}
             </span>
-            <span class="text-[9.5px] text-slate-400 font-semibold">${entry.side === 'w' ? 'White' : 'Black'}</span>
+            <span class="text-[10px] text-slate-500 font-medium">${entry.side === 'w' ? 'White' : 'Black'}</span>
           </div>
 
-          <p class="text-[11px] text-slate-200 leading-relaxed">${escapeHtml(entry.thought)}</p>
+          <p class="text-xs text-slate-200 leading-relaxed">${escapeHtml(entry.thought)}</p>
 
           ${candidateMoves.length ? `
             <div>
-              <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-1">Candidate Moves</div>
-              <div class="flex flex-wrap gap-1">
+              <div class="text-[9px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Candidate Moves Considered</div>
+              <div class="flex flex-wrap gap-1.5">
                 ${candidateMoves.map(cm => `
-                  <span class="px-2 py-0.5 rounded-full bg-[#24272f] border border-white/10 text-slate-200 font-mono text-[9.5px]">${escapeHtml(cm)}</span>
+                  <span class="px-2 py-0.5 rounded-full bg-slate-900 border border-slate-700 text-slate-300 font-mono text-[10px]">${escapeHtml(cm)}</span>
                 `).join('')}
               </div>
             </div>
@@ -1717,28 +942,28 @@
 
           ${ideas.length ? `
             <div>
-              <div class="text-[9px] font-bold uppercase tracking-wider text-emerald-300/90 mb-1">Key Ideas</div>
-              <ul class="list-disc list-inside space-y-0.5 text-[10.5px] text-slate-300 leading-snug">
+              <div class="text-[9px] font-semibold uppercase tracking-wider text-emerald-300/90 mb-1">Key Ideas</div>
+              <ul class="list-disc list-inside space-y-1 text-[11px] text-slate-300 leading-snug">
                 ${ideas.map(idea => `<li>${escapeHtml(idea)}</li>`).join('')}
               </ul>
             </div>
           ` : ''}
 
           ${plan ? `
-            <div class="rounded-lg bg-blue-950/35 border border-[#4f8df5]/30 p-2">
-              <div class="text-[9px] font-bold uppercase tracking-wider text-blue-300 mb-0.5">Next Plan</div>
-              <p class="text-[10.5px] text-blue-100/90 leading-snug">${escapeHtml(plan)}</p>
+            <div class="rounded-lg bg-indigo-950/35 border border-indigo-500/30 p-2">
+              <div class="text-[9px] font-semibold uppercase tracking-wider text-indigo-300 mb-0.5">Next Plan</div>
+              <p class="text-[11px] text-indigo-100/90 leading-snug">${escapeHtml(plan)}</p>
             </div>
           ` : ''}
 
           ${entry.nativeThought ? `
-            <details class="rounded-lg bg-[#1e2027] border border-white/[0.07] overflow-hidden group">
-              <summary class="px-2 py-1.5 cursor-pointer select-none flex items-center justify-between text-[9px] font-bold uppercase tracking-wider text-amber-300/90 hover:bg-white/[0.04] transition">
+            <details class="rounded-lg bg-slate-900/90 border border-slate-800 overflow-hidden group">
+              <summary class="px-2.5 py-1.5 cursor-pointer select-none flex items-center justify-between text-[9px] font-semibold uppercase tracking-wider text-amber-300/90 hover:bg-slate-800/50 transition">
                 <span>Internal Reasoning</span>
-                <span class="text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+                <span class="text-slate-500 group-open:rotate-180 transition-transform">▼</span>
               </summary>
-              <div class="px-2 pb-2 pt-1 border-t border-white/[0.06]">
-                <p class="text-[10.5px] text-slate-400 leading-relaxed whitespace-pre-wrap">${escapeHtml(entry.nativeThought)}</p>
+              <div class="px-2.5 pb-2 pt-1 border-t border-slate-800/80">
+                <p class="text-[11px] text-slate-400 leading-relaxed whitespace-pre-wrap">${escapeHtml(entry.nativeThought)}</p>
               </div>
             </details>
           ` : ''}
@@ -1751,7 +976,7 @@
       setGeminiThinkingState('thinking');
       const modelName = (document.getElementById('geminiModelInput').value || 'gemini-3-flash-preview').trim();
       const inputKey = (document.getElementById('geminiApiKeyInput')?.value || '').trim();
-      const apiKey = inputKey || getStoredApiKey() || '';
+      const apiKey = inputKey || getStoredApiKey() || ''; // User key first, falls back to Canvas runtime injection
       const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
       const fen = game.fen();
@@ -1816,10 +1041,10 @@ Choose the strongest legal move now.`;
 
           if (!resp.ok) {
             if (resp.status === 400 || resp.status === 403) {
-              const authMsg = `Authentication failed (HTTP ${resp.status}). Please enter a valid Gemini API key in Setup → Gemini API Key and click Save.`;
+              const authMsg = `Authentication failed (HTTP ${resp.status}). Please enter a valid Gemini API key in the "Gemini API Key" box and click Save.`;
               addProtocolLog(`✗ API Key Error (HTTP ${resp.status})`, authMsg, 'err');
-              showToast('Invalid or missing Gemini API key. Open Setup to add your key.');
-              break;
+              showToast('Invalid or missing Gemini API key. Enter your key in settings.');
+              break; // Don't keep retrying an invalid/missing key
             }
             throw new Error(`HTTP ${resp.status}`);
           }
@@ -1849,6 +1074,7 @@ Choose the strongest legal move now.`;
           const candidateMoves = Array.isArray(parsed?.candidate_moves) ? parsed.candidate_moves.map(String) : [];
           const plan = typeof parsed?.plan === 'string' ? parsed.plan.trim() : '';
 
+          // Validate against chess.js using SAN or UCI
           const testGame = new Chess(fen);
           let applied = testGame.move(candidateMove, { sloppy: true });
           if (!applied && legalUci.includes(candidateMove)) {
@@ -1885,6 +1111,7 @@ Choose the strongest legal move now.`;
         }
       }
 
+      // Graceful fallback to Stockfish/local engine if Gemini API is unreachable after 3 attempts
       const fallbackUci = await askStockfish(fen, 2);
       const fbGame = new Chess(fen);
       const fbApplied = fbGame.move({
@@ -1919,6 +1146,7 @@ Choose the strongest legal move now.`;
     const prefersReducedMotion = () =>
       window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    // Smoothly slides moving piece(s) (including castling rook) and fades captured pieces
     function animateMoveTransition(moveObj, onDone) {
       if (!moveObj || prefersReducedMotion()) {
         if (onDone) onDone();
@@ -1926,6 +1154,7 @@ Choose the strongest legal move now.`;
       }
 
       const movesToAnimate = [{ from: moveObj.from, to: moveObj.to }];
+      // Castling: slide both king and rook simultaneously
       if (moveObj.flags && (moveObj.flags.includes('k') || moveObj.flags.includes('q'))) {
         const rank = moveObj.color === 'w' ? '1' : '8';
         if (moveObj.flags.includes('k')) movesToAnimate.push({ from: `h${rank}`, to: `f${rank}` });
@@ -1935,6 +1164,7 @@ Choose the strongest legal move now.`;
       const boardRect = boardEl.getBoundingClientRect();
       const ghosts = [];
 
+      // Fade out captured piece if one was on the destination square
       if (moveObj.captured) {
         const capSq = moveObj.flags && moveObj.flags.includes('e')
           ? moveObj.to[0] + moveObj.from[1]
@@ -1985,6 +1215,7 @@ Choose the strongest legal move now.`;
         return;
       }
 
+      // Trigger GPU-accelerated glide on next frame
       requestAnimationFrame(() => {
         ghosts.forEach(({ ghost, dx, dy }) => {
           ghost.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(1)`;
@@ -1994,12 +1225,13 @@ Choose the strongest legal move now.`;
       setTimeout(() => {
         ghosts.forEach(({ ghost }) => ghost.remove());
         if (onDone) onDone();
+        // Crisp settle pulse on landed piece
         const destPiece = boardEl.querySelector(`[data-sq="${moveObj.to}"] .piece-svg`);
         if (destPiece) {
           destPiece.classList.add('piece-settle');
-          setTimeout(() => destPiece.classList.remove('piece-settle'), 230);
+          setTimeout(() => destPiece.classList.remove('piece-settle'), 240);
         }
-      }, 255);
+      }, 265);
     }
 
     function isHumanTurn() {
@@ -2017,7 +1249,7 @@ Choose the strongest legal move now.`;
       if (mode === 'arena') {
         whoPlays = turn === 'w' ? 'stockfish' : 'gemini';
       } else if (turn !== playerColor) {
-        whoPlays = mode;
+        whoPlays = mode; // 'gemini' or 'stockfish'
       }
 
       if (!whoPlays) return;
@@ -2101,7 +1333,7 @@ Choose the strongest legal move now.`;
     function showPromotionModal(color) {
       const opts = ['q', 'r', 'b', 'n'];
       promotionChoicesEl.innerHTML = opts.map(p => `
-        <button data-promo="${p}" class="w-12 h-12 rounded-xl ro-btn flex items-center justify-center">
+        <button data-promo="${p}" class="w-12 h-12 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 flex items-center justify-center transition">
           ${PIECE_SVGS[color + p.toUpperCase()]}
         </button>
       `).join('');
@@ -2119,44 +1351,19 @@ Choose the strongest legal move now.`;
     }
 
     // =========================================================================
-    // 6. BOARD & UI RENDERING (RoChess Palette + Lavender Last Move!)
+    // 6. BOARD & UI RENDERING
     // =========================================================================
-    function getThemePalette() {
-      if (boardTheme === 'emerald') {
-        return {
-          light: '#eeeed2',
-          dark: '#769656',
-          lastLight: '#f6f669',
-          lastDark: '#baca44',
-          select: '#facc15'
-        };
-      }
-      if (boardTheme === 'wood') {
-        return {
-          light: '#f0d9b5',
-          dark: '#b58863',
-          lastLight: '#f5e17a',
-          lastDark: '#c9b452',
-          select: '#fbbf24'
-        };
-      }
-      // Default: RoChess! Cool off-white + Steel-Slate Blue + Lavender-Periwinkle Last Move
-      return {
-        light: '#eef1f5',
-        dark: '#6884a7',
-        lastLight: '#cabdfa',
-        lastDark: '#9e8de6',
-        select: '#8d75f0'
-      };
-    }
-
     function renderBoard() {
       const files = ['a','b','c','d','e','f','g','h'];
       const ranks = ['8','7','6','5','4','3','2','1'];
       const displayRanks = boardOrientation === 'w' ? ranks : [...ranks].reverse();
       const displayFiles = boardOrientation === 'w' ? files : [...files].reverse();
 
-      const palette = getThemePalette();
+      const lightColor = boardTheme === 'emerald' ? '#eeeed2' : '#f0d9b5';
+      const darkColor  = boardTheme === 'emerald' ? '#769656' : '#b58863';
+      const lightHighlight = '#f6f669';
+      const darkHighlight  = '#baca44';
+
       const inCheckSquare = findKingInCheckSquare();
       let html = '';
 
@@ -2164,13 +1371,13 @@ Choose the strongest legal move now.`;
         displayFiles.forEach((file, fIdx) => {
           const sq = file + rank;
           const isLight = (files.indexOf(file) + parseInt(rank, 10)) % 2 === 1;
-          let bg = isLight ? palette.light : palette.dark;
+          let bg = isLight ? lightColor : darkColor;
 
           if (lastMove && (lastMove.from === sq || lastMove.to === sq)) {
-            bg = isLight ? palette.lastLight : palette.lastDark;
+            bg = isLight ? lightHighlight : darkHighlight;
           }
           if (selectedSquare === sq) {
-            bg = palette.select;
+            bg = '#facc15';
           }
           if (hintMove && (hintMove.from === sq || hintMove.to === sq)) {
             bg = '#38bdf8';
@@ -2181,13 +1388,13 @@ Choose the strongest legal move now.`;
 
           const piece = game.get(sq);
           const isLegal = legalTargets.includes(sq);
-          const coordTextColor = isLight ? palette.dark : palette.light;
+          const coordTextColor = isLight ? darkColor : lightColor;
 
           html += `
             <div class="square${inCheckSquare === sq ? ' square-check' : ''}" data-sq="${sq}" style="background-color:${bg};">
               ${fIdx === 0 ? `<span class="coord-label coord-rank" style="color:${coordTextColor}">${rank}</span>` : ''}
               ${rIdx === 7 ? `<span class="coord-label coord-file" style="color:${coordTextColor}">${file}</span>` : ''}
-              ${piece ? `<div class="w-full h-full flex items-center justify-center" draggable="false" data-piece-draggable="${isHumanTurn() && piece.color === playerColor}" data-piece-sq="${sq}">${PIECE_SVGS[piece.color + piece.type.toUpperCase()]}</div>` : ''}
+              ${piece ? `<div class="w-full h-full flex items-center justify-center" draggable="${isHumanTurn() && piece.color === playerColor}" data-piece-sq="${sq}">${PIECE_SVGS[piece.color + piece.type.toUpperCase()]}</div>` : ''}
               ${isLegal ? (piece ? `<span class="legal-ring"></span>` : `<span class="legal-dot"></span>`) : ''}
             </div>
           `;
@@ -2196,227 +1403,25 @@ Choose the strongest legal move now.`;
 
       boardEl.innerHTML = html;
 
+      // Attach click and drag-and-drop listeners
       boardEl.querySelectorAll('.square').forEach(el => {
         const sq = el.dataset.sq;
-        el.addEventListener('click', () => {
-          if (suppressNextClick) {
-            suppressNextClick = false;
-            return;
-          }
-          onSquareClick(sq);
+        el.addEventListener('click', () => onSquareClick(sq));
+        el.addEventListener('dragover', (e) => e.preventDefault());
+        el.addEventListener('drop', (e) => {
+          e.preventDefault();
+          const from = e.dataTransfer.getData('text/plain');
+          if (from && isHumanTurn()) attemptMove(from, sq);
         });
       });
 
-      boardEl.querySelectorAll('[data-piece-draggable="true"]').forEach(pieceEl => {
-        pieceEl.addEventListener('dragstart', (e) => e.preventDefault());
-        pieceEl.addEventListener('pointerdown', (e) => startPointerDrag(e, pieceEl));
+      boardEl.querySelectorAll('[draggable="true"]').forEach(pieceEl => {
+        pieceEl.addEventListener('dragstart', (e) => {
+          const from = pieceEl.dataset.pieceSq;
+          e.dataTransfer.setData('text/plain', from);
+          selectSquare(from);
+        });
       });
-    }
-
-    // Smooth Spring-Interpolated SVG Pointer Drag (zero square bg, velocity tilt & snap-back)
-    let activeDrag = null;
-    let suppressNextClick = false;
-    let dragRafId = null;
-
-    function startPointerDrag(e, pieceEl) {
-      if (e.button !== 0 && e.pointerType === 'mouse') return;
-      if (!isHumanTurn()) return;
-
-      const from = pieceEl.dataset.pieceSq;
-      const piece = game.get(from);
-      if (!piece || piece.color !== playerColor) return;
-
-      e.preventDefault();
-      const rect = pieceEl.getBoundingClientRect();
-
-      activeDrag = {
-        from,
-        startX: e.clientX,
-        startY: e.clientY,
-        targetX: e.clientX,
-        targetY: e.clientY,
-        curX: e.clientX,
-        curY: e.clientY,
-        tilt: 0,
-        width: rect.width,
-        height: rect.height,
-        originCx: rect.left + rect.width / 2,
-        originCy: rect.top + rect.height / 2,
-        svgHtml: PIECE_SVGS[piece.color + piece.type.toUpperCase()],
-        ghostEl: null,
-        hoveredSqEl: null,
-        started: false
-      };
-
-      window.addEventListener('pointermove', onPointerDragMove);
-      window.addEventListener('pointerup', onPointerDragEnd);
-      window.addEventListener('pointercancel', onPointerDragCancel);
-    }
-
-    function runDragSpringLoop() {
-      if (!activeDrag || !activeDrag.started || !activeDrag.ghostEl) return;
-
-      const dx = activeDrag.targetX - activeDrag.curX;
-      const dy = activeDrag.targetY - activeDrag.curY;
-      const lerp = 0.34;
-
-      activeDrag.curX += dx * lerp;
-      activeDrag.curY += dy * lerp;
-
-      // Subtle velocity-based tilt (feels tactile and alive!)
-      const desiredTilt = Math.max(-12, Math.min(12, dx * 0.42));
-      activeDrag.tilt += (desiredTilt - activeDrag.tilt) * 0.25;
-
-      activeDrag.ghostEl.style.left = `${activeDrag.curX}px`;
-      activeDrag.ghostEl.style.top = `${activeDrag.curY}px`;
-      activeDrag.ghostEl.style.transform = `translate(-50%, -50%) scale(1.16) rotate(${activeDrag.tilt.toFixed(2)}deg)`;
-
-      dragRafId = requestAnimationFrame(runDragSpringLoop);
-    }
-
-    function clearHoveredDragSquare() {
-      if (activeDrag && activeDrag.hoveredSqEl) {
-        activeDrag.hoveredSqEl.classList.remove('drag-over');
-        activeDrag.hoveredSqEl = null;
-      }
-    }
-
-    function onPointerDragMove(e) {
-      if (!activeDrag) return;
-      activeDrag.targetX = e.clientX;
-      activeDrag.targetY = e.clientY;
-
-      const dist = Math.hypot(e.clientX - activeDrag.startX, e.clientY - activeDrag.startY);
-      if (!activeDrag.started && dist > 5) {
-        activeDrag.started = true;
-        selectedSquare = activeDrag.from;
-        legalTargets = game.moves({ square: activeDrag.from, verbose: true }).map(m => m.to);
-        renderBoard();
-
-        const originPiece = boardEl.querySelector(`[data-piece-sq="${activeDrag.from}"]`);
-        if (originPiece) originPiece.style.opacity = '0';
-
-        const ghost = document.createElement('div');
-        ghost.className = 'drag-piece-float';
-        ghost.style.width = `${activeDrag.width}px`;
-        ghost.style.height = `${activeDrag.height}px`;
-        ghost.style.left = `${activeDrag.curX}px`;
-        ghost.style.top = `${activeDrag.curY}px`;
-        ghost.style.transform = 'translate(-50%, -50%) scale(1.16)';
-        ghost.innerHTML = activeDrag.svgHtml;
-        document.body.appendChild(ghost);
-        activeDrag.ghostEl = ghost;
-
-        cancelAnimationFrame(dragRafId);
-        dragRafId = requestAnimationFrame(runDragSpringLoop);
-      }
-
-      if (activeDrag.started) {
-        const elUnder = document.elementFromPoint(e.clientX, e.clientY);
-        const sqEl = elUnder ? elUnder.closest('.square') : null;
-        if (sqEl !== activeDrag.hoveredSqEl) {
-          clearHoveredDragSquare();
-          if (sqEl && legalTargets.includes(sqEl.dataset.sq)) {
-            sqEl.classList.add('drag-over');
-            activeDrag.hoveredSqEl = sqEl;
-          }
-        }
-      }
-    }
-
-    function cleanupPointerDragListeners() {
-      cancelAnimationFrame(dragRafId);
-      dragRafId = null;
-      window.removeEventListener('pointermove', onPointerDragMove);
-      window.removeEventListener('pointerup', onPointerDragEnd);
-      window.removeEventListener('pointercancel', onPointerDragCancel);
-    }
-
-    function onPointerDragEnd(e) {
-      if (!activeDrag) return;
-      const drag = activeDrag;
-      clearHoveredDragSquare();
-      cleanupPointerDragListeners();
-      activeDrag = null;
-
-      if (!drag.started) {
-        return;
-      }
-
-      suppressNextClick = true;
-      setTimeout(() => { suppressNextClick = false; }, 0);
-
-      const elUnder = document.elementFromPoint(e.clientX, e.clientY);
-      const targetSquareEl = elUnder ? elUnder.closest('.square') : null;
-      const targetSq = targetSquareEl ? targetSquareEl.dataset.sq : null;
-
-      if (targetSq && targetSq !== drag.from && legalTargets.includes(targetSq)) {
-        // Smoothly glide ghost straight to destination square center before landing
-        const targetRect = targetSquareEl.getBoundingClientRect();
-        const tx = targetRect.left + targetRect.width / 2;
-        const ty = targetRect.top + targetRect.height / 2;
-        if (drag.ghostEl) {
-          const g = drag.ghostEl;
-          g.style.transition = 'left 110ms cubic-bezier(0.22, 1, 0.36, 1), top 110ms cubic-bezier(0.22, 1, 0.36, 1), transform 110ms cubic-bezier(0.22, 1, 0.36, 1)';
-          requestAnimationFrame(() => {
-            g.style.left = `${tx}px`;
-            g.style.top = `${ty}px`;
-            g.style.transform = 'translate(-50%, -50%) scale(1) rotate(0deg)';
-          });
-          setTimeout(() => g.remove(), 120);
-        }
-        // Execute move without double-ghosting
-        const moves = game.moves({ square: drag.from, verbose: true });
-        const matching = moves.filter(m => m.to === targetSq);
-        if (matching.some(m => m.promotion)) {
-          pendingPromotion = { from: drag.from, to: targetSq };
-          showPromotionModal(game.turn());
-        } else {
-          const mv = game.move({ from: drag.from, to: targetSq, promotion: 'q' });
-          if (mv) {
-            lastMove = { from: mv.from, to: mv.to };
-            selectedSquare = null;
-            legalTargets = [];
-            hintMove = null;
-            hintBannerEl.classList.add('hidden');
-            renderAll();
-            const destPiece = boardEl.querySelector(`[data-sq="${mv.to}"] .piece-svg`);
-            if (destPiece) {
-              destPiece.classList.add('piece-settle');
-              setTimeout(() => destPiece.classList.remove('piece-settle'), 230);
-            }
-            refreshEvaluation();
-            setTimeout(maybeTriggerAiTurn, 180);
-          }
-        }
-      } else {
-        // Spring smoothly back to origin square
-        if (drag.ghostEl) {
-          const g = drag.ghostEl;
-          g.style.transition = 'left 200ms cubic-bezier(0.22, 1, 0.36, 1), top 200ms cubic-bezier(0.22, 1, 0.36, 1), transform 200ms cubic-bezier(0.22, 1, 0.36, 1)';
-          requestAnimationFrame(() => {
-            g.style.left = `${drag.originCx}px`;
-            g.style.top = `${drag.originCy}px`;
-            g.style.transform = 'translate(-50%, -50%) scale(1) rotate(0deg)';
-          });
-          setTimeout(() => {
-            g.remove();
-            renderBoard();
-          }, 205);
-        } else {
-          renderBoard();
-        }
-      }
-    }
-
-    function onPointerDragCancel() {
-      if (!activeDrag) return;
-      clearHoveredDragSquare();
-      const g = activeDrag.ghostEl;
-      cleanupPointerDragListeners();
-      activeDrag = null;
-      if (g) g.remove();
-      renderBoard();
     }
 
     function findKingInCheckSquare() {
@@ -2507,10 +1512,6 @@ Choose the strongest legal move now.`;
       const oppLabel = mode === 'gemini' ? 'Gemini 3.5 Flash Lite' : mode === 'stockfish' ? 'Stockfish Engine' : 'Gemini 3.5 Flash Lite (Black)';
       const userLabel = mode === 'arena' ? 'Stockfish Engine (White)' : `You (${playerColor === 'w' ? 'White' : 'Black'})`;
 
-      const topColor = boardOrientation === 'w' ? 'b' : 'w';
-      const isTopTurn = game.turn() === topColor && !game.game_over();
-      const isBotTurn = game.turn() !== topColor && !game.game_over();
-
       if (boardOrientation === 'w') {
         topName.textContent = oppLabel;
         topAvatar.textContent = mode === 'stockfish' ? '⚙️' : '🤖';
@@ -2526,20 +1527,12 @@ Choose the strongest legal move now.`;
         botThink.classList.toggle('hidden', !(isAiBusy && (mode === 'arena' ? game.turn() === 'b' : game.turn() !== playerColor)));
         topThink.classList.toggle('hidden', !(isAiBusy && mode === 'arena' && game.turn() === 'w'));
       }
-
-      // RoChess-style glowing white active turn pill!
-      if (topTurnPillEl && bottomTurnPillEl) {
-        topTurnPillEl.className = `flex-1 rounded-xl px-3 py-2 flex items-center justify-between transition-all duration-200 ${isTopTurn ? 'ro-pill-active' : 'ro-pill-inactive'}`;
-        bottomTurnPillEl.className = `w-full rounded-xl px-3.5 py-2 flex items-center justify-between transition-all duration-200 ${isBotTurn ? 'ro-pill-active' : 'ro-pill-inactive'}`;
-        topTurnLabelEl.textContent = game.game_over() ? 'OVER' : (isTopTurn ? (isAiBusy ? 'THINKING' : 'TO MOVE') : 'WAIT');
-        bottomTurnLabelEl.textContent = game.game_over() ? 'OVER' : (isBotTurn ? (isAiBusy ? 'THINKING' : (mode === 'arena' ? 'TO MOVE' : 'YOUR TURN')) : 'WAIT');
-      }
     }
 
     function renderMoveHistory() {
       const hist = game.history();
       if (!hist.length) {
-        moveHistoryEl.innerHTML = `<div class="text-slate-500 text-[11px] italic py-8 text-center">No moves played yet.</div>`;
+        moveHistoryEl.innerHTML = `<div class="text-slate-500 text-[11px] italic py-4 text-center">No moves played yet.</div>`;
         return;
       }
       let rows = '';
@@ -2547,13 +1540,11 @@ Choose the strongest legal move now.`;
         const moveNum = Math.floor(i / 2) + 1;
         const wMove = hist[i] || '';
         const bMove = hist[i + 1] || '';
-        const isWLast = i === hist.length - 1;
-        const isBLast = i + 1 === hist.length - 1;
         rows += `
-          <div class="grid grid-cols-[26px_1fr_1fr] gap-1.5 items-center px-2 py-1 rounded-lg ${isWLast || isBLast ? 'animate-fade-slide-in' : 'hover:bg-white/[0.03]'}">
-            <span class="text-slate-500 font-semibold text-[11px]">${moveNum}.</span>
-            <span class="px-2 py-0.5 rounded-md font-bold ${isWLast ? 'bg-white/15 text-white shadow-inner' : 'text-slate-200'}">${wMove}</span>
-            <span class="px-2 py-0.5 rounded-md font-bold ${isBLast ? 'bg-white/15 text-white shadow-inner' : 'text-slate-300'}">${bMove}</span>
+          <div class="grid grid-cols-[28px_1fr_1fr] gap-1 items-center px-2 py-1 rounded ${i + 2 >= hist.length ? 'bg-slate-800/80 animate-fade-slide-in' : 'hover:bg-slate-800/40'}">
+            <span class="text-slate-500">${moveNum}.</span>
+            <span class="text-slate-100 font-semibold">${wMove}</span>
+            <span class="text-slate-300 font-semibold">${bMove}</span>
           </div>
         `;
       }
@@ -2563,7 +1554,7 @@ Choose the strongest legal move now.`;
 
     function renderStatus() {
       const turn = game.turn();
-      turnIndicatorDotEl.className = `w-2.5 h-2.5 rounded-full border border-slate-500 flex-shrink-0 ${turn === 'w' ? 'bg-white' : 'bg-[#2a2d36]'}`;
+      turnIndicatorDotEl.className = `w-2.5 h-2.5 rounded-full border border-slate-500 ${turn === 'w' ? 'bg-white' : 'bg-slate-900'}`;
 
       if (game.in_checkmate()) {
         const winner = turn === 'w' ? 'Black' : 'White';
@@ -2601,7 +1592,7 @@ Choose the strongest legal move now.`;
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.classList.remove('hidden', 'toast-animate');
-      void t.offsetWidth;
+      void t.offsetWidth; // restart animation cleanly
       t.classList.add('toast-animate');
       clearTimeout(showToast._timer);
       showToast._timer = setTimeout(() => t.classList.add('hidden'), 2800);
@@ -2634,51 +1625,17 @@ Choose the strongest legal move now.`;
       }
     }
 
-    function cycleBoardTheme() {
-      const themes = ['rochess', 'emerald', 'wood'];
-      const labels = { rochess: 'RoChess', emerald: 'Emerald', wood: 'Wood' };
-      const next = themes[(themes.indexOf(boardTheme) + 1) % themes.length];
-      boardTheme = next;
-      document.getElementById('themeToggleBtn').textContent = `Board: ${labels[next]}`;
-      renderBoard();
-    }
-
     // =========================================================================
     // 7. EVENT LISTENERS
     // =========================================================================
-    leftTabInfoEl.addEventListener('click', () => switchLeftTab('info'));
-    leftTabGameEl.addEventListener('click', () => switchLeftTab('game'));
-    leftTabSetupEl.addEventListener('click', () => switchLeftTab('setup'));
-
-    document.getElementById('quickLogBtn').addEventListener('click', () => {
-      switchLeftTab('setup');
-      document.getElementById('protocolDrawer').open = true;
-    });
-    document.getElementById('quickSetupBtn').addEventListener('click', () => {
-      switchLeftTab('setup');
-      document.getElementById('geminiApiKeyInput').focus();
-    });
-
-    // Top center icon strip shortcuts
-    document.getElementById('stripTabGame').addEventListener('click', () => switchLeftTab('game'));
-    document.getElementById('stripFlipBtn').addEventListener('click', () => document.getElementById('flipBtn').click());
-    document.getElementById('stripHintBtn').addEventListener('click', () => document.getElementById('hintBtn').click());
-    document.getElementById('stripThemeBtn').addEventListener('click', cycleBoardTheme);
-    document.getElementById('stripThinkingBtn').addEventListener('click', () => {
-      switchLeftTab('game');
-      document.getElementById('thinkingCardAnchor').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    });
-    document.getElementById('stripLogBtn').addEventListener('click', () => document.getElementById('quickLogBtn').click());
-    document.getElementById('stripSetupBtn').addEventListener('click', () => document.getElementById('quickSetupBtn').click());
-
     document.querySelectorAll('.mode-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         mode = btn.dataset.mode;
         document.querySelectorAll('.mode-btn').forEach(b => {
           const active = b.dataset.mode === mode;
           b.className = active
-            ? 'mode-btn px-1.5 py-2 rounded-xl text-[11px] font-bold border transition bg-[#2c5bd4]/30 border-[#4f8df5]/70 text-blue-100'
-            : 'mode-btn px-1.5 py-2 rounded-xl text-[11px] font-bold border transition bg-[#1b1d23] border-white/[0.08] text-slate-300 hover:bg-[#242730]';
+            ? 'mode-btn px-2 py-2 rounded-xl text-[11px] font-semibold border transition bg-indigo-600/25 border-indigo-500/60 text-indigo-200'
+            : 'mode-btn px-2 py-2 rounded-xl text-[11px] font-semibold border transition bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700';
         });
         resetGame();
       });
@@ -2725,7 +1682,6 @@ Choose the strongest legal move now.`;
           hintMove = { from: mv.from, to: mv.to, san: mv.san };
           hintMoveTextEl.textContent = mv.san;
           hintBannerEl.classList.remove('hidden');
-          switchLeftTab('game');
           renderBoard();
         }
       }
@@ -2745,7 +1701,11 @@ Choose the strongest legal move now.`;
       showGameOver('Resigned', `${loser} resigned. ${winner} wins.`, '⚐');
     });
 
-    document.getElementById('themeToggleBtn').addEventListener('click', cycleBoardTheme);
+    document.getElementById('themeToggleBtn').addEventListener('click', (e) => {
+      boardTheme = boardTheme === 'emerald' ? 'wood' : 'emerald';
+      e.target.textContent = `Board: ${boardTheme === 'emerald' ? 'Emerald' : 'Wood'}`;
+      renderBoard();
+    });
 
     document.getElementById('copyPgnBtn').addEventListener('click', () => {
       const pgn = game.pgn() || 'No moves played.';
@@ -2764,6 +1724,7 @@ Choose the strongest legal move now.`;
       protocolLogEl.innerHTML = `<div class="text-slate-500 italic">Log cleared.</div>`;
     });
 
+    // Gemini's Thinking box handlers
     thinkingTabLatestEl.addEventListener('click', () => {
       thinkingViewMode = 'latest';
       renderGeminiThinkingBox();
@@ -2780,6 +1741,7 @@ Choose the strongest legal move now.`;
       renderGeminiThinkingBox();
     });
 
+    // Gemini API Key panel handlers
     document.getElementById('toggleApiKeyBtn').addEventListener('click', () => {
       const inputEl = document.getElementById('geminiApiKeyInput');
       const isHidden = inputEl.type === 'password';
@@ -2815,134 +1777,6 @@ Choose the strongest legal move now.`;
       addProtocolLog('🔑 API Key Cleared', 'Removed saved Gemini API key from localStorage.', 'info');
     });
 
-    // =========================================================================
-    // 8. WHOLE-PAGE AMBIENT EFFECTS (Smooth Cursor Spotlight & Parallax Stars)
-    // =========================================================================
-    function initPageAmbientEffects() {
-      if (prefersReducedMotion()) return;
-
-      const glowEl = document.getElementById('cursorGlow');
-      const canvas = document.getElementById('bgParticles');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-
-      let vw = window.innerWidth;
-      let vh = window.innerHeight;
-      let dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-      // Smoothly interpolated cursor coordinates
-      const mouse = { tx: vw * 0.5, ty: vh * 0.4, cx: vw * 0.5, cy: vh * 0.4, active: false };
-
-      const resize = () => {
-        vw = window.innerWidth;
-        vh = window.innerHeight;
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.floor(vw * dpr);
-        canvas.height = Math.floor(vh * dpr);
-        canvas.style.width = `${vw}px`;
-        canvas.style.height = `${vh}px`;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      };
-      resize();
-      window.addEventListener('resize', resize);
-
-      window.addEventListener('pointermove', (e) => {
-        mouse.tx = e.clientX;
-        mouse.ty = e.clientY;
-        if (!mouse.active) {
-          mouse.active = true;
-          if (glowEl) glowEl.style.opacity = '1';
-        }
-      }, { passive: true });
-
-      document.addEventListener('pointerleave', () => {
-        if (glowEl) glowEl.style.opacity = '0';
-        mouse.active = false;
-      });
-
-      // Soft drifting cosmic motes
-      const PARTICLE_COUNT = Math.min(48, Math.max(24, Math.floor((vw * vh) / 36000)));
-      const particles = Array.from({ length: PARTICLE_COUNT }, () => ({
-        x: Math.random() * vw,
-        y: Math.random() * vh,
-        r: 0.7 + Math.random() * 1.5,
-        vx: (Math.random() - 0.5) * 0.14,
-        vy: -0.06 - Math.random() * 0.16,
-        alpha: 0.14 + Math.random() * 0.34,
-        depth: 0.35 + Math.random() * 0.65,
-        hue: Math.random() > 0.65 ? '186, 170, 252' : '155, 192, 255'
-      }));
-
-      let t = 0;
-      const tick = () => {
-        t += 0.012;
-        // Smooth lerp toward cursor
-        mouse.cx += (mouse.tx - mouse.cx) * 0.085;
-        mouse.cy += (mouse.ty - mouse.cy) * 0.085;
-
-        if (glowEl) {
-          glowEl.style.left = `${mouse.cx}px`;
-          glowEl.style.top = `${mouse.cy}px`;
-        }
-
-        // Subtle normalized parallax offset
-        const px = (mouse.cx / Math.max(vw, 1) - 0.5) * 26;
-        const py = (mouse.cy / Math.max(vh, 1) - 0.5) * 20;
-
-        ctx.clearRect(0, 0, vw, vh);
-        for (const p of particles) {
-          p.x += p.vx;
-          p.y += p.vy;
-          if (p.y < -10) { p.y = vh + 10; p.x = Math.random() * vw; }
-          if (p.x < -10) p.x = vw + 10;
-          if (p.x > vw + 10) p.x = -10;
-
-          const drawX = p.x - px * p.depth;
-          const drawY = p.y - py * p.depth;
-          const twinkle = 0.75 + 0.25 * Math.sin(t * 2 + p.x * 0.02);
-
-          ctx.beginPath();
-          ctx.arc(drawX, drawY, p.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(${p.hue}, ${(p.alpha * twinkle).toFixed(3)})`;
-          ctx.fill();
-        }
-
-        requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-
-      // Smooth click ripple on buttons (skips tooltip buttons so overflow stays visible for tooltips)
-      document.addEventListener('pointerdown', (e) => {
-        const btn = e.target.closest('button:not(:disabled)');
-        if (!btn || btn.hasAttribute('data-tooltip')) return;
-        const rect = btn.getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
-        const size = Math.max(rect.width, rect.height) * 2.1;
-        const ripple = document.createElement('span');
-        ripple.className = 'btn-ripple';
-        ripple.style.width = `${size}px`;
-        ripple.style.height = `${size}px`;
-        ripple.style.left = `${e.clientX - rect.left}px`;
-        ripple.style.top = `${e.clientY - rect.top}px`;
-        btn.classList.add('btn-ripple-host');
-        btn.appendChild(ripple);
-        setTimeout(() => ripple.remove(), 540);
-      });
-
-      // Subtle magnetic hover nudge for top strip & circular dock icon buttons
-      document.querySelectorAll('.ro-strip-btn, .ro-icon-btn').forEach((btn) => {
-        btn.addEventListener('pointermove', (e) => {
-          const rect = btn.getBoundingClientRect();
-          const relX = (e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
-          const relY = (e.clientY - (rect.top + rect.height / 2)) / (rect.height / 2);
-          btn.style.transform = `translate(${(relX * 2.5).toFixed(1)}px, ${(relY * 2.5 - 1).toFixed(1)}px) scale(1.06)`;
-        });
-        btn.addEventListener('pointerleave', () => {
-          btn.style.transform = '';
-        });
-      });
-    }
-
     // Boot
     window.addEventListener('load', () => {
       updateApiKeyStatusUI();
@@ -2951,7 +1785,6 @@ Choose the strongest legal move now.`;
       renderGeminiThinkingBox();
       setGeminiThinkingState('idle');
       updateEvalUI();
-      initPageAmbientEffects();
     });
   </script>
 </body>
