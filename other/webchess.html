@@ -1,0 +1,2214 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WebChess! — Gemini &amp; Stockfish Arena</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Plus Jakarta Sans (clean rounded geometric style matching RoChess!) & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- chess.js for full legal move validation, FEN, PGN, checkmate, stalemate, en passant, castling -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            roBg: '#121317',
+            roPanel: '#1f2126',
+            roCard: '#292c33',
+            roCardHover: '#32363f',
+            roBorder: 'rgba(255, 255, 255, 0.08)',
+            roBlue: '#3b82f6',
+            roAccent: '#4f8df5',
+            roLavender: '#b4a2f8',
+            roLavenderDark: '#927de0',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+
+    body {
+      background-color: #111216;
+      background-image:
+        radial-gradient(circle at 50% 38%, rgba(56, 78, 122, 0.24) 0%, rgba(25, 32, 48, 0.14) 36%, rgba(17, 18, 22, 0) 70%),
+        radial-gradient(circle at 18% 20%, rgba(79, 70, 165, 0.10) 0%, rgba(17, 18, 22, 0) 45%),
+        radial-gradient(circle at 82% 75%, rgba(45, 76, 130, 0.10) 0%, rgba(17, 18, 22, 0) 50%);
+      color: #f3f5f8;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      min-height: 100vh;
+    }
+
+    /* Subtle star/dust ambient texture */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px),
+        radial-gradient(rgba(160,185,255,0.04) 1px, transparent 1px);
+      background-size: 90px 90px, 140px 140px;
+      background-position: 0 0, 45px 60px;
+      opacity: 0.45;
+      z-index: 0;
+    }
+
+    header, main, #toast { position: relative; z-index: 1; }
+
+    /* RoChess Glass Panels */
+    .ro-panel {
+      background: rgba(31, 33, 39, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      border-radius: 18px;
+      backdrop-filter: blur(10px);
+    }
+
+    .ro-inset {
+      background: rgba(42, 45, 53, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 12px;
+    }
+
+    .ro-pill-active {
+      background: #f5f7fb;
+      color: #14161b;
+      box-shadow: 0 0 0 2px #5ea0ff, 0 0 18px rgba(79, 141, 245, 0.48), 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .ro-pill-inactive {
+      background: rgba(42, 45, 53, 0.92);
+      color: rgba(235, 240, 248, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .ro-btn {
+      background: rgba(49, 53, 62, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      color: #e8ecf4;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+    }
+    .ro-btn:hover:not(:disabled) {
+      background: rgba(64, 69, 81, 0.98);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+    .ro-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .ro-icon-btn {
+      background: rgba(54, 58, 67, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      color: #e5e9f0;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms ease, color 150ms ease;
+    }
+    .ro-icon-btn:hover:not(:disabled) {
+      background: rgba(74, 80, 94, 0.98);
+      color: #ffffff;
+    }
+    .ro-icon-btn:active:not(:disabled) {
+      transform: scale(0.94);
+    }
+
+    /* Top center icon pill strip */
+    .ro-top-strip {
+      background: rgba(34, 36, 42, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 9999px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
+    }
+    .ro-strip-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(226, 232, 240, 0.65);
+      transition: background-color 150ms ease, color 150ms ease, transform 140ms ease;
+    }
+    .ro-strip-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .ro-strip-btn.active {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    /* Custom scrollbar */
+    .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+    .custom-scroll::-webkit-scrollbar-track { background: rgba(15, 17, 22, 0.35); border-radius: 9999px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.32); border-radius: 9999px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.55); }
+
+    /* Board Container & Squares */
+    .ro-board-frame {
+      border-radius: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.12);
+      box-shadow:
+        0 20px 55px rgba(0, 0, 0, 0.6),
+        0 0 0 1px rgba(0, 0, 0, 0.5),
+        0 0 70px rgba(72, 108, 168, 0.14);
+      overflow: hidden;
+      background: #23262e;
+    }
+
+    .square {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      aspect-ratio: 1 / 1;
+      transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1), transform 150ms ease;
+    }
+    .square:hover { z-index: 5; }
+
+    /* Chunky bold RoChess vector pieces */
+    .piece-svg {
+      width: 86%;
+      height: 86%;
+      cursor: grab;
+      transition: transform 170ms cubic-bezier(0.22, 1, 0.36, 1), filter 170ms ease;
+      filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.38));
+      z-index: 10;
+      will-change: transform;
+    }
+    .piece-svg:hover {
+      transform: translateY(-2.5px) scale(1.05);
+      filter: drop-shadow(0 7px 6px rgba(0, 0, 0, 0.44));
+    }
+    .piece-svg:active {
+      cursor: grabbing;
+      transform: scale(1.13) translateY(-4px);
+      filter: drop-shadow(0 11px 10px rgba(0, 0, 0, 0.5));
+    }
+
+    .piece-ghost {
+      position: absolute;
+      pointer-events: none;
+      z-index: 45;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      will-change: transform, opacity;
+      transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .piece-capture-fade {
+      position: absolute;
+      pointer-events: none;
+      z-index: 35;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: captureFadeOut 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes captureFadeOut {
+      0% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(0.68); }
+    }
+    @keyframes pieceSettle {
+      0% { transform: scale(1.12); }
+      55% { transform: scale(0.95); }
+      100% { transform: scale(1); }
+    }
+    .piece-settle {
+      animation: pieceSettle 210ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Legal move indicators matching RoChess clean style */
+    .legal-dot {
+      position: absolute;
+      width: 28%;
+      height: 28%;
+      border-radius: 9999px;
+      background: rgba(20, 24, 34, 0.32);
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      pointer-events: none;
+      z-index: 20;
+      animation: indicatorPop 150ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .legal-ring {
+      position: absolute;
+      width: 88%;
+      height: 88%;
+      border-radius: 9999px;
+      border: 5px solid rgba(20, 24, 34, 0.32);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+      pointer-events: none;
+      z-index: 20;
+      animation: indicatorPop 170ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes indicatorPop {
+      0% { opacity: 0; transform: scale(0.6); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes checkPulse {
+      0%, 100% { box-shadow: inset 0 0 0 0 rgba(239, 68, 68, 0.9), inset 0 0 18px rgba(239, 68, 68, 0.45); }
+      50% { box-shadow: inset 0 0 0 3px rgba(254, 202, 202, 0.9), inset 0 0 28px rgba(239, 68, 68, 0.8); }
+    }
+    .square-check { animation: checkPulse 1.25s ease-in-out infinite; }
+
+    .eval-bar-fill {
+      transition: height 520ms cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: height;
+    }
+
+    @keyframes fadeSlideIn {
+      0% { opacity: 0; transform: translateY(7px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-slide-in {
+      animation: fadeSlideIn 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes modalPopIn {
+      0% { opacity: 0; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .modal-pop-in {
+      animation: modalPopIn 210ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes toastIn {
+      0% { opacity: 0; transform: translateY(10px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-animate {
+      animation: toastIn 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    details[open] > *:not(summary) {
+      animation: fadeSlideIn 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .coord-label {
+      position: absolute;
+      font-size: 0.63rem;
+      font-weight: 800;
+      line-height: 1;
+      pointer-events: none;
+      opacity: 0.85;
+      letter-spacing: -0.02em;
+    }
+    .coord-rank { top: 4px; left: 5px; }
+    .coord-file { bottom: 3px; right: 5px; }
+
+    @keyframes pulseSoft {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .animate-pulse-soft { animation: pulseSoft 1.35s ease-in-out infinite; }
+
+    .ro-input {
+      background: #17191e;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #f1f5f9;
+      border-radius: 10px;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+    .ro-input:focus {
+      outline: none;
+      border-color: #4f8df5;
+      box-shadow: 0 0 0 2px rgba(79, 141, 245, 0.22);
+    }
+
+    /* Segmented tab styling inside left panel */
+    .ro-tab-bar {
+      background: rgba(17, 19, 24, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 9999px;
+      padding: 3px;
+    }
+    .ro-tab-btn {
+      border-radius: 9999px;
+      transition: background-color 160ms ease, color 160ms ease;
+    }
+    .ro-tab-btn.active {
+      background: rgba(65, 70, 82, 0.96);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.28);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="flex flex-col">
+  <!-- Shared piece shading gradients (always present even if pawns are captured) -->
+  <svg width="0" height="0" class="absolute pointer-events-none" aria-hidden="true">
+    <defs>
+      <linearGradient id="wGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="68%" stop-color="#edf1f7"/>
+        <stop offset="100%" stop-color="#cfd8e6"/>
+      </linearGradient>
+      <linearGradient id="bGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#585d68"/>
+        <stop offset="55%" stop-color="#3c404a"/>
+        <stop offset="100%" stop-color="#282b33"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- Top RoChess!-Style Navigation Bar -->
+  <header class="w-full sticky top-0 z-30 bg-[#121318]/90 backdrop-blur-md border-b border-white/[0.06]">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+
+      <!-- Left: WebChess! Brand Pill -->
+      <div class="flex items-center gap-2.5 flex-shrink-0">
+        <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-[#20232a] border border-white/[0.08] shadow-md">
+          <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-[#2d6ae5] to-[#1d4cb8] flex items-center justify-center shadow-inner">
+            <!-- Crisp white Rook badge icon matching RoChess! -->
+            <svg viewBox="0 0 24 24" class="w-4 h-4 fill-white" aria-hidden="true">
+              <path d="M5 4h3v2h2V4h4v2h2V4h3v4l-2 2v8l2 2v1H5v-1l2-2v-8L5 8V4z"/>
+            </svg>
+          </div>
+          <h1 class="text-sm sm:text-[15px] font-extrabold tracking-tight text-white leading-none pr-0.5">
+            WebChess<span class="text-[#4f8df5]">!</span>
+          </h1>
+        </div>
+      </div>
+
+      <!-- Center: Floating Icon Tool Strip (matching RoChess top pill bar) -->
+      <nav class="hidden md:flex items-center gap-1 px-2 py-1 ro-top-strip" aria-label="Quick tools">
+        <button type="button" id="stripTabGame" class="ro-strip-btn active" title="Game Panel">
+          <svg viewBox="0 0 24 24" class="w-4 h-4 fill-current"><path d="M12 2a3 3 0 0 0-3 3c0 1.2.7 2.2 1.7 2.7C9.1 8.8 8 10.6 8 12.6c0 1.6.7 3 1.8 3.9L7 21h10l-2.8-4.5c1.1-.9 1.8-2.3 1.8-3.9 0-2-1.1-3.8-2.7-4.9 1-.5 1.7-1.5 1.7-2.7a3 3 0 0 0-3-3z"/></svg>
+        </button>
+        <button type="button" id="stripFlipBtn" class="ro-strip-btn" title="Flip Board">
+          <svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg>
+        </button>
+        <button type="button" id="stripHintBtn" class="ro-strip-btn" title="Stockfish Hint">
+          <svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2h6c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/></svg>
+        </button>
+        <button type="button" id="stripThemeBtn" class="ro-strip-btn" title="Cycle Board Theme">
+          <svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+        </button>
+        <button type="button" id="stripThinkingBtn" class="ro-strip-btn" title="Gemini's Thinking">
+          <svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3z"/></svg>
+        </button>
+        <button type="button" id="stripLogBtn" class="ro-strip-btn" title="Protocol Log">
+          <svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+        </button>
+        <button type="button" id="stripSetupBtn" class="ro-strip-btn" title="API Key & Model Settings">
+          <svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09c-.658.003-1.25.396-1.51 1z"/></svg>
+        </button>
+      </nav>
+
+      <!-- Right: Engine Status & Theme Toggle -->
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <span id="engineBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-semibold bg-[#22252c] border border-white/[0.08] text-slate-200">
+          <span id="engineDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="engineStatusText">Stockfish Ready</span>
+        </span>
+        <button id="themeToggleBtn" class="px-2.5 py-1.5 rounded-full text-[11px] font-semibold ro-btn">
+          Board: RoChess
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main 3-Column RoChess! Arena -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-5 py-4 lg:py-5 grid grid-cols-1 lg:grid-cols-[295px_minmax(0,1fr)_315px] gap-4 items-start">
+
+    <!-- =================================================================== -->
+    <!-- LEFT SIDEBAR PANEL (RoChess Game / Setup / Thinking + Action Dock)  -->
+    <!-- =================================================================== -->
+    <aside class="ro-panel flex flex-col overflow-hidden lg:h-[calc(100vh-92px)] lg:min-h-[620px] lg:max-h-[780px]">
+      <!-- Top Segmented Tabs -->
+      <div class="p-3 pb-2">
+        <div class="ro-tab-bar grid grid-cols-2 gap-1">
+          <button id="leftTabGame" type="button" class="ro-tab-btn active py-1.5 text-xs font-bold flex items-center justify-center gap-1.5">
+            <span class="text-[#4f8df5]">♟</span> Game
+          </button>
+          <button id="leftTabSetup" type="button" class="ro-tab-btn py-1.5 text-xs font-bold text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1.5">
+            <span>⚙</span> Setup
+          </button>
+        </div>
+
+        <!-- Subtle status subtitle line (matches "Amar Opening" in RoChess) -->
+        <div class="mt-2.5 px-1 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="turnIndicatorDot" class="w-2.5 h-2.5 rounded-full bg-white border border-slate-500 flex-shrink-0"></span>
+            <span id="gameStatusText" class="text-[12px] font-semibold text-slate-300 truncate">White to move</span>
+          </div>
+          <span id="evalDepthBadge" class="text-[10px] font-mono text-slate-400 flex-shrink-0">depth —</span>
+        </div>
+      </div>
+
+      <!-- Scrollable Inner Content -->
+      <div class="flex-1 overflow-y-auto custom-scroll px-3 pb-3 space-y-2.5">
+
+        <!-- GAME TAB CONTENT -->
+        <div id="leftPaneGame" class="space-y-2.5">
+          <!-- Opponent Mode Cards (styled like RoChess task rows) -->
+          <div class="ro-inset p-2.5 space-y-2">
+            <div class="flex items-center justify-between px-0.5">
+              <span class="text-[11px] font-bold text-slate-200">Match Mode</span>
+              <span class="text-[10px] text-slate-400">Select opponent</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button data-mode="gemini" class="mode-btn px-1.5 py-2 rounded-xl text-[11px] font-bold border transition bg-[#2c5bd4]/30 border-[#4f8df5]/70 text-blue-100">
+                vs Gemini
+              </button>
+              <button data-mode="stockfish" class="mode-btn px-1.5 py-2 rounded-xl text-[11px] font-bold border transition bg-[#1b1d23] border-white/[0.08] text-slate-300 hover:bg-[#242730]">
+                vs Stockfish
+              </button>
+              <button data-mode="arena" class="mode-btn px-1.5 py-2 rounded-xl text-[11px] font-bold border transition bg-[#1b1d23] border-white/[0.08] text-slate-300 hover:bg-[#242730]">
+                SF vs Gemini
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-0.5">
+              <div>
+                <label class="block text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-1">Your Color</label>
+                <select id="playerColorSelect" class="w-full ro-input px-2 py-1.5 text-[11px] font-semibold">
+                  <option value="w">Play as White</option>
+                  <option value="b">Play as Black</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-1">Stockfish Depth</label>
+                <select id="stockfishDepthSelect" class="w-full ro-input px-2 py-1.5 text-[11px] font-semibold">
+                  <option value="1">Depth 1 (Beginner)</option>
+                  <option value="2">Depth 2 (Casual)</option>
+                  <option value="3" selected>Depth 3 (Club)</option>
+                  <option value="6">Depth 6 (Strong)</option>
+                  <option value="10">Depth 10 (Master)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- AI Commentary & Hint Banner (styled like RoChess task row) -->
+          <div class="ro-inset p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-slate-100 flex items-center gap-1.5">
+                <span class="w-5 h-5 rounded-md bg-blue-500/20 text-[#60a5fa] flex items-center justify-center text-[11px]">✨</span>
+                Commentary
+              </span>
+              <span id="evalReadoutPill" class="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#1a1c22] border border-white/[0.08] text-slate-200">
+                Eval: 0.00
+              </span>
+            </div>
+            <p id="aiThoughtText" class="text-[11.5px] text-slate-300 leading-relaxed min-h-[32px]">
+              Make your first move or ask Stockfish for a hint. When Gemini plays, its brief tactical thought appears here.
+            </p>
+            <div id="hintBanner" class="hidden pt-2 border-t border-white/[0.07] flex items-center justify-between text-[11px]">
+              <span class="text-amber-300 font-semibold">💡 Best: <strong id="hintMoveText" class="font-mono"></strong></span>
+              <button id="clearHintBtn" class="text-[10px] text-slate-400 hover:text-white font-semibold">Dismiss</button>
+            </div>
+          </div>
+
+          <!-- Dedicated Gemini's Thinking & Ideas Box -->
+          <div id="thinkingCardAnchor" class="ro-inset p-3 border border-[#4f8df5]/25 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-blue-100 flex items-center gap-1.5">
+                <span class="w-5 h-5 rounded-md bg-[#2c5bd4]/30 text-blue-300 flex items-center justify-center text-[10px]">🧠</span>
+                Gemini's Thinking
+              </span>
+              <span id="geminiThinkingBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-[#1a1c22] border border-white/[0.08] text-slate-300">
+                <span id="geminiThinkingDot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                <span id="geminiThinkingStatus">Idle</span>
+              </span>
+            </div>
+
+            <div class="flex items-center justify-between gap-2">
+              <div class="inline-flex rounded-full bg-[#17191e] border border-white/[0.07] p-0.5">
+                <button id="thinkingTabLatest" type="button" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#2c5bd4]/35 text-blue-100 border border-[#4f8df5]/50 transition">
+                  Latest
+                </button>
+                <button id="thinkingTabAll" type="button" class="px-2 py-0.5 rounded-full text-[10px] font-bold text-slate-400 hover:text-slate-200 border border-transparent transition">
+                  History (<span id="thinkingHistoryCount">0</span>)
+                </button>
+              </div>
+              <button id="clearThinkingBtn" type="button" class="text-[10px] font-semibold text-slate-400 hover:text-rose-300 transition">Clear</button>
+            </div>
+
+            <!-- Live Analyzing Indicator -->
+            <div id="geminiAnalyzingState" class="hidden rounded-xl bg-blue-950/45 border border-[#4f8df5]/35 p-2.5">
+              <div class="flex items-center gap-2 text-[11px] font-medium text-blue-100">
+                <span class="w-2 h-2 rounded-full bg-[#60a5fa] animate-pulse-soft flex-shrink-0"></span>
+                <span>Gemini is studying the board… evaluating candidate moves and plans.</span>
+              </div>
+            </div>
+
+            <!-- Thoughts Display Area -->
+            <div id="geminiThinkingContent" class="custom-scroll max-h-56 overflow-y-auto space-y-2">
+              <div class="rounded-xl bg-[#181a20] border border-white/[0.06] p-2.5 text-[11px] text-slate-400 leading-relaxed">
+                Gemini's conversational thoughts, candidate moves, key ideas, and next plan will appear here during and after every move.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SETUP TAB CONTENT (API Key, Model Override, Protocol Log) -->
+        <div id="leftPaneSetup" class="hidden space-y-2.5">
+          <!-- Gemini API Key Card -->
+          <div class="ro-inset p-3 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="geminiApiKeyInput" class="text-[11px] font-bold text-slate-100">Gemini API Key</label>
+              <span id="apiKeyStatusBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-amber-500/15 border border-amber-500/30 text-amber-300">
+                <span id="apiKeyStatusDot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                <span id="apiKeyStatusText">No Key — Set Key</span>
+              </span>
+            </div>
+            <div class="relative">
+              <input id="geminiApiKeyInput" type="password" placeholder="Paste Gemini API key (AIza...)" autocomplete="off" class="w-full ro-input pl-2.5 pr-8 py-1.5 text-[11px] font-mono placeholder-slate-500" />
+              <button id="toggleApiKeyBtn" type="button" title="Show/Hide API key" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs transition" aria-label="Toggle API key visibility">
+                👁
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button id="saveApiKeyBtn" type="button" class="py-1.5 rounded-xl bg-[#2f6fe4] hover:bg-[#3b7bf0] text-white text-[11px] font-bold transition">
+                Save Key
+              </button>
+              <button id="clearApiKeyBtn" type="button" class="py-1.5 rounded-xl ro-btn text-[11px] font-bold">
+                Clear
+              </button>
+            </div>
+            <p class="text-[10px] text-slate-400 leading-snug">
+              Stored locally in your browser (<code class="text-slate-300">localStorage</code>) only — never sent anywhere except Google's Gemini API.
+            </p>
+          </div>
+
+          <!-- Collapsible Gemini Model Override -->
+          <details class="ro-inset p-3 group" open>
+            <summary class="text-[11px] font-bold text-slate-200 cursor-pointer select-none flex items-center justify-between">
+              <span>Gemini Model Settings</span>
+              <span class="text-[10px] text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+            </summary>
+            <div class="mt-2.5 pt-2.5 border-t border-white/[0.07] space-y-1.5">
+              <label class="block text-[10px] font-semibold text-slate-400">Target Model Name (optional override)</label>
+              <input id="geminiModelInput" type="text" value="gemini-3-flash-preview" class="w-full ro-input px-2.5 py-1.5 text-[11px] font-mono" />
+              <p class="text-[10px] text-slate-400 leading-snug">UI configured for Gemini 3.5 Flash Lite protocol. Uses <code class="text-slate-300">gemini-3-flash-preview</code> by default in Canvas runtime for compatibility.</p>
+            </div>
+          </details>
+
+          <!-- Collapsible AI Debug & Protocol Log -->
+          <details id="protocolDrawer" class="ro-inset overflow-hidden group">
+            <summary class="px-3 py-2.5 cursor-pointer select-none flex items-center justify-between hover:bg-white/[0.04] transition">
+              <span class="text-[11px] font-bold text-slate-200 flex items-center gap-1.5">
+                <span>⌘</span> Protocol Log
+                <span id="logCountBadge" class="text-[10px] px-1.5 py-0.2 rounded-full bg-[#17191e] text-slate-300 font-mono">0</span>
+              </span>
+              <span class="text-[10px] text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+            </summary>
+            <div class="border-t border-white/[0.07] p-2.5 bg-[#16181d]">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[9.5px] text-slate-400">FEN, legal moves &amp; JSON</span>
+                <button id="clearLogBtn" class="text-[10px] font-semibold text-slate-400 hover:text-rose-300 transition">Clear</button>
+              </div>
+              <div id="protocolLog" class="custom-scroll max-h-48 overflow-y-auto space-y-2 text-[10px] font-mono">
+                <div class="text-slate-500 italic">Waiting for first AI turn…</div>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <!-- Bottom Action Dock (exact RoChess bottom row vibe!) -->
+      <div class="p-3 pt-2 border-t border-white/[0.06] bg-[#1b1d22]/85 space-y-2">
+        <!-- Row of circular icon buttons -->
+        <div class="grid grid-cols-5 gap-1.5">
+          <button id="undoBtn" class="ro-icon-btn h-9 w-full text-sm font-bold" title="Undo Move">↶</button>
+          <button id="flipBtn" class="ro-icon-btn h-9 w-full text-sm font-bold" title="Flip Board">⇅</button>
+          <button id="hintBtn" class="ro-icon-btn h-9 w-full text-sm" title="Stockfish Hint">💡</button>
+          <button id="quickLogBtn" type="button" class="ro-icon-btn h-9 w-full text-xs font-mono font-bold" title="Open Protocol Log">&gt;_</button>
+          <button id="quickSetupBtn" type="button" class="ro-icon-btn h-9 w-full text-sm" title="API Key & Setup">🔑</button>
+        </div>
+        <!-- Two wide pill buttons matching RoChess "Draw" and "Resign" -->
+        <div class="grid grid-cols-2 gap-2">
+          <button id="newGameBtn" class="ro-btn rounded-full py-2 px-3 text-xs font-bold flex items-center justify-center gap-1.5">
+            <span>＋</span> New Game
+          </button>
+          <button id="resignBtn" class="ro-btn rounded-full py-2 px-3 text-xs font-bold flex items-center justify-center gap-1.5 hover:!bg-rose-500/20 hover:!border-rose-400/40 hover:!text-rose-200">
+            <span>⚐</span> Resign
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- =================================================================== -->
+    <!-- CENTER COLUMN: Hero RoChess! Board + Sleek Eval Bar                 -->
+    <!-- =================================================================== -->
+    <section class="w-full flex items-center justify-center lg:pt-1">
+      <div class="w-full max-w-[630px] flex items-stretch gap-2.5">
+
+        <!-- Vertical Stockfish Evaluation Bar -->
+        <div class="w-4 sm:w-5 rounded-full overflow-hidden bg-[#1b1d23] border border-white/[0.1] flex flex-col relative shadow-inner flex-shrink-0" title="Stockfish Evaluation (White's perspective)">
+          <div id="evalTopBlack" class="w-full bg-[#17191f] flex-1 transition-all duration-300"></div>
+          <div id="evalBottomWhite" class="w-full bg-[#eef2f7] eval-bar-fill" style="height: 50%;"></div>
+          <div id="evalBarLabel" class="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center font-mono text-[8px] font-extrabold py-0.5 bg-[#0f1116]/85 text-white pointer-events-none leading-tight">
+            0.0
+          </div>
+        </div>
+
+        <!-- Chessboard Container -->
+        <div class="flex-1 ro-board-frame relative">
+          <div id="board" class="grid grid-cols-8 w-full aspect-square"></div>
+
+          <!-- Game Over Overlay -->
+          <div id="gameOverOverlay" class="hidden absolute inset-0 bg-[#0f1117]/75 backdrop-blur-sm flex items-center justify-center p-4 z-30">
+            <div class="ro-panel p-6 max-w-xs w-full text-center modal-pop-in border-white/15">
+              <div id="gameOverIcon" class="text-4xl mb-2">🏆</div>
+              <h2 id="gameOverTitle" class="text-lg font-extrabold text-white tracking-tight">Game Over</h2>
+              <p id="gameOverReason" class="text-xs text-slate-300 mt-1 mb-5">Checkmate</p>
+              <div class="flex gap-2 justify-center">
+                <button id="overlayNewGameBtn" class="px-4 py-2 rounded-full bg-[#2f6fe4] hover:bg-[#3b7bf0] text-white text-xs font-bold shadow-lg shadow-blue-900/40 transition">New Game</button>
+                <button id="overlayCloseBtn" class="px-4 py-2 rounded-full ro-btn text-xs font-bold">View Board</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pawn Promotion Modal -->
+          <div id="promotionModal" class="hidden absolute inset-0 bg-[#0f1117]/72 backdrop-blur-sm flex items-center justify-center z-40">
+            <div class="ro-panel p-4 modal-pop-in border-white/15">
+              <p class="text-xs font-bold text-slate-200 text-center mb-3">Choose promotion piece</p>
+              <div id="promotionChoices" class="flex items-center gap-2"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- RIGHT SIDEBAR PANEL (RoChess Players + Live Turn Pills + Moves PGN) -->
+    <!-- =================================================================== -->
+    <aside class="flex flex-col gap-2.5 lg:h-[calc(100vh-92px)] lg:min-h-[620px] lg:max-h-[780px]">
+
+      <!-- Top Bar Row: Status Pill + Glowing Top Player Turn Badge (matches RoChess!) -->
+      <div class="flex items-center gap-2">
+        <div class="ro-panel px-3.5 py-2.5 flex items-center justify-center gap-1.5 text-xs font-bold text-slate-200 rounded-2xl flex-shrink-0">
+          <span class="text-[11px] opacity-80">Eval</span>
+          <span id="topEvalMini" class="font-mono text-white">0.0</span>
+        </div>
+        <div id="topTurnPill" class="flex-1 rounded-2xl px-4 py-2.5 flex items-center justify-between ro-pill-inactive transition-all duration-200">
+          <span class="text-[11px] font-bold uppercase tracking-wider opacity-75">Top</span>
+          <span id="topTurnLabel" class="font-mono text-sm font-extrabold tracking-tight">WAIT</span>
+        </div>
+      </div>
+
+      <!-- Main Right Card: Top Player | Move History | Bottom Player -->
+      <div class="ro-panel flex-1 flex flex-col overflow-hidden p-3 gap-2.5 min-h-[340px]">
+
+        <!-- Top Player Row (matches RoChess avatar + name + subtitle) -->
+        <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-white/[0.07]">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div id="topAvatar" class="w-11 h-11 rounded-xl bg-[#2c5bd4]/25 border border-[#4f8df5]/35 flex items-center justify-center text-lg shadow-inner flex-shrink-0">🤖</div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span id="topPlayerName" class="text-xs sm:text-[13px] font-bold text-white truncate">Gemini 3.5 Flash Lite</span>
+                <span id="topThinking" class="hidden text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-[#2c5bd4]/35 text-blue-200 animate-pulse-soft flex-shrink-0">Thinking…</span>
+              </div>
+              <div id="topCaptured" class="flex items-center gap-0.5 text-xs min-h-[16px] text-slate-300 mt-0.5"></div>
+            </div>
+          </div>
+          <div id="topMaterialBadge" class="text-xs font-mono font-extrabold text-emerald-400 flex-shrink-0"></div>
+        </div>
+
+        <!-- Move History (PGN) — Styled like RoChess middle move list with highlighted last move pill! -->
+        <div class="flex-1 flex flex-col min-h-0">
+          <div class="flex items-center justify-between mb-1.5 px-1">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Moves (PGN)</span>
+            <button id="copyPgnBtn" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ro-btn">
+              Copy PGN
+            </button>
+          </div>
+          <div id="moveHistory" class="custom-scroll overflow-y-auto flex-1 pr-1 text-[12px] font-mono space-y-1">
+            <div class="text-slate-500 text-[11px] italic py-8 text-center">No moves played yet.</div>
+          </div>
+        </div>
+
+        <!-- Bottom Player Row -->
+        <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-white/[0.07]">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div id="bottomAvatar" class="w-11 h-11 rounded-xl bg-emerald-500/20 border border-emerald-400/35 flex items-center justify-center text-lg shadow-inner flex-shrink-0">👤</div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span id="bottomPlayerName" class="text-xs sm:text-[13px] font-bold text-white truncate">You (White)</span>
+                <span id="bottomThinking" class="hidden text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-emerald-500/25 text-emerald-200 animate-pulse-soft flex-shrink-0">Thinking…</span>
+              </div>
+              <div id="bottomCaptured" class="flex items-center gap-0.5 text-xs min-h-[16px] text-slate-300 mt-0.5"></div>
+            </div>
+          </div>
+          <div id="bottomMaterialBadge" class="text-xs font-mono font-extrabold text-emerald-400 flex-shrink-0"></div>
+        </div>
+      </div>
+
+      <!-- Bottom Glowing Turn Pill (matches RoChess lower timer pill) -->
+      <div class="flex justify-end">
+        <div id="bottomTurnPill" class="w-full sm:w-2/3 rounded-2xl px-4 py-2.5 flex items-center justify-between ro-pill-active transition-all duration-200">
+          <span class="text-[11px] font-bold uppercase tracking-wider opacity-75">Bottom</span>
+          <span id="bottomTurnLabel" class="font-mono text-sm font-extrabold tracking-tight">YOUR TURN</span>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Inline Toast Message Box (replaces alert()) -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden px-4 py-2.5 rounded-full bg-[#24272f] border border-white/15 text-xs font-bold text-white shadow-2xl"></div>
+
+  <script>
+    // =========================================================================
+    // 1. PIECE SVGs (Chunky bold RoChess-inspired cartoon-3D vector pieces)
+    // =========================================================================
+    const PIECE_SVGS = {
+      wP: `<svg class="piece-svg" viewBox="0 0 45 45">
+        <path d="M22.5 8.5c-3.1 0-5.4 2.3-5.4 5.2 0 1.4.6 2.7 1.5 3.6-2.4 1.3-3.9 3.6-3.9 6.3 0 2 .9 3.8 2.4 5.1-3.4 1.3-7.6 4.7-7.6 10.6h26c0-5.9-4.2-9.3-7.6-10.6 1.5-1.3 2.4-3.1 2.4-5.1 0-2.7-1.5-5-3.9-6.3.9-.9 1.5-2.2 1.5-3.6 0-2.9-2.3-5.2-5.4-5.2z" fill="url(#wGrad)" stroke="#1b1e26" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M13 35.5h19" stroke="#1b1e26" stroke-width="2" stroke-linecap="round" opacity="0.22"/>
+      </svg>`,
+      wR: `<svg class="piece-svg" viewBox="0 0 45 45">
+        <g fill="url(#wGrad)" stroke="#1b1e26" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.5 14V8.5h4.8v2.5h4.8V8.5h4.8v2.5h4.8V8.5h4.8V14l-3.2 3.2v12.2l2.7 3.1v3H11v-3l2.7-3.1V17.2z"/>
+          <path d="M8.5 39.3h28v-3.8h-28z"/>
+        </g>
+        <path d="M13.8 17.2h17.4M13.8 29.4h17.4" stroke="#1b1e26" stroke-width="1.8" stroke-linecap="round" opacity="0.35"/>
+      </svg>`,
+      wN: `<svg class="piece-svg" viewBox="0 0 45 45">
+        <g stroke="#1b1e26" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 39.3h24.5c1-12-1.5-23.5-10.2-27.8-.4-2-.5-3.6-2.4-4.2-1.2 1.1-2.2 2.4-2.8 3.6-1.8-.3-3.5.3-4.8 1.5l-4.5 5.4c-1.8 2.2-1.8 5.2.6 6.2 1.4.6 3.1.2 4.3-.7 1.3-1 2.7-2.2 4-3.1-.5 3.6-4.5 6.8-7.4 10.6-1.1 1.5-1.5 3.3-1.5 5.2v3.3z" fill="url(#wGrad)"/>
+          <path d="M10 39.3h26v-3.3H10z" fill="#e2e8f0"/>
+          <circle cx="17.8" cy="16.5" r="1.4" fill="#1b1e26" stroke="none"/>
+          <path d="M23.5 14c3.8 2.6 6.2 8.2 6.8 17" fill="none" stroke="#1b1e26" stroke-width="1.7" opacity="0.28"/>
+        </g>
+      </svg>`,
+      wB: `<svg class="piece-svg" viewBox="0 0 45 45">
+        <g stroke="#1b1e26" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="22.5" cy="8.2" r="2.8" fill="#ffffff"/>
+          <path d="M22.5 11.2c-5.8 3.5-9.2 9.4-7.4 15.6.9 2.9 2.7 4.7 3.6 6.4h7.6c.9-1.7 2.7-3.5 3.6-6.4 1.8-6.2-1.6-12.1-7.4-15.6z" fill="url(#wGrad)"/>
+          <path d="M10 38.8c3.6-1.6 8.2-1.6 12.5-.2 4.3-1.4 8.9-1.4 12.5.2l1.8-2.4c-3.9-2.2-9.2-2.2-14.3-1-5.1-1.2-10.4-1.2-14.3 1z" fill="#e2e8f0"/>
+          <path d="M22.5 16.2v6M19.5 19.2h6" stroke="#1b1e26" stroke-width="2.2"/>
+        </g>
+      </svg>`,
+      wQ: `<svg class="piece-svg" viewBox="0 0 45 45">
+        <g fill="url(#wGrad)" stroke="#1b1e26" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.2 31.8 6.8 14.5l7.2 8.2 3.2-11.2 5.3 10.6 5.3-10.6 3.2 11.2 7.2-8.2-3.4 17.3z"/>
+          <path d="M10.2 31.8c0 2.6 1.5 4.2 3.2 5.2v2.3h18.2V37c1.7-1 3.2-2.6 3.2-5.2-4.8-1.4-19.8-1.4-24.6 0z"/>
+          <circle cx="6.2" cy="12.2" r="2.3" fill="#ffffff"/>
+          <circle cx="16.5" cy="9.2" r="2.3" fill="#ffffff"/>
+          <circle cx="22.5" cy="7.5" r="2.5" fill="#ffffff"/>
+          <circle cx="28.5" cy="9.2" r="2.3" fill="#ffffff"/>
+          <circle cx="38.8" cy="12.2" r="2.3" fill="#ffffff"/>
+        </g>
+        <path d="M13 35.6c5.8-1.1 13.2-1.1 19 0" fill="none" stroke="#1b1e26" stroke-width="1.8" opacity="0.32"/>
+      </svg>`,
+      wK: `<svg class="piece-svg" viewBox="0 0 45 45">
+        <g stroke="#1b1e26" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22.5 12V5.5M19 8.2h7" stroke-width="2.8"/>
+          <path d="M22.5 22.8c3.6-5.2 2.8-9.8 0-10.8-2.8 1-3.6 5.6 0 10.8z" fill="#ffffff"/>
+          <path d="M11 36.2c0-4.2-4.5-6.2-4.5-10.8 0-4.5 4.2-7.5 8.8-5.5 2.7 1.2 5.2 3.5 7.2 6.8 2-3.3 4.5-5.6 7.2-6.8 4.6-2 8.8 1 8.8 5.5 0 4.6-4.5 6.6-4.5 10.8v3.1H11z" fill="url(#wGrad)"/>
+          <path d="M12.5 34.8c5.8-1.4 14.2-1.4 20 0" fill="none" stroke="#1b1e26" stroke-width="1.8" opacity="0.3"/>
+        </g>
+      </svg>`,
+
+      bP: `<svg class="piece-svg" viewBox="0 0 45 45">
+        <path d="M22.5 8.5c-3.1 0-5.4 2.3-5.4 5.2 0 1.4.6 2.7 1.5 3.6-2.4 1.3-3.9 3.6-3.9 6.3 0 2 .9 3.8 2.4 5.1-3.4 1.3-7.6 4.7-7.6 10.6h26c0-5.9-4.2-9.3-7.6-10.6 1.5-1.3 2.4-3.1 2.4-5.1 0-2.7-1.5-5-3.9-6.3.9-.9 1.5-2.2 1.5-3.6 0-2.9-2.3-5.2-5.4-5.2z" fill="url(#bGrad)" stroke="#14161c" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M13 35.5h19" stroke="#cbd5e1" stroke-width="1.6" stroke-linecap="round" opacity="0.28"/>
+      </svg>`,
+      bR: `<svg class="piece-svg" viewBox="0 0 45 45">
+        <g fill="url(#bGrad)" stroke="#14161c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.5 14V8.5h4.8v2.5h4.8V8.5h4.8v2.5h4.8V8.5h4.8V14l-3.2 3.2v12.2l2.7 3.1v3H11v-3l2.7-3.1V17.2z"/>
+          <path d="M8.5 39.3h28v-3.8h-28z"/>
+        </g>
+        <path d="M13.8 17.2h17.4M13.8 29.4h17.4" stroke="#cbd5e1" stroke-width="1.5" stroke-linecap="round" opacity="0.32"/>
+      </svg>`,
+      bN: `<svg class="piece-svg" viewBox="0 0 45 45">
+        <g stroke="#14161c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 39.3h24.5c1-12-1.5-23.5-10.2-27.8-.4-2-.5-3.6-2.4-4.2-1.2 1.1-2.2 2.4-2.8 3.6-1.8-.3-3.5.3-4.8 1.5l-4.5 5.4c-1.8 2.2-1.8 5.2.6 6.2 1.4.6 3.1.2 4.3-.7 1.3-1 2.7-2.2 4-3.1-.5 3.6-4.5 6.8-7.4 10.6-1.1 1.5-1.5 3.3-1.5 5.2v3.3z" fill="url(#bGrad)"/>
+          <path d="M10 39.3h26v-3.3H10z" fill="#2b2f38"/>
+          <circle cx="17.8" cy="16.5" r="1.45" fill="#e2e8f0" stroke="none"/>
+          <path d="M23.5 14c3.8 2.6 6.2 8.2 6.8 17" fill="none" stroke="#cbd5e1" stroke-width="1.6" opacity="0.3"/>
+        </g>
+      </svg>`,
+      bB: `<svg class="piece-svg" viewBox="0 0 45 45">
+        <g stroke="#14161c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="22.5" cy="8.2" r="2.8" fill="#585d68"/>
+          <path d="M22.5 11.2c-5.8 3.5-9.2 9.4-7.4 15.6.9 2.9 2.7 4.7 3.6 6.4h7.6c.9-1.7 2.7-3.5 3.6-6.4 1.8-6.2-1.6-12.1-7.4-15.6z" fill="url(#bGrad)"/>
+          <path d="M10 38.8c3.6-1.6 8.2-1.6 12.5-.2 4.3-1.4 8.9-1.4 12.5.2l1.8-2.4c-3.9-2.2-9.2-2.2-14.3-1-5.1-1.2-10.4-1.2-14.3 1z" fill="#2b2f38"/>
+          <path d="M22.5 16.2v6M19.5 19.2h6" stroke="#cbd5e1" stroke-width="2" opacity="0.72"/>
+        </g>
+      </svg>`,
+      bQ: `<svg class="piece-svg" viewBox="0 0 45 45">
+        <g fill="url(#bGrad)" stroke="#14161c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.2 31.8 6.8 14.5l7.2 8.2 3.2-11.2 5.3 10.6 5.3-10.6 3.2 11.2 7.2-8.2-3.4 17.3z"/>
+          <path d="M10.2 31.8c0 2.6 1.5 4.2 3.2 5.2v2.3h18.2V37c1.7-1 3.2-2.6 3.2-5.2-4.8-1.4-19.8-1.4-24.6 0z"/>
+          <circle cx="6.2" cy="12.2" r="2.3" fill="#585d68"/>
+          <circle cx="16.5" cy="9.2" r="2.3" fill="#585d68"/>
+          <circle cx="22.5" cy="7.5" r="2.5" fill="#585d68"/>
+          <circle cx="28.5" cy="9.2" r="2.3" fill="#585d68"/>
+          <circle cx="38.8" cy="12.2" r="2.3" fill="#585d68"/>
+        </g>
+        <path d="M13 35.6c5.8-1.1 13.2-1.1 19 0" fill="none" stroke="#cbd5e1" stroke-width="1.6" opacity="0.35"/>
+      </svg>`,
+      bK: `<svg class="piece-svg" viewBox="0 0 45 45">
+        <g stroke="#14161c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22.5 12V5.5M19 8.2h7" stroke-width="2.8"/>
+          <path d="M22.5 22.8c3.6-5.2 2.8-9.8 0-10.8-2.8 1-3.6 5.6 0 10.8z" fill="#585d68"/>
+          <path d="M11 36.2c0-4.2-4.5-6.2-4.5-10.8 0-4.5 4.2-7.5 8.8-5.5 2.7 1.2 5.2 3.5 7.2 6.8 2-3.3 4.5-5.6 7.2-6.8 4.6-2 8.8 1 8.8 5.5 0 4.6-4.5 6.6-4.5 10.8v3.1H11z" fill="url(#bGrad)"/>
+          <path d="M12.5 34.8c5.8-1.4 14.2-1.4 20 0" fill="none" stroke="#cbd5e1" stroke-width="1.6" opacity="0.32"/>
+        </g>
+      </svg>`
+    };
+
+    const PIECE_VALUES = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+    const PIECE_GLYPHS = {
+      w: { p: '♙', n: '♘', b: '♗', r: '♖', q: '♕' },
+      b: { p: '♟', n: '♞', b: '♝', r: '♜', q: '♛' }
+    };
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    const game = new Chess();
+    let mode = 'gemini';          // 'gemini' | 'stockfish' | 'arena'
+    let playerColor = 'w';        // 'w' | 'b'
+    let boardOrientation = 'w';   // 'w' | 'b'
+    let boardTheme = 'rochess';   // 'rochess' | 'emerald' | 'wood'
+    let selectedSquare = null;
+    let legalTargets = [];
+    let lastMove = null;          // { from, to }
+    let hintMove = null;          // { from, to, san }
+    let pendingPromotion = null;  // { from, to }
+    let isAiBusy = false;
+    let arenaTimer = null;
+    let logEntries = [];
+    let lastEvalCp = 0;           // White's perspective centipawns
+    let lastEvalMate = null;      // Integer mate-in-X from White's perspective
+    let lastEvalDepth = 0;
+    let geminiThoughtHistory = []; // Array of { moveNum, side, san, thought, ideas, candidateMoves, plan, nativeThought }
+    let thinkingViewMode = 'latest'; // 'latest' | 'all'
+
+    // DOM refs
+    const boardEl = document.getElementById('board');
+    const evalBottomWhiteEl = document.getElementById('evalBottomWhite');
+    const evalBarLabelEl = document.getElementById('evalBarLabel');
+    const evalReadoutPillEl = document.getElementById('evalReadoutPill');
+    const topEvalMiniEl = document.getElementById('topEvalMini');
+    const evalDepthBadgeEl = document.getElementById('evalDepthBadge');
+    const gameStatusTextEl = document.getElementById('gameStatusText');
+    const turnIndicatorDotEl = document.getElementById('turnIndicatorDot');
+    const moveHistoryEl = document.getElementById('moveHistory');
+    const aiThoughtTextEl = document.getElementById('aiThoughtText');
+    const protocolLogEl = document.getElementById('protocolLog');
+    const logCountBadgeEl = document.getElementById('logCountBadge');
+    const engineDotEl = document.getElementById('engineDot');
+    const engineStatusTextEl = document.getElementById('engineStatusText');
+    const hintBannerEl = document.getElementById('hintBanner');
+    const hintMoveTextEl = document.getElementById('hintMoveText');
+    const gameOverOverlayEl = document.getElementById('gameOverOverlay');
+    const promotionModalEl = document.getElementById('promotionModal');
+    const promotionChoicesEl = document.getElementById('promotionChoices');
+    const geminiThinkingBadgeEl = document.getElementById('geminiThinkingBadge');
+    const geminiThinkingDotEl = document.getElementById('geminiThinkingDot');
+    const geminiThinkingStatusEl = document.getElementById('geminiThinkingStatus');
+    const geminiAnalyzingStateEl = document.getElementById('geminiAnalyzingState');
+    const geminiThinkingContentEl = document.getElementById('geminiThinkingContent');
+    const thinkingHistoryCountEl = document.getElementById('thinkingHistoryCount');
+    const thinkingTabLatestEl = document.getElementById('thinkingTabLatest');
+    const thinkingTabAllEl = document.getElementById('thinkingTabAll');
+    const leftTabGameEl = document.getElementById('leftTabGame');
+    const leftTabSetupEl = document.getElementById('leftTabSetup');
+    const leftPaneGameEl = document.getElementById('leftPaneGame');
+    const leftPaneSetupEl = document.getElementById('leftPaneSetup');
+    const topTurnPillEl = document.getElementById('topTurnPill');
+    const bottomTurnPillEl = document.getElementById('bottomTurnPill');
+    const topTurnLabelEl = document.getElementById('topTurnLabel');
+    const bottomTurnLabelEl = document.getElementById('bottomTurnLabel');
+
+    // Left sidebar tab switching (pure UI navigation, preserves all DOM elements & listeners)
+    function switchLeftTab(tab) {
+      const isGame = tab === 'game';
+      leftPaneGameEl.classList.toggle('hidden', !isGame);
+      leftPaneSetupEl.classList.toggle('hidden', isGame);
+      leftTabGameEl.classList.toggle('active', isGame);
+      leftTabGameEl.classList.toggle('text-slate-400', !isGame);
+      leftTabSetupEl.classList.toggle('active', !isGame);
+      leftTabSetupEl.classList.toggle('text-slate-400', isGame);
+    }
+
+    // =========================================================================
+    // 3. STOCKFISH WEB WORKER + GRACEFUL BUILT-IN ALPHA-BETA FALLBACK
+    // =========================================================================
+    let stockfishWorker = null;
+    let stockfishReady = false;
+    let sfPendingResolve = null;
+
+    function initStockfish() {
+      try {
+        const workerCode = `importScripts('https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js');`;
+        const blob = new Blob([workerCode], { type: 'application/javascript' });
+        stockfishWorker = new Worker(URL.createObjectURL(blob));
+
+        stockfishWorker.onmessage = (event) => {
+          const line = String(event.data || '');
+          if (line === 'uciok') {
+            stockfishReady = true;
+            engineDotEl.className = 'w-2 h-2 rounded-full bg-emerald-400';
+            engineStatusTextEl.textContent = 'Stockfish 10 Ready';
+          }
+          if (line.startsWith('info depth')) {
+            const depthMatch = line.match(/depth (\d+)/);
+            const cpMatch = line.match(/score cp (-?\d+)/);
+            const mateMatch = line.match(/score mate (-?\d+)/);
+            const sideSign = game.turn() === 'w' ? 1 : -1;
+            if (depthMatch) lastEvalDepth = parseInt(depthMatch[1], 10);
+            if (mateMatch) {
+              lastEvalMate = parseInt(mateMatch[1], 10) * sideSign;
+              lastEvalCp = lastEvalMate > 0 ? 10000 : -10000;
+              updateEvalUI();
+            } else if (cpMatch) {
+              lastEvalMate = null;
+              lastEvalCp = parseInt(cpMatch[1], 10) * sideSign;
+              updateEvalUI();
+            }
+          }
+          if (line.startsWith('bestmove') && sfPendingResolve) {
+            const best = line.split(' ')[1];
+            const resolver = sfPendingResolve;
+            sfPendingResolve = null;
+            resolver(best);
+          }
+        };
+
+        stockfishWorker.onerror = () => {
+          enableFallbackEngine();
+        };
+
+        stockfishWorker.postMessage('uci');
+
+        setTimeout(() => {
+          if (!stockfishReady) enableFallbackEngine();
+        }, 3500);
+      } catch (err) {
+        enableFallbackEngine();
+      }
+    }
+
+    function enableFallbackEngine() {
+      if (stockfishWorker) {
+        try { stockfishWorker.terminate(); } catch (_) {}
+        stockfishWorker = null;
+      }
+      stockfishReady = false;
+      engineDotEl.className = 'w-2 h-2 rounded-full bg-amber-400';
+      engineStatusTextEl.textContent = 'Local Engine (Fallback)';
+    }
+
+    const PST = {
+      p: [0,0,0,0,0,0,0,0, 50,50,50,50,50,50,50,50, 10,10,20,30,30,20,10,10, 5,5,10,25,25,10,5,5, 0,0,0,20,20,0,0,0, 5,-5,-10,0,0,-10,-5,5, 5,10,10,-20,-20,10,10,5, 0,0,0,0,0,0,0,0],
+      n: [-50,-40,-30,-30,-30,-30,-40,-50, -40,-20,0,0,0,0,-20,-40, -30,0,10,15,15,10,0,-30, -30,5,15,20,20,15,5,-30, -30,0,15,20,20,15,0,-30, -30,5,10,15,15,10,5,-30, -40,-20,0,5,5,0,-20,-40, -50,-40,-30,-30,-30,-30,-40,-50],
+      b: [-20,-10,-10,-10,-10,-10,-10,-20, -10,0,0,0,0,0,0,-10, -10,0,5,10,10,5,0,-10, -10,5,5,10,10,5,5,-10, -10,0,10,10,10,10,0,-10, -10,10,10,10,10,10,10,-10, -10,5,0,0,0,0,5,-10, -20,-10,-10,-10,-10,-10,-10,-20],
+      r: [0,0,0,0,0,0,0,0, 5,10,10,10,10,10,10,5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, 0,0,0,5,5,0,0,0],
+      q: [-20,-10,-10,-5,-5,-10,-10,-20, -10,0,0,0,0,0,0,-10, -10,0,5,5,5,5,0,-10, -5,0,5,5,5,5,0,-5, 0,0,5,5,5,5,0,-5, -10,5,5,5,5,5,0,-10, -10,0,5,0,0,0,0,-10, -20,-10,-10,-5,-5,-10,-10,-20],
+      k: [-30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -20,-30,-30,-40,-40,-30,-30,-20, -10,-20,-20,-20,-20,-20,-20,-10, 20,20,0,0,0,0,20,20, 20,30,10,0,0,10,30,20]
+    };
+
+    function evaluateBoardStatic(chessObj) {
+      if (chessObj.in_checkmate()) {
+        return chessObj.turn() === 'w' ? -9999 : 9999;
+      }
+      if (chessObj.in_draw() || chessObj.in_stalemate() || chessObj.insufficient_material()) return 0;
+      const b = chessObj.board();
+      const val = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
+      let score = 0;
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const piece = b[r][c];
+          if (!piece) continue;
+          const idx = piece.color === 'w' ? r * 8 + c : (7 - r) * 8 + c;
+          const pts = val[piece.type] + (PST[piece.type][idx] || 0);
+          score += piece.color === 'w' ? pts : -pts;
+        }
+      }
+      return score;
+    }
+
+    function minimax(chessObj, depth, alpha, beta, maximizing) {
+      if (depth === 0 || chessObj.game_over()) {
+        return evaluateBoardStatic(chessObj);
+      }
+      const moves = chessObj.moves({ verbose: true });
+      moves.sort((a, b) => (b.captured ? 1 : 0) - (a.captured ? 1 : 0));
+
+      if (maximizing) {
+        let best = -Infinity;
+        for (const m of moves) {
+          chessObj.move(m);
+          best = Math.max(best, minimax(chessObj, depth - 1, alpha, beta, false));
+          chessObj.undo();
+          alpha = Math.max(alpha, best);
+          if (beta <= alpha) break;
+        }
+        return best;
+      } else {
+        let best = Infinity;
+        for (const m of moves) {
+          chessObj.move(m);
+          best = Math.min(best, minimax(chessObj, depth - 1, alpha, beta, true));
+          chessObj.undo();
+          beta = Math.min(beta, best);
+          if (beta <= alpha) break;
+        }
+        return best;
+      }
+    }
+
+    function getLocalBestMove(chessObj, requestedDepth) {
+      const depth = Math.min(Math.max(requestedDepth, 1), 3);
+      const moves = chessObj.moves({ verbose: true });
+      if (!moves.length) return null;
+      const isMax = chessObj.turn() === 'w';
+      let bestMove = moves[0];
+      let bestVal = isMax ? -Infinity : Infinity;
+
+      for (const m of moves) {
+        chessObj.move(m);
+        const val = minimax(chessObj, depth - 1, -Infinity, Infinity, !isMax);
+        chessObj.undo();
+        if (isMax ? val > bestVal : val < bestVal) {
+          bestVal = val;
+          bestMove = m;
+        }
+      }
+      lastEvalMate = null;
+      lastEvalCp = bestVal;
+      lastEvalDepth = depth;
+      updateEvalUI();
+      return bestMove.from + bestMove.to + (bestMove.promotion || '');
+    }
+
+    async function askStockfish(fen, depth) {
+      if (stockfishReady && stockfishWorker) {
+        return new Promise((resolve) => {
+          sfPendingResolve = resolve;
+          stockfishWorker.postMessage('stop');
+          stockfishWorker.postMessage('position fen ' + fen);
+          stockfishWorker.postMessage('go depth ' + Math.min(depth, 12));
+          setTimeout(() => {
+            if (sfPendingResolve === resolve) {
+              sfPendingResolve = null;
+              resolve(getLocalBestMove(new Chess(fen), Math.min(depth, 2)));
+            }
+          }, 5000);
+        });
+      }
+      await new Promise(r => setTimeout(r, 180));
+      return getLocalBestMove(new Chess(fen), depth);
+    }
+
+    function refreshEvaluation() {
+      if (game.game_over()) {
+        if (game.in_checkmate()) {
+          lastEvalMate = game.turn() === 'w' ? -0 : 0;
+          lastEvalCp = game.turn() === 'w' ? -10000 : 10000;
+        } else {
+          lastEvalMate = null;
+          lastEvalCp = 0;
+        }
+        updateEvalUI();
+        return;
+      }
+      if (stockfishReady && stockfishWorker && !sfPendingResolve) {
+        stockfishWorker.postMessage('stop');
+        stockfishWorker.postMessage('position fen ' + game.fen());
+        stockfishWorker.postMessage('go depth 8');
+      } else {
+        lastEvalMate = null;
+        lastEvalCp = evaluateBoardStatic(game);
+        lastEvalDepth = 1;
+        updateEvalUI();
+      }
+    }
+
+    function updateEvalUI() {
+      let pct = 50;
+      let label = '0.0';
+      let pill = 'Eval: 0.00';
+
+      if (lastEvalMate !== null) {
+        const sign = lastEvalMate > 0 ? '+' : '-';
+        label = `M${Math.abs(lastEvalMate)}`;
+        pill = `Eval: ${sign}M${Math.abs(lastEvalMate)}`;
+        pct = lastEvalMate >= 0 ? 96 : 4;
+      } else {
+        const pawns = lastEvalCp / 100;
+        const clamped = Math.max(-8, Math.min(8, pawns));
+        pct = 50 + (clamped / 8) * 46;
+        label = (pawns >= 0 ? '+' : '') + pawns.toFixed(1);
+        pill = `Eval: ${(pawns >= 0 ? '+' : '') + pawns.toFixed(2)}`;
+      }
+
+      evalBottomWhiteEl.style.height = `${pct}%`;
+      evalBarLabelEl.textContent = label;
+      evalReadoutPillEl.textContent = pill;
+      if (topEvalMiniEl) topEvalMiniEl.textContent = label;
+      evalDepthBadgeEl.textContent = lastEvalDepth ? `depth ${lastEvalDepth}` : 'depth —';
+    }
+
+    // =========================================================================
+    // 4. GEMINI AI MOVE PROTOCOL (Structured JSON + Retry + Debug Log)
+    // =========================================================================
+    const API_KEY_STORAGE_KEY = 'gemini_chess_api_key';
+
+    function getStoredApiKey() {
+      try {
+        return (localStorage.getItem(API_KEY_STORAGE_KEY) || '').trim();
+      } catch (_) {
+        return '';
+      }
+    }
+
+    function updateApiKeyStatusUI() {
+      const savedKey = getStoredApiKey();
+      const inputEl = document.getElementById('geminiApiKeyInput');
+      const badgeEl = document.getElementById('apiKeyStatusBadge');
+      const dotEl = document.getElementById('apiKeyStatusDot');
+      const textEl = document.getElementById('apiKeyStatusText');
+
+      if (inputEl && document.activeElement !== inputEl) {
+        inputEl.value = savedKey;
+      }
+
+      if (savedKey) {
+        badgeEl.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-emerald-500/15 border border-emerald-500/30 text-emerald-300';
+        dotEl.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+        textEl.textContent = 'Key Active';
+      } else {
+        badgeEl.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-amber-500/15 border border-amber-500/30 text-amber-300';
+        dotEl.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+        textEl.textContent = 'No Key — Set Key';
+      }
+    }
+
+    function addProtocolLog(title, detail, type = 'info') {
+      const time = new Date().toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      logEntries.unshift({ time, title, detail, type });
+      if (logEntries.length > 40) logEntries.pop();
+      logCountBadgeEl.textContent = logEntries.length;
+
+      const colorMap = {
+        info: 'border-white/10 text-slate-300 bg-[#1e2027]',
+        send: 'border-[#4f8df5]/40 text-blue-200 bg-blue-950/35',
+        ok: 'border-emerald-500/40 text-emerald-200 bg-emerald-950/35',
+        err: 'border-rose-500/40 text-rose-200 bg-rose-950/35',
+      };
+
+      protocolLogEl.innerHTML = logEntries.map(e => `
+        <div class="p-2 rounded-lg border ${colorMap[e.type] || colorMap.info}">
+          <div class="flex items-center justify-between text-[9px] opacity-75 mb-1">
+            <span class="font-bold">${escapeHtml(e.title)}</span>
+            <span>${e.time}</span>
+          </div>
+          <pre class="whitespace-pre-wrap break-all leading-snug">${escapeHtml(e.detail)}</pre>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[s]));
+    }
+
+    function setGeminiThinkingState(state) {
+      if (state === 'thinking') {
+        geminiThinkingBadgeEl.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-[#2c5bd4]/30 border border-[#4f8df5]/50 text-blue-100 animate-pulse-soft';
+        geminiThinkingDotEl.className = 'w-1.5 h-1.5 rounded-full bg-[#60a5fa]';
+        geminiThinkingStatusEl.textContent = 'Thinking...';
+        geminiAnalyzingStateEl.classList.remove('hidden');
+      } else if (state === 'chosen') {
+        geminiThinkingBadgeEl.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-emerald-500/15 border border-emerald-500/30 text-emerald-300';
+        geminiThinkingDotEl.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+        geminiThinkingStatusEl.textContent = 'Move Chosen';
+        geminiAnalyzingStateEl.classList.add('hidden');
+      } else if (state === 'error') {
+        geminiThinkingBadgeEl.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-rose-500/15 border border-rose-500/30 text-rose-300';
+        geminiThinkingDotEl.className = 'w-1.5 h-1.5 rounded-full bg-rose-400';
+        geminiThinkingStatusEl.textContent = 'Error';
+        geminiAnalyzingStateEl.classList.add('hidden');
+      } else {
+        geminiThinkingBadgeEl.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-[#1a1c22] border border-white/[0.08] text-slate-300';
+        geminiThinkingDotEl.className = 'w-1.5 h-1.5 rounded-full bg-slate-400';
+        geminiThinkingStatusEl.textContent = 'Idle';
+        geminiAnalyzingStateEl.classList.add('hidden');
+      }
+    }
+
+    function renderGeminiThinkingBox() {
+      thinkingHistoryCountEl.textContent = geminiThoughtHistory.length;
+
+      thinkingTabLatestEl.className = thinkingViewMode === 'latest'
+        ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#2c5bd4]/35 text-blue-100 border border-[#4f8df5]/50 transition'
+        : 'px-2 py-0.5 rounded-full text-[10px] font-bold text-slate-400 hover:text-slate-200 border border-transparent transition';
+
+      thinkingTabAllEl.className = thinkingViewMode === 'all'
+        ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#2c5bd4]/35 text-blue-100 border border-[#4f8df5]/50 transition'
+        : 'px-2 py-0.5 rounded-full text-[10px] font-bold text-slate-400 hover:text-slate-200 border border-transparent transition';
+
+      if (!geminiThoughtHistory.length) {
+        geminiThinkingContentEl.innerHTML = `
+          <div class="rounded-xl bg-[#181a20] border border-white/[0.06] p-2.5 text-[11px] text-slate-400 leading-relaxed">
+            Gemini's conversational thoughts, candidate moves, key ideas, and next plan will appear here during and after every move.
+          </div>
+        `;
+        return;
+      }
+
+      const items = thinkingViewMode === 'latest' ? [geminiThoughtHistory[0]] : geminiThoughtHistory;
+      geminiThinkingContentEl.innerHTML = items.map((entry, idx) => {
+        const moveLabel = `${entry.moveNum}${entry.side === 'w' ? '.' : '...'} ${entry.san}`;
+        const candidateMoves = Array.isArray(entry.candidateMoves) ? entry.candidateMoves : [];
+        const ideas = Array.isArray(entry.ideas) ? entry.ideas : [];
+        const plan = entry.plan || '';
+        return `
+        <div class="rounded-xl bg-[#181a20] border ${idx === 0 ? 'border-[#4f8df5]/40 animate-fade-slide-in' : 'border-white/[0.07]'} p-2.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#2c5bd4]/30 border border-[#4f8df5]/45 text-blue-100 font-mono text-[10.5px] font-bold">
+              ${escapeHtml(moveLabel)}
+            </span>
+            <span class="text-[9.5px] text-slate-400 font-semibold">${entry.side === 'w' ? 'White' : 'Black'}</span>
+          </div>
+
+          <p class="text-[11px] text-slate-200 leading-relaxed">${escapeHtml(entry.thought)}</p>
+
+          ${candidateMoves.length ? `
+            <div>
+              <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-1">Candidate Moves</div>
+              <div class="flex flex-wrap gap-1">
+                ${candidateMoves.map(cm => `
+                  <span class="px-2 py-0.5 rounded-full bg-[#24272f] border border-white/10 text-slate-200 font-mono text-[9.5px]">${escapeHtml(cm)}</span>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          ${ideas.length ? `
+            <div>
+              <div class="text-[9px] font-bold uppercase tracking-wider text-emerald-300/90 mb-1">Key Ideas</div>
+              <ul class="list-disc list-inside space-y-0.5 text-[10.5px] text-slate-300 leading-snug">
+                ${ideas.map(idea => `<li>${escapeHtml(idea)}</li>`).join('')}
+              </ul>
+            </div>
+          ` : ''}
+
+          ${plan ? `
+            <div class="rounded-lg bg-blue-950/35 border border-[#4f8df5]/30 p-2">
+              <div class="text-[9px] font-bold uppercase tracking-wider text-blue-300 mb-0.5">Next Plan</div>
+              <p class="text-[10.5px] text-blue-100/90 leading-snug">${escapeHtml(plan)}</p>
+            </div>
+          ` : ''}
+
+          ${entry.nativeThought ? `
+            <details class="rounded-lg bg-[#1e2027] border border-white/[0.07] overflow-hidden group">
+              <summary class="px-2 py-1.5 cursor-pointer select-none flex items-center justify-between text-[9px] font-bold uppercase tracking-wider text-amber-300/90 hover:bg-white/[0.04] transition">
+                <span>Internal Reasoning</span>
+                <span class="text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+              </summary>
+              <div class="px-2 pb-2 pt-1 border-t border-white/[0.06]">
+                <p class="text-[10.5px] text-slate-400 leading-relaxed whitespace-pre-wrap">${escapeHtml(entry.nativeThought)}</p>
+              </div>
+            </details>
+          ` : ''}
+        </div>
+      `;
+      }).join('');
+    }
+
+    async function callGeminiForMove() {
+      setGeminiThinkingState('thinking');
+      const modelName = (document.getElementById('geminiModelInput').value || 'gemini-3-flash-preview').trim();
+      const inputKey = (document.getElementById('geminiApiKeyInput')?.value || '').trim();
+      const apiKey = inputKey || getStoredApiKey() || '';
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      const fen = game.fen();
+      const pgn = game.pgn() || '(Opening position)';
+      const legalVerbose = game.moves({ verbose: true });
+      const legalSan = legalVerbose.map(m => m.san);
+      const legalUci = legalVerbose.map(m => m.from + m.to + (m.promotion || ''));
+      const side = game.turn() === 'w' ? 'White' : 'Black';
+      const moveNum = Math.floor(game.history().length / 2) + 1;
+      const sideCode = game.turn();
+
+      let lastErrorNote = '';
+
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        const systemInstruction = `You are a strong, tactical chess engine and engaging commentator playing as ${side}.
+Respond ONLY with valid JSON matching this schema:
+{
+  "move": "<exact legal SAN move>",
+  "thought": "<2-4 sentence conversational explanation of the position, threats, and why this move is best>",
+  "ideas": ["<key tactical/positional idea 1>", "<key idea 2>"],
+  "candidate_moves": ["<other move considered>", "<another move considered>"],
+  "plan": "<what you plan to do over the next 1-2 moves>"
+}
+The "move" field MUST be exactly one move from the provided Legal Moves (SAN) list.`;
+
+        const userPrompt = `Current Position (FEN): ${fen}
+Game PGN: ${pgn}
+Turn: ${side}
+Legal Moves (SAN): ${legalSan.join(', ')}
+Legal Moves (UCI): ${legalUci.join(', ')}
+${lastErrorNote ? `\nCORRECTION REQUIRED: ${lastErrorNote}\nPick strictly one legal move from the SAN list above.` : ''}
+Choose the strongest legal move now.`;
+
+        addProtocolLog(`→ Gemini Request (Attempt ${attempt}/3)`, `Model: ${modelName}\nFEN: ${fen}\nLegal (${legalSan.length}): ${legalSan.slice(0, 18).join(', ')}${legalSan.length > 18 ? '…' : ''}`, 'send');
+
+        const payload = {
+          contents: [{ parts: [{ text: userPrompt }] }],
+          systemInstruction: { parts: [{ text: systemInstruction }] },
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'OBJECT',
+              properties: {
+                move: { type: 'STRING' },
+                thought: { type: 'STRING' },
+                ideas: { type: 'ARRAY', items: { type: 'STRING' } },
+                candidate_moves: { type: 'ARRAY', items: { type: 'STRING' } },
+                plan: { type: 'STRING' }
+              },
+              required: ['move', 'thought']
+            },
+            temperature: 0.25
+          }
+        };
+
+        try {
+          const resp = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if (!resp.ok) {
+            if (resp.status === 400 || resp.status === 403) {
+              const authMsg = `Authentication failed (HTTP ${resp.status}). Please enter a valid Gemini API key in Setup → Gemini API Key and click Save.`;
+              addProtocolLog(`✗ API Key Error (HTTP ${resp.status})`, authMsg, 'err');
+              showToast('Invalid or missing Gemini API key. Open Setup to add your key.');
+              break;
+            }
+            throw new Error(`HTTP ${resp.status}`);
+          }
+
+          const data = await resp.json();
+          const parts = data?.candidates?.[0]?.content?.parts || [];
+          const nativeThought = parts
+            .filter(p => p && p.thought === true && typeof p.text === 'string')
+            .map(p => p.text.trim())
+            .filter(Boolean)
+            .join('\n\n');
+          const textPart = parts.find(p => p && !p.thought && typeof p.text === 'string') || parts[0];
+          const rawText = textPart?.text || '';
+          addProtocolLog(`← Gemini Raw Response`, rawText, 'info');
+
+          let parsed = null;
+          try {
+            parsed = JSON.parse(rawText);
+          } catch (_) {
+            const match = rawText.match(/\{[\s\S]*\}/);
+            if (match) parsed = JSON.parse(match[0]);
+          }
+
+          const candidateMove = (parsed?.move || '').trim();
+          const thought = (parsed?.thought || 'Calculated tactical continuation.').trim();
+          const ideas = Array.isArray(parsed?.ideas) ? parsed.ideas.map(String) : [];
+          const candidateMoves = Array.isArray(parsed?.candidate_moves) ? parsed.candidate_moves.map(String) : [];
+          const plan = typeof parsed?.plan === 'string' ? parsed.plan.trim() : '';
+
+          const testGame = new Chess(fen);
+          let applied = testGame.move(candidateMove, { sloppy: true });
+          if (!applied && legalUci.includes(candidateMove)) {
+            applied = testGame.move({
+              from: candidateMove.slice(0, 2),
+              to: candidateMove.slice(2, 4),
+              promotion: candidateMove[4] || undefined
+            });
+          }
+
+          if (applied) {
+            addProtocolLog(`✓ Validated Move: ${applied.san}`, `Thought: ${thought}`, 'ok');
+            geminiThoughtHistory.unshift({
+              moveNum,
+              side: sideCode,
+              san: applied.san,
+              thought,
+              ideas,
+              candidateMoves,
+              plan,
+              nativeThought: nativeThought || ''
+            });
+            renderGeminiThinkingBox();
+            setGeminiThinkingState('chosen');
+            return { san: applied.san, thought };
+          } else {
+            lastErrorNote = `Your previous move "${candidateMove}" is illegal or invalid.`;
+            addProtocolLog(`✗ Illegal Move Rejected`, lastErrorNote, 'err');
+          }
+        } catch (err) {
+          lastErrorNote = `Network/API error: ${err.message}`;
+          addProtocolLog(`✗ API Error (Attempt ${attempt})`, lastErrorNote, 'err');
+          if (attempt < 3) await new Promise(r => setTimeout(r, 800 * attempt));
+        }
+      }
+
+      const fallbackUci = await askStockfish(fen, 2);
+      const fbGame = new Chess(fen);
+      const fbApplied = fbGame.move({
+        from: fallbackUci.slice(0, 2),
+        to: fallbackUci.slice(2, 4),
+        promotion: fallbackUci[4] || undefined
+      });
+      const fallbackThought = 'Fallback tactical move played (Gemini API unavailable).';
+      addProtocolLog(`⚠ Fallback Engine Used`, `Applied ${fbApplied?.san || fallbackUci} because Gemini could not respond.`, 'err');
+      geminiThoughtHistory.unshift({
+        moveNum,
+        side: sideCode,
+        san: fbApplied ? fbApplied.san : fallbackUci,
+        thought: fallbackThought,
+        ideas: [],
+        candidateMoves: [],
+        plan: '',
+        nativeThought: ''
+      });
+      renderGeminiThinkingBox();
+      setGeminiThinkingState('error');
+      showToast('Gemini unreachable — used Stockfish fallback for this move.');
+      return {
+        san: fbApplied ? fbApplied.san : fallbackUci,
+        thought: fallbackThought
+      };
+    }
+
+    // =========================================================================
+    // 5. GAME FLOW & TURN ORCHESTRATION
+    // =========================================================================
+    const prefersReducedMotion = () =>
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function animateMoveTransition(moveObj, onDone) {
+      if (!moveObj || prefersReducedMotion()) {
+        if (onDone) onDone();
+        return;
+      }
+
+      const movesToAnimate = [{ from: moveObj.from, to: moveObj.to }];
+      if (moveObj.flags && (moveObj.flags.includes('k') || moveObj.flags.includes('q'))) {
+        const rank = moveObj.color === 'w' ? '1' : '8';
+        if (moveObj.flags.includes('k')) movesToAnimate.push({ from: `h${rank}`, to: `f${rank}` });
+        if (moveObj.flags.includes('q')) movesToAnimate.push({ from: `a${rank}`, to: `d${rank}` });
+      }
+
+      const boardRect = boardEl.getBoundingClientRect();
+      const ghosts = [];
+
+      if (moveObj.captured) {
+        const capSq = moveObj.flags && moveObj.flags.includes('e')
+          ? moveObj.to[0] + moveObj.from[1]
+          : moveObj.to;
+        const capEl = boardEl.querySelector(`[data-sq="${capSq}"]`);
+        const capPieceSvg = capEl ? capEl.querySelector('.piece-svg') : null;
+        if (capEl && capPieceSvg) {
+          const capRect = capEl.getBoundingClientRect();
+          const fadeWrap = document.createElement('div');
+          fadeWrap.className = 'piece-capture-fade';
+          fadeWrap.style.left = `${capRect.left - boardRect.left}px`;
+          fadeWrap.style.top = `${capRect.top - boardRect.top}px`;
+          fadeWrap.style.width = `${capRect.width}px`;
+          fadeWrap.style.height = `${capRect.height}px`;
+          fadeWrap.innerHTML = capPieceSvg.outerHTML;
+          boardEl.appendChild(fadeWrap);
+          setTimeout(() => fadeWrap.remove(), 250);
+        }
+      }
+
+      movesToAnimate.forEach(({ from, to }) => {
+        const fromEl = boardEl.querySelector(`[data-sq="${from}"]`);
+        const toEl = boardEl.querySelector(`[data-sq="${to}"]`);
+        const pieceWrap = fromEl ? fromEl.querySelector('[data-piece-sq]') : null;
+        if (!fromEl || !toEl || !pieceWrap) return;
+
+        const fromRect = fromEl.getBoundingClientRect();
+        const toRect = toEl.getBoundingClientRect();
+        const dx = toRect.left - fromRect.left;
+        const dy = toRect.top - fromRect.top;
+
+        const ghost = document.createElement('div');
+        ghost.className = 'piece-ghost';
+        ghost.style.left = `${fromRect.left - boardRect.left}px`;
+        ghost.style.top = `${fromRect.top - boardRect.top}px`;
+        ghost.style.width = `${fromRect.width}px`;
+        ghost.style.height = `${fromRect.height}px`;
+        ghost.style.transform = 'translate3d(0, 0, 0) scale(1.06)';
+        ghost.innerHTML = pieceWrap.innerHTML;
+
+        pieceWrap.style.visibility = 'hidden';
+        boardEl.appendChild(ghost);
+        ghosts.push({ ghost, dx, dy });
+      });
+
+      if (!ghosts.length) {
+        if (onDone) onDone();
+        return;
+      }
+
+      requestAnimationFrame(() => {
+        ghosts.forEach(({ ghost, dx, dy }) => {
+          ghost.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(1)`;
+        });
+      });
+
+      setTimeout(() => {
+        ghosts.forEach(({ ghost }) => ghost.remove());
+        if (onDone) onDone();
+        const destPiece = boardEl.querySelector(`[data-sq="${moveObj.to}"] .piece-svg`);
+        if (destPiece) {
+          destPiece.classList.add('piece-settle');
+          setTimeout(() => destPiece.classList.remove('piece-settle'), 230);
+        }
+      }, 255);
+    }
+
+    function isHumanTurn() {
+      if (mode === 'arena') return false;
+      return game.turn() === playerColor && !game.game_over() && !isAiBusy;
+    }
+
+    async function maybeTriggerAiTurn() {
+      if (game.game_over()) return;
+      clearTimeout(arenaTimer);
+
+      const turn = game.turn();
+      let whoPlays = null;
+
+      if (mode === 'arena') {
+        whoPlays = turn === 'w' ? 'stockfish' : 'gemini';
+      } else if (turn !== playerColor) {
+        whoPlays = mode;
+      }
+
+      if (!whoPlays) return;
+
+      isAiBusy = true;
+      updatePlayerBars();
+
+      let appliedMove = null;
+      if (whoPlays === 'gemini') {
+        const res = await callGeminiForMove();
+        if (res && res.san && !game.game_over()) {
+          const mv = game.move(res.san, { sloppy: true });
+          if (mv) {
+            appliedMove = mv;
+            lastMove = { from: mv.from, to: mv.to };
+            aiThoughtTextEl.textContent = `Gemini (${mv.san}): "${res.thought}"`;
+          }
+        }
+      } else {
+        const depth = parseInt(document.getElementById('stockfishDepthSelect').value, 10) || 3;
+        const uci = await askStockfish(game.fen(), depth);
+        if (uci && uci.length >= 4 && !game.game_over()) {
+          const mv = game.move({
+            from: uci.slice(0, 2),
+            to: uci.slice(2, 4),
+            promotion: uci[4] || undefined
+          });
+          if (mv) {
+            appliedMove = mv;
+            lastMove = { from: mv.from, to: mv.to };
+            if (mode === 'arena') {
+              aiThoughtTextEl.textContent = `Stockfish played ${mv.san} at depth ${depth}.`;
+            } else {
+              aiThoughtTextEl.textContent = `Stockfish responded with ${mv.san} (depth ${depth}).`;
+            }
+          }
+        }
+      }
+
+      isAiBusy = false;
+      hintMove = null;
+      hintBannerEl.classList.add('hidden');
+      animateMoveTransition(appliedMove, () => {
+        renderAll();
+        refreshEvaluation();
+        if (mode === 'arena' && !game.game_over()) {
+          arenaTimer = setTimeout(maybeTriggerAiTurn, 650);
+        }
+      });
+    }
+
+    function executeUserMove(from, to, promotion = 'q') {
+      const mv = game.move({ from, to, promotion });
+      if (!mv) return false;
+      lastMove = { from: mv.from, to: mv.to };
+      selectedSquare = null;
+      legalTargets = [];
+      hintMove = null;
+      hintBannerEl.classList.add('hidden');
+      animateMoveTransition(mv, () => {
+        renderAll();
+        refreshEvaluation();
+        setTimeout(maybeTriggerAiTurn, 180);
+      });
+      return true;
+    }
+
+    function attemptMove(from, to) {
+      const moves = game.moves({ square: from, verbose: true });
+      const matching = moves.filter(m => m.to === to);
+      if (!matching.length) return false;
+
+      if (matching.some(m => m.promotion)) {
+        pendingPromotion = { from, to };
+        showPromotionModal(game.turn());
+        return true;
+      }
+      return executeUserMove(from, to);
+    }
+
+    function showPromotionModal(color) {
+      const opts = ['q', 'r', 'b', 'n'];
+      promotionChoicesEl.innerHTML = opts.map(p => `
+        <button data-promo="${p}" class="w-12 h-12 rounded-xl ro-btn flex items-center justify-center">
+          ${PIECE_SVGS[color + p.toUpperCase()]}
+        </button>
+      `).join('');
+      promotionChoicesEl.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = btn.dataset.promo;
+          promotionModalEl.classList.add('hidden');
+          if (pendingPromotion) {
+            executeUserMove(pendingPromotion.from, pendingPromotion.to, p);
+            pendingPromotion = null;
+          }
+        });
+      });
+      promotionModalEl.classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 6. BOARD & UI RENDERING (RoChess Palette + Lavender Last Move!)
+    // =========================================================================
+    function getThemePalette() {
+      if (boardTheme === 'emerald') {
+        return {
+          light: '#eeeed2',
+          dark: '#769656',
+          lastLight: '#f6f669',
+          lastDark: '#baca44',
+          select: '#facc15'
+        };
+      }
+      if (boardTheme === 'wood') {
+        return {
+          light: '#f0d9b5',
+          dark: '#b58863',
+          lastLight: '#f5e17a',
+          lastDark: '#c9b452',
+          select: '#fbbf24'
+        };
+      }
+      // Default: RoChess! Cool off-white + Steel-Slate Blue + Lavender-Periwinkle Last Move
+      return {
+        light: '#eef1f5',
+        dark: '#6884a7',
+        lastLight: '#cabdfa',
+        lastDark: '#9e8de6',
+        select: '#8d75f0'
+      };
+    }
+
+    function renderBoard() {
+      const files = ['a','b','c','d','e','f','g','h'];
+      const ranks = ['8','7','6','5','4','3','2','1'];
+      const displayRanks = boardOrientation === 'w' ? ranks : [...ranks].reverse();
+      const displayFiles = boardOrientation === 'w' ? files : [...files].reverse();
+
+      const palette = getThemePalette();
+      const inCheckSquare = findKingInCheckSquare();
+      let html = '';
+
+      displayRanks.forEach((rank, rIdx) => {
+        displayFiles.forEach((file, fIdx) => {
+          const sq = file + rank;
+          const isLight = (files.indexOf(file) + parseInt(rank, 10)) % 2 === 1;
+          let bg = isLight ? palette.light : palette.dark;
+
+          if (lastMove && (lastMove.from === sq || lastMove.to === sq)) {
+            bg = isLight ? palette.lastLight : palette.lastDark;
+          }
+          if (selectedSquare === sq) {
+            bg = palette.select;
+          }
+          if (hintMove && (hintMove.from === sq || hintMove.to === sq)) {
+            bg = '#38bdf8';
+          }
+          if (inCheckSquare === sq) {
+            bg = '#ef4444';
+          }
+
+          const piece = game.get(sq);
+          const isLegal = legalTargets.includes(sq);
+          const coordTextColor = isLight ? palette.dark : palette.light;
+
+          html += `
+            <div class="square${inCheckSquare === sq ? ' square-check' : ''}" data-sq="${sq}" style="background-color:${bg};">
+              ${fIdx === 0 ? `<span class="coord-label coord-rank" style="color:${coordTextColor}">${rank}</span>` : ''}
+              ${rIdx === 7 ? `<span class="coord-label coord-file" style="color:${coordTextColor}">${file}</span>` : ''}
+              ${piece ? `<div class="w-full h-full flex items-center justify-center" draggable="${isHumanTurn() && piece.color === playerColor}" data-piece-sq="${sq}">${PIECE_SVGS[piece.color + piece.type.toUpperCase()]}</div>` : ''}
+              ${isLegal ? (piece ? `<span class="legal-ring"></span>` : `<span class="legal-dot"></span>`) : ''}
+            </div>
+          `;
+        });
+      });
+
+      boardEl.innerHTML = html;
+
+      boardEl.querySelectorAll('.square').forEach(el => {
+        const sq = el.dataset.sq;
+        el.addEventListener('click', () => onSquareClick(sq));
+        el.addEventListener('dragover', (e) => e.preventDefault());
+        el.addEventListener('drop', (e) => {
+          e.preventDefault();
+          const from = e.dataTransfer.getData('text/plain');
+          if (from && isHumanTurn()) attemptMove(from, sq);
+        });
+      });
+
+      boardEl.querySelectorAll('[draggable="true"]').forEach(pieceEl => {
+        pieceEl.addEventListener('dragstart', (e) => {
+          const from = pieceEl.dataset.pieceSq;
+          e.dataTransfer.setData('text/plain', from);
+          selectSquare(from);
+        });
+      });
+    }
+
+    function findKingInCheckSquare() {
+      if (!game.in_check()) return null;
+      const turn = game.turn();
+      const board = game.board();
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const p = board[r][c];
+          if (p && p.type === 'k' && p.color === turn) {
+            return 'abcdefgh'[c] + (8 - r);
+          }
+        }
+      }
+      return null;
+    }
+
+    function selectSquare(sq) {
+      selectedSquare = sq;
+      legalTargets = game.moves({ square: sq, verbose: true }).map(m => m.to);
+      renderBoard();
+    }
+
+    function onSquareClick(sq) {
+      if (!isHumanTurn()) return;
+      if (selectedSquare) {
+        if (selectedSquare === sq) {
+          selectedSquare = null;
+          legalTargets = [];
+          renderBoard();
+          return;
+        }
+        if (legalTargets.includes(sq)) {
+          attemptMove(selectedSquare, sq);
+          return;
+        }
+      }
+      const piece = game.get(sq);
+      if (piece && piece.color === playerColor) {
+        selectSquare(sq);
+      } else {
+        selectedSquare = null;
+        legalTargets = [];
+        renderBoard();
+      }
+    }
+
+    function renderCapturedPieces() {
+      const startCounts = { p: 8, n: 2, b: 2, r: 2, q: 1 };
+      const cur = { w: { p:0,n:0,b:0,r:0,q:0 }, b: { p:0,n:0,b:0,r:0,q:0 } };
+      let matW = 0, matB = 0;
+
+      for (const row of game.board()) {
+        for (const p of row) {
+          if (!p || p.type === 'k') continue;
+          cur[p.color][p.type]++;
+          if (p.color === 'w') matW += PIECE_VALUES[p.type];
+          else matB += PIECE_VALUES[p.type];
+        }
+      }
+
+      const capByW = [];
+      const capByB = [];
+      for (const t of ['q','r','b','n','p']) {
+        for (let i = 0; i < startCounts[t] - cur.b[t]; i++) capByW.push(PIECE_GLYPHS.b[t]);
+        for (let i = 0; i < startCounts[t] - cur.w[t]; i++) capByB.push(PIECE_GLYPHS.w[t]);
+      }
+
+      const diff = matW - matB;
+      const topIsWhite = boardOrientation === 'b';
+      document.getElementById('topCaptured').textContent = (topIsWhite ? capByW : capByB).join(' ');
+      document.getElementById('bottomCaptured').textContent = (topIsWhite ? capByB : capByW).join(' ');
+
+      const topAdv = topIsWhite ? diff : -diff;
+      const botAdv = -topAdv;
+      document.getElementById('topMaterialBadge').textContent = topAdv > 0 ? `+${topAdv}` : '';
+      document.getElementById('bottomMaterialBadge').textContent = botAdv > 0 ? `+${botAdv}` : '';
+    }
+
+    function updatePlayerBars() {
+      const topName = document.getElementById('topPlayerName');
+      const botName = document.getElementById('bottomPlayerName');
+      const topAvatar = document.getElementById('topAvatar');
+      const botAvatar = document.getElementById('bottomAvatar');
+      const topThink = document.getElementById('topThinking');
+      const botThink = document.getElementById('bottomThinking');
+
+      const oppLabel = mode === 'gemini' ? 'Gemini 3.5 Flash Lite' : mode === 'stockfish' ? 'Stockfish Engine' : 'Gemini 3.5 Flash Lite (Black)';
+      const userLabel = mode === 'arena' ? 'Stockfish Engine (White)' : `You (${playerColor === 'w' ? 'White' : 'Black'})`;
+
+      const topColor = boardOrientation === 'w' ? 'b' : 'w';
+      const isTopTurn = game.turn() === topColor && !game.game_over();
+      const isBotTurn = game.turn() !== topColor && !game.game_over();
+
+      if (boardOrientation === 'w') {
+        topName.textContent = oppLabel;
+        topAvatar.textContent = mode === 'stockfish' ? '⚙️' : '🤖';
+        botName.textContent = userLabel;
+        botAvatar.textContent = mode === 'arena' ? '⚙️' : '👤';
+        topThink.classList.toggle('hidden', !(isAiBusy && (mode === 'arena' ? game.turn() === 'b' : game.turn() !== playerColor)));
+        botThink.classList.toggle('hidden', !(isAiBusy && mode === 'arena' && game.turn() === 'w'));
+      } else {
+        topName.textContent = userLabel;
+        topAvatar.textContent = mode === 'arena' ? '⚙️' : '👤';
+        botName.textContent = oppLabel;
+        botAvatar.textContent = mode === 'stockfish' ? '⚙️' : '🤖';
+        botThink.classList.toggle('hidden', !(isAiBusy && (mode === 'arena' ? game.turn() === 'b' : game.turn() !== playerColor)));
+        topThink.classList.toggle('hidden', !(isAiBusy && mode === 'arena' && game.turn() === 'w'));
+      }
+
+      // RoChess-style glowing white active turn pill!
+      if (topTurnPillEl && bottomTurnPillEl) {
+        topTurnPillEl.className = `flex-1 rounded-2xl px-4 py-2.5 flex items-center justify-between transition-all duration-200 ${isTopTurn ? 'ro-pill-active' : 'ro-pill-inactive'}`;
+        bottomTurnPillEl.className = `w-full sm:w-2/3 rounded-2xl px-4 py-2.5 flex items-center justify-between transition-all duration-200 ${isBotTurn ? 'ro-pill-active' : 'ro-pill-inactive'}`;
+        topTurnLabelEl.textContent = game.game_over() ? 'OVER' : (isTopTurn ? (isAiBusy ? 'THINKING' : 'TO MOVE') : 'WAIT');
+        bottomTurnLabelEl.textContent = game.game_over() ? 'OVER' : (isBotTurn ? (isAiBusy ? 'THINKING' : (mode === 'arena' ? 'TO MOVE' : 'YOUR TURN')) : 'WAIT');
+      }
+    }
+
+    function renderMoveHistory() {
+      const hist = game.history();
+      if (!hist.length) {
+        moveHistoryEl.innerHTML = `<div class="text-slate-500 text-[11px] italic py-8 text-center">No moves played yet.</div>`;
+        return;
+      }
+      let rows = '';
+      for (let i = 0; i < hist.length; i += 2) {
+        const moveNum = Math.floor(i / 2) + 1;
+        const wMove = hist[i] || '';
+        const bMove = hist[i + 1] || '';
+        const isWLast = i === hist.length - 1;
+        const isBLast = i + 1 === hist.length - 1;
+        rows += `
+          <div class="grid grid-cols-[26px_1fr_1fr] gap-1.5 items-center px-2 py-1 rounded-lg ${isWLast || isBLast ? 'animate-fade-slide-in' : 'hover:bg-white/[0.03]'}">
+            <span class="text-slate-500 font-semibold text-[11px]">${moveNum}.</span>
+            <span class="px-2 py-0.5 rounded-md font-bold ${isWLast ? 'bg-white/15 text-white shadow-inner' : 'text-slate-200'}">${wMove}</span>
+            <span class="px-2 py-0.5 rounded-md font-bold ${isBLast ? 'bg-white/15 text-white shadow-inner' : 'text-slate-300'}">${bMove}</span>
+          </div>
+        `;
+      }
+      moveHistoryEl.innerHTML = rows;
+      moveHistoryEl.scrollTop = moveHistoryEl.scrollHeight;
+    }
+
+    function renderStatus() {
+      const turn = game.turn();
+      turnIndicatorDotEl.className = `w-2.5 h-2.5 rounded-full border border-slate-500 flex-shrink-0 ${turn === 'w' ? 'bg-white' : 'bg-[#2a2d36]'}`;
+
+      if (game.in_checkmate()) {
+        const winner = turn === 'w' ? 'Black' : 'White';
+        gameStatusTextEl.textContent = `Checkmate — ${winner} wins!`;
+        showGameOver('Checkmate!', `${winner} wins the game.`, '🏆');
+      } else if (game.in_stalemate()) {
+        gameStatusTextEl.textContent = 'Draw — Stalemate';
+        showGameOver('Stalemate', 'Game ended in a draw.', '🤝');
+      } else if (game.in_draw() || game.insufficient_material() || game.in_threefold_repetition()) {
+        gameStatusTextEl.textContent = 'Draw';
+        showGameOver('Draw', 'Insufficient material or repetition.', '🤝');
+      } else if (game.in_check()) {
+        gameStatusTextEl.textContent = `${turn === 'w' ? 'White' : 'Black'} to move (Check!)`;
+      } else {
+        gameStatusTextEl.textContent = `${turn === 'w' ? 'White' : 'Black'} to move`;
+      }
+    }
+
+    function showGameOver(title, reason, icon) {
+      document.getElementById('gameOverTitle').textContent = title;
+      document.getElementById('gameOverReason').textContent = reason;
+      document.getElementById('gameOverIcon').textContent = icon;
+      gameOverOverlayEl.classList.remove('hidden');
+    }
+
+    function renderAll() {
+      renderBoard();
+      renderCapturedPieces();
+      updatePlayerBars();
+      renderMoveHistory();
+      renderStatus();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden', 'toast-animate');
+      void t.offsetWidth;
+      t.classList.add('toast-animate');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.add('hidden'), 2800);
+    }
+
+    function resetGame() {
+      clearTimeout(arenaTimer);
+      isAiBusy = false;
+      game.reset();
+      selectedSquare = null;
+      legalTargets = [];
+      lastMove = null;
+      hintMove = null;
+      lastEvalCp = 0;
+      lastEvalMate = null;
+      lastEvalDepth = 0;
+      geminiThoughtHistory = [];
+      setGeminiThinkingState('idle');
+      renderGeminiThinkingBox();
+      hintBannerEl.classList.add('hidden');
+      gameOverOverlayEl.classList.add('hidden');
+      aiThoughtTextEl.textContent = mode === 'arena'
+        ? 'Arena mode started: Stockfish (White) vs Gemini (Black).'
+        : 'New game started. Make your move or ask Stockfish for a hint.';
+      boardOrientation = playerColor;
+      renderAll();
+      updateEvalUI();
+      if (mode === 'arena' || playerColor === 'b') {
+        setTimeout(maybeTriggerAiTurn, 400);
+      }
+    }
+
+    function cycleBoardTheme() {
+      const themes = ['rochess', 'emerald', 'wood'];
+      const labels = { rochess: 'RoChess', emerald: 'Emerald', wood: 'Wood' };
+      const next = themes[(themes.indexOf(boardTheme) + 1) % themes.length];
+      boardTheme = next;
+      document.getElementById('themeToggleBtn').textContent = `Board: ${labels[next]}`;
+      renderBoard();
+    }
+
+    // =========================================================================
+    // 7. EVENT LISTENERS
+    // =========================================================================
+    leftTabGameEl.addEventListener('click', () => switchLeftTab('game'));
+    leftTabSetupEl.addEventListener('click', () => switchLeftTab('setup'));
+
+    document.getElementById('quickLogBtn').addEventListener('click', () => {
+      switchLeftTab('setup');
+      document.getElementById('protocolDrawer').open = true;
+    });
+    document.getElementById('quickSetupBtn').addEventListener('click', () => {
+      switchLeftTab('setup');
+      document.getElementById('geminiApiKeyInput').focus();
+    });
+
+    // Top center icon strip shortcuts
+    document.getElementById('stripTabGame').addEventListener('click', () => switchLeftTab('game'));
+    document.getElementById('stripFlipBtn').addEventListener('click', () => document.getElementById('flipBtn').click());
+    document.getElementById('stripHintBtn').addEventListener('click', () => document.getElementById('hintBtn').click());
+    document.getElementById('stripThemeBtn').addEventListener('click', cycleBoardTheme);
+    document.getElementById('stripThinkingBtn').addEventListener('click', () => {
+      switchLeftTab('game');
+      document.getElementById('thinkingCardAnchor').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+    document.getElementById('stripLogBtn').addEventListener('click', () => document.getElementById('quickLogBtn').click());
+    document.getElementById('stripSetupBtn').addEventListener('click', () => document.getElementById('quickSetupBtn').click());
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        mode = btn.dataset.mode;
+        document.querySelectorAll('.mode-btn').forEach(b => {
+          const active = b.dataset.mode === mode;
+          b.className = active
+            ? 'mode-btn px-1.5 py-2 rounded-xl text-[11px] font-bold border transition bg-[#2c5bd4]/30 border-[#4f8df5]/70 text-blue-100'
+            : 'mode-btn px-1.5 py-2 rounded-xl text-[11px] font-bold border transition bg-[#1b1d23] border-white/[0.08] text-slate-300 hover:bg-[#242730]';
+        });
+        resetGame();
+      });
+    });
+
+    document.getElementById('playerColorSelect').addEventListener('change', (e) => {
+      playerColor = e.target.value;
+      resetGame();
+    });
+
+    document.getElementById('newGameBtn').addEventListener('click', resetGame);
+    document.getElementById('overlayNewGameBtn').addEventListener('click', resetGame);
+    document.getElementById('overlayCloseBtn').addEventListener('click', () => gameOverOverlayEl.classList.add('hidden'));
+
+    document.getElementById('undoBtn').addEventListener('click', () => {
+      if (isAiBusy || game.history().length === 0) return;
+      game.undo();
+      if (mode !== 'arena' && game.turn() !== playerColor && game.history().length > 0) {
+        game.undo();
+      }
+      const hist = game.history({ verbose: true });
+      lastMove = hist.length ? { from: hist[hist.length - 1].from, to: hist[hist.length - 1].to } : null;
+      selectedSquare = null;
+      legalTargets = [];
+      hintMove = null;
+      hintBannerEl.classList.add('hidden');
+      renderAll();
+      refreshEvaluation();
+    });
+
+    document.getElementById('flipBtn').addEventListener('click', () => {
+      boardOrientation = boardOrientation === 'w' ? 'b' : 'w';
+      renderAll();
+    });
+
+    document.getElementById('hintBtn').addEventListener('click', async () => {
+      if (game.game_over() || isAiBusy) return;
+      showToast('Calculating Stockfish hint…');
+      const uci = await askStockfish(game.fen(), 4);
+      if (uci && uci.length >= 4) {
+        const tmp = new Chess(game.fen());
+        const mv = tmp.move({ from: uci.slice(0,2), to: uci.slice(2,4), promotion: uci[4] || undefined });
+        if (mv) {
+          hintMove = { from: mv.from, to: mv.to, san: mv.san };
+          hintMoveTextEl.textContent = mv.san;
+          hintBannerEl.classList.remove('hidden');
+          switchLeftTab('game');
+          renderBoard();
+        }
+      }
+    });
+
+    document.getElementById('clearHintBtn').addEventListener('click', () => {
+      hintMove = null;
+      hintBannerEl.classList.add('hidden');
+      renderBoard();
+    });
+
+    document.getElementById('resignBtn').addEventListener('click', () => {
+      if (game.game_over()) return;
+      clearTimeout(arenaTimer);
+      const loser = mode === 'arena' ? (game.turn() === 'w' ? 'White' : 'Black') : (playerColor === 'w' ? 'White' : 'Black');
+      const winner = loser === 'White' ? 'Black' : 'White';
+      showGameOver('Resigned', `${loser} resigned. ${winner} wins.`, '⚐');
+    });
+
+    document.getElementById('themeToggleBtn').addEventListener('click', cycleBoardTheme);
+
+    document.getElementById('copyPgnBtn').addEventListener('click', () => {
+      const pgn = game.pgn() || 'No moves played.';
+      const ta = document.createElement('textarea');
+      ta.value = pgn;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('PGN copied to clipboard!');
+    });
+
+    document.getElementById('clearLogBtn').addEventListener('click', () => {
+      logEntries = [];
+      logCountBadgeEl.textContent = '0';
+      protocolLogEl.innerHTML = `<div class="text-slate-500 italic">Log cleared.</div>`;
+    });
+
+    thinkingTabLatestEl.addEventListener('click', () => {
+      thinkingViewMode = 'latest';
+      renderGeminiThinkingBox();
+    });
+
+    thinkingTabAllEl.addEventListener('click', () => {
+      thinkingViewMode = 'all';
+      renderGeminiThinkingBox();
+    });
+
+    document.getElementById('clearThinkingBtn').addEventListener('click', () => {
+      geminiThoughtHistory = [];
+      setGeminiThinkingState('idle');
+      renderGeminiThinkingBox();
+    });
+
+    document.getElementById('toggleApiKeyBtn').addEventListener('click', () => {
+      const inputEl = document.getElementById('geminiApiKeyInput');
+      const isHidden = inputEl.type === 'password';
+      inputEl.type = isHidden ? 'text' : 'password';
+    });
+
+    document.getElementById('saveApiKeyBtn').addEventListener('click', () => {
+      const inputEl = document.getElementById('geminiApiKeyInput');
+      const val = (inputEl.value || '').trim();
+      try {
+        if (val) {
+          localStorage.setItem(API_KEY_STORAGE_KEY, val);
+          showToast('Gemini API key saved locally!');
+          addProtocolLog('🔑 API Key Updated', 'Custom Gemini API key saved in localStorage.', 'ok');
+        } else {
+          localStorage.removeItem(API_KEY_STORAGE_KEY);
+          showToast('API key cleared.');
+        }
+      } catch (_) {
+        showToast('Could not access localStorage in this browser.');
+      }
+      updateApiKeyStatusUI();
+    });
+
+    document.getElementById('clearApiKeyBtn').addEventListener('click', () => {
+      const inputEl = document.getElementById('geminiApiKeyInput');
+      inputEl.value = '';
+      try {
+        localStorage.removeItem(API_KEY_STORAGE_KEY);
+      } catch (_) {}
+      updateApiKeyStatusUI();
+      showToast('Gemini API key removed.');
+      addProtocolLog('🔑 API Key Cleared', 'Removed saved Gemini API key from localStorage.', 'info');
+    });
+
+    // Boot
+    window.addEventListener('load', () => {
+      updateApiKeyStatusUI();
+      initStockfish();
+      renderAll();
+      renderGeminiThinkingBox();
+      setGeminiThinkingState('idle');
+      updateEvalUI();
+    });
+  </script>
+</body>
+</html>
