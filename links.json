@@ -49,6 +49,12 @@
       "meta": "Launch"
     },
     {
+      "title": "WebChess! (testing)",
+      "href": "other/webchess.html",
+      "icon": "https://img.icons8.com/color/1200/chess-com.jpg",
+      "meta": "Launch"
+    },
+    {
       "title": "WebDuku",
       "href": "other/webduku/index.html",
       "icon": "/other/webduku/icons/icon-192.png",
@@ -85,7 +91,7 @@
       "meta": "Launch"
     },
     {
-      "title": "GitHub &#34;client&#34; (unblocked)",
+      "title": "GitHub client (unblocked)",
       "href": "other/GithubExplorer.html",
       "icon": "https://codehs.com/uploads/3c66f6b229a0997520df1bdbb2b08f41",
       "meta": "Launch"
