@@ -589,11 +589,93 @@
       box-shadow: 0 0 0 2px rgba(79, 141, 245, 0.22);
     }
 
+    /* Unified responsive scaling: board & left UI panel always match exact height across zoom & screen sizes */
+    :root {
+      --arena-size: clamp(320px, min(calc(100dvh - 104px), calc(100vw - 400px)), 780px);
+      --ui-width: clamp(275px, calc(var(--arena-size) * 0.52), 380px);
+      --eval-w: clamp(14px, calc(var(--arena-size) * 0.03), 22px);
+    }
+
+    .arena-layout {
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 16px 14px;
+    }
+
+    .arena-ui-panel {
+      width: min(100%, 540px);
+      max-height: 72dvh;
+    }
+
+    .arena-board-wrap {
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+      width: min(calc(100vw - 28px), 540px);
+    }
+
+    .arena-eval-bar {
+      width: 16px;
+      flex-shrink: 0;
+    }
+
+    .arena-board-square {
+      flex: 1 1 auto;
+      aspect-ratio: 1 / 1;
+    }
+
+    @media (min-width: 1024px) {
+      .arena-layout {
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(14px, 1.8vw, 26px);
+        padding: 18px 24px;
+        min-height: calc(100dvh - 56px);
+      }
+
+      .arena-ui-panel {
+        width: var(--ui-width);
+        height: var(--arena-size);
+        max-height: var(--arena-size);
+        flex-shrink: 0;
+      }
+
+      .arena-board-wrap {
+        width: auto;
+        height: var(--arena-size);
+        gap: clamp(8px, 0.9vw, 14px);
+        flex-shrink: 0;
+      }
+
+      .arena-eval-bar {
+        width: var(--eval-w);
+        height: var(--arena-size);
+      }
+
+      .arena-board-square {
+        width: var(--arena-size);
+        height: var(--arena-size);
+        flex: 0 0 var(--arena-size);
+      }
+
+      .arena-board-square .ro-board-frame {
+        width: 100%;
+        height: 100%;
+      }
+    }
+
     /* Ambient board aura that smoothly interpolates tint based on eval/turn */
     .ro-board-aura {
       position: relative;
-      border-radius: 18px;
-      padding: 2px;
+      border-radius: 16px;
+      padding: 0px;
       transition: box-shadow 700ms cubic-bezier(0.22, 1, 0.36, 1);
       box-shadow: 0 0 80px rgba(79, 141, 245, 0.12);
     }
@@ -779,12 +861,12 @@
   </header>
 
   <!-- Main 2-Column RoChess! Arena (Unified Left Info/Game/Setup Panel + Hero Board) -->
-  <main class="flex-1 max-w-[1320px] w-full mx-auto px-3 sm:px-5 py-4 lg:py-5 grid grid-cols-1 lg:grid-cols-[345px_minmax(0,1fr)] gap-5 items-start">
+  <main class="arena-layout flex-1">
 
     <!-- =================================================================== -->
     <!-- LEFT SIDEBAR PANEL (RoChess Game / Setup / Thinking + Action Dock)  -->
     <!-- =================================================================== -->
-    <aside class="ro-panel flex flex-col overflow-hidden lg:h-[calc(100vh-92px)] lg:min-h-[620px] lg:max-h-[780px]">
+    <aside class="arena-ui-panel ro-panel flex flex-col overflow-hidden">
       <!-- Top Segmented Tabs -->
       <div class="p-3 pb-2">
         <div class="ro-tab-bar grid grid-cols-3 gap-1">
@@ -1074,11 +1156,11 @@
     <!-- =================================================================== -->
     <!-- CENTER COLUMN: Hero RoChess! Board + Sleek Eval Bar                 -->
     <!-- =================================================================== -->
-    <section class="w-full flex items-center justify-center lg:pt-1">
-      <div class="w-full max-w-[680px] flex items-stretch gap-2.5">
+    <section class="flex items-center justify-center flex-shrink-0">
+      <div class="arena-board-wrap">
 
         <!-- Vertical Stockfish Evaluation Bar -->
-        <div class="w-4 sm:w-5 rounded-full overflow-hidden bg-[#1b1d23] border border-white/[0.1] flex flex-col relative shadow-inner flex-shrink-0" title="Stockfish Evaluation (White's perspective)">
+        <div class="arena-eval-bar rounded-full overflow-hidden bg-[#1b1d23] border border-white/[0.1] flex flex-col relative shadow-inner" title="Stockfish Evaluation (White's perspective)">
           <div id="evalTopBlack" class="w-full bg-[#17191f] flex-1 transition-all duration-300"></div>
           <div id="evalBottomWhite" class="w-full bg-[#eef2f7] eval-bar-fill" style="height: 50%;"></div>
           <div id="evalBarLabel" class="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center font-mono text-[8px] font-extrabold py-0.5 bg-[#0f1116]/85 text-white pointer-events-none leading-tight">
@@ -1087,7 +1169,7 @@
         </div>
 
         <!-- Chessboard Container with ambient aura -->
-        <div id="boardAura" class="flex-1 ro-board-aura"><div class="w-full ro-board-frame relative">
+        <div id="boardAura" class="arena-board-square ro-board-aura"><div class="w-full h-full ro-board-frame relative">
           <div id="board" class="grid grid-cols-8 w-full aspect-square"></div>
 
           <!-- Game Over Overlay -->
